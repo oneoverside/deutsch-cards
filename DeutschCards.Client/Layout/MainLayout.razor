@@ -1,4 +1,5 @@
 ﻿@inherits LayoutComponentBase
+@inject IJSRuntime JS
 
 <div class="app-shell">
     <header class="app-header">
@@ -11,7 +12,35 @@
     </header>
 
     <main class="container py-4">
-        @Body
+        @if (!_authChecked)
+        {
+            <div class="text-center py-5 text-muted">Проверка доступа…</div>
+        }
+        else if (!_authed)
+        {
+            <div class="card shadow-sm border-0 mx-auto" style="max-width: 420px;">
+                <div class="card-body p-4 text-center">
+                    <div class="display-6 mb-2">🔒</div>
+                    <h5 class="card-title mb-2">Вход по паролю</h5>
+                    <p class="text-muted small mb-3">Введите пароль один раз — браузер запомнит его навсегда.</p>
+                    <input type="password"
+                           class="form-control mb-2"
+                           placeholder="Пароль"
+                           @bind="PasswordInput"
+                           @bind:event="oninput"
+                           @onkeydown="OnPasswordKey" />
+                    @if (!string.IsNullOrWhiteSpace(AuthError))
+                    {
+                        <div class="alert alert-danger py-2 small">@AuthError</div>
+                    }
+                    <button class="btn btn-primary w-100" @onclick="TryLogin">Войти</button>
+                </div>
+            </div>
+        }
+        else
+        {
+            @Body
+        }
     </main>
 </div>
 
@@ -20,3 +49,48 @@
     <a href="." class="reload">Перезагрузить</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    private const string AuthKey = "deutschcards_auth_v1";
+    // SHA-256 от пароля (сам пароль в коде не хранится)
+    private const string PasswordHash = "c402d13b4aa1a6ae96971b686fbc0bdd1fed873ecbefb0fd01d57871ee001407";
+
+    private bool _authChecked;
+    private bool _authed;
+    private string PasswordInput { get; set; } = string.Empty;
+    private string? AuthError { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var saved = await JS.InvokeAsync<string?>("localStorage.getItem", AuthKey);
+            _authed = saved == PasswordHash;
+        }
+        catch { }
+        _authChecked = true;
+    }
+
+    private async Task OnPasswordKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await TryLogin();
+    }
+
+    private async Task TryLogin()
+    {
+        AuthError = null;
+        using var sha = System.Security.Cryptography.SHA256.Create();
+        var bytes = System.Text.Encoding.UTF8.GetBytes(PasswordInput);
+        var hash = Convert.ToHexString(sha.ComputeHash(bytes)).ToLowerInvariant();
+        if (hash == PasswordHash)
+        {
+            try { await JS.InvokeVoidAsync("localStorage.setItem", AuthKey, PasswordHash); } catch { }
+            _authed = true;
+            PasswordInput = string.Empty;
+        }
+        else
+        {
+            AuthError = "Неверный пароль.";
+        }
+    }
+}
