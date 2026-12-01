@@ -1,0 +1,22 @@
+﻿@inherits LayoutComponentBase
+
+<div class="app-shell">
+    <header class="app-header">
+        <div class="container d-flex align-items-center justify-content-between py-3">
+            <a class="brand-title text-decoration-none" href="">
+                <span class="flag-badge">DE</span> Немецкие карточки
+            </a>
+            <span class="text-muted small d-none d-sm-inline">Простое изучение слов по спискам</span>
+        </div>
+    </header>
+
+    <main class="container py-4">
+        @Body
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Произошла ошибка.
+    <a href="." class="reload">Перезагрузить</a>
+    <span class="dismiss">🗙</span>
+</div>

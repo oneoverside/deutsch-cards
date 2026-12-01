@@ -1,0 +1,1314 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject FlashcardService Flashcards
+
+<PageTitle>Немецкие флеш-карточки и LiD экзамен</PageTitle>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <button class="btn @(ActiveTab == Tab.Study ? "btn-primary" : "btn-outline-secondary") px-4 fw-semibold"
+            @onclick="() => SwitchTab(Tab.Study)">
+        Изучение
+    </button>
+    <button class="btn @(ActiveTab == Tab.Lid ? "btn-primary" : "btn-outline-secondary") px-4 fw-semibold"
+            @onclick="() => SwitchTab(Tab.Lid)">
+        Экзамен LiD (@ActiveLidCount / @AllLidQuestions.Count)
+    </button>
+    <button class="btn @(ActiveTab == Tab.Cards ? "btn-primary" : "btn-outline-secondary") px-4 fw-semibold"
+            @onclick="() => SwitchTab(Tab.Cards)">
+        Карточки (@AllCards.Count)
+    </button>
+    <button class="btn @(ActiveTab == Tab.Lists ? "btn-primary" : "btn-outline-secondary") px-4 fw-semibold"
+            @onclick="() => SwitchTab(Tab.Lists)">
+        Списки (@AllLists.Count)
+    </button>
+</div>
+
+@if (ActiveTab == Tab.Study)
+{
+    @if (!IsStudying)
+    {
+        <div class="card shadow-sm border-0 mx-auto" style="max-width: 650px;">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-3">Настройка тренировки (Флеш-карточки)</h4>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label fw-semibold mb-0">Выберите списки для изучения:</label>
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-link text-decoration-none p-0 me-3" @onclick="SelectAllStudyLists">Выбрать все</button>
+                            <button type="button" class="btn btn-link text-decoration-none p-0 text-secondary" @onclick="ClearStudyLists">Сбросить</button>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var list in AllLists)
+                        {
+                            var count = AllCards.Count(c => c.ListIds.Contains(list.Id));
+                            var isSelected = SelectedStudyListIds.Contains(list.Id);
+                            <button type="button"
+                                    class="btn btn-sm @(isSelected ? "btn-dark" : "btn-outline-secondary")"
+                                    @onclick="() => ToggleStudyList(list.Id)">
+                                @list.Name <span class="badge @(isSelected ? "bg-light text-dark" : "bg-secondary") ms-1">@count</span>
+                            </button>
+                        }
+                    </div>
+                    <div class="form-text mt-1">
+                        @if (SelectedStudyListIds.Count == 0)
+                        {
+                            <span>Списки не выбраны — будут браться карточки из всех списков (@AvailableStudyCardsCount шт.)</span>
+                        }
+                        else
+                        {
+                            <span>Доступно карточек в выбранных списках: <strong>@AvailableStudyCardsCount</strong></span>
+                        }
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label class="form-label fw-semibold">Сколько карточек показать:</label>
+                        <input type="number" class="form-control" min="1" max="@Math.Max(1, AvailableStudyCardsCount)" @bind="RequestedCardCount" />
+                        <div class="d-flex gap-1 mt-2">
+                            @foreach (var preset in new[] { 5, 10, 20, 50 })
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => RequestedCardCount = preset">@preset</button>
+                            }
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => RequestedCardCount = Math.Max(1, AvailableStudyCardsCount)">Все</button>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <label class="form-label fw-semibold">Какой стороной вперёд:</label>
+                        <select class="form-select" @bind="ReverseSides">
+                            <option value="false">Немецкий → Перевод</option>
+                            <option value="true">Перевод → Немецкий</option>
+                        </select>
+                    </div>
+                </div>
+
+                @if (AvailableStudyCardsCount == 0)
+                {
+                    <div class="alert alert-warning mb-0">
+                        В выбранных списках пока нет карточек. Добавьте карточки на вкладке «Карточки» или выберите другие списки.
+                    </div>
+                }
+                else
+                {
+                    <button class="btn btn-primary btn-lg w-100" @onclick="StartStudy">
+                        Начать изучение (@Math.Min(Math.Max(1, RequestedCardCount), AvailableStudyCardsCount) карт.)
+                    </button>
+                }
+            </div>
+        </div>
+    }
+    else if (StudySessionCards.Count > 0 && CurrentCardIndex < StudySessionCards.Count)
+    {
+        var currentCard = StudySessionCards[CurrentCardIndex];
+        var questionText = ReverseSides ? currentCard.Back : currentCard.Front;
+        var answerText = ReverseSides ? currentCard.Front : currentCard.Back;
+        var questionLabel = ReverseSides ? "Перевод (сторона 2)" : "Немецкий (сторона 1)";
+        var answerLabel = ReverseSides ? "Немецкий (сторона 1)" : "Перевод (сторона 2)";
+
+        <div class="mx-auto" style="max-width: 620px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-semibold text-secondary">
+                    Карточка @(CurrentCardIndex + 1) из @StudySessionCards.Count
+                </span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="EndStudy">
+                    Завершить
+                </button>
+            </div>
+
+            <div class="progress mb-4" style="height: 6px;">
+                <div class="progress-bar"
+                     role="progressbar"
+                     style="width: @(((CurrentCardIndex + 1) * 100) / StudySessionCards.Count)%"></div>
+            </div>
+
+            <div class="flashcard-box @(IsCardFlipped ? "flipped" : "")" @onclick="FlipCard">
+                <div class="d-flex flex-wrap gap-1 justify-content-center mb-2">
+                    @foreach (var listName in GetListNames(currentCard.ListIds))
+                    {
+                        <span class="badge bg-light text-secondary border">@listName</span>
+                    }
+                </div>
+
+                <div class="text-uppercase small text-muted mb-2">
+                    @(IsCardFlipped ? answerLabel : questionLabel)
+                </div>
+
+                <div class="flashcard-main-text">
+                    @(IsCardFlipped ? answerText : questionText)
+                </div>
+
+                @if (IsCardFlipped)
+                {
+                    <div class="flashcard-sub-text mt-3 pt-3 border-top text-muted">
+                        @questionText
+                    </div>
+                }
+
+                <div class="flashcard-hint text-muted small mt-4">
+                    Нажмите на карточку, чтобы перевернуть
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center gap-2 mt-4">
+                <button class="btn btn-outline-secondary px-4"
+                        disabled="@(CurrentCardIndex == 0)"
+                        @onclick="PrevCard">
+                    ← Назад
+                </button>
+
+                <button class="btn btn-outline-primary px-4" @onclick="FlipCard">
+                    Перевернуть
+                </button>
+
+                <button class="btn btn-primary px-4" @onclick="NextCard">
+                    @(CurrentCardIndex + 1 == StudySessionCards.Count ? "Закончить ✓" : "Далее →")
+                </button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0 mx-auto text-center p-5" style="max-width: 550px;">
+            <h3 class="mb-2">Тренировка завершена!</h3>
+            <p class="text-muted mb-4">Вы просмотрели все карточки в этой сессии (@StudySessionCards.Count шт.).</p>
+            <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-primary px-4" @onclick="StartStudy">Повторить ещё раз (случайно)</button>
+                <button class="btn btn-outline-secondary px-4" @onclick="EndStudy">К настройкам</button>
+            </div>
+        </div>
+    }
+}
+else if (ActiveTab == Tab.Lid)
+{
+    @if (EditingLidQuestion != null)
+    {
+        <div class="card shadow-sm border-0 mx-auto mb-4" style="max-width: 820px;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">Редактирование вопроса LiD #@EditingLidQuestion.Num</h5>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="CancelEditLidQuestion">✕ Закрыть</button>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Вопрос (Немецкий)</label>
+                        <textarea class="form-control" rows="2" @bind="EditingLidQuestion.Question"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Вопрос (Русский перевод)</label>
+                        <textarea class="form-control" rows="2" @bind="EditingLidQuestion.Ru!.Question"></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Вариант A (DE)</label>
+                        <input type="text" class="form-control" @bind="EditingLidQuestion.A" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Вариант A (RU)</label>
+                        <input type="text" class="form-control" @bind="EditingLidQuestion.Ru!.A" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Вариант B (DE)</label>
+                        <input type="text" class="form-control" @bind="EditingLidQuestion.B" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Вариант B (RU)</label>
+                        <input type="text" class="form-control" @bind="EditingLidQuestion.Ru!.B" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Вариант C (DE)</label>
+                        <input type="text" class="form-control" @bind="EditingLidQuestion.C" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Вариант C (RU)</label>
+                        <input type="text" class="form-control" @bind="EditingLidQuestion.Ru!.C" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Вариант D (DE)</label>
+                        <input type="text" class="form-control" @bind="EditingLidQuestion.D" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Вариант D (RU)</label>
+                        <input type="text" class="form-control" @bind="EditingLidQuestion.Ru!.D" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Правильный ответ</label>
+                        <select class="form-select" @bind="EditingLidQuestion.Solution">
+                            <option value="a">A</option>
+                            <option value="b">B</option>
+                            <option value="c">C</option>
+                            <option value="d">D</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Категория</label>
+                        <input type="text" class="form-control" @bind="EditingLidQuestion.Category" />
+                    </div>
+
+                    <div class="col-md-4 d-flex align-items-end">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="editLidHidden" @bind="EditingLidQuestion.IsHidden" />
+                            <label class="form-check-label fw-semibold" for="editLidHidden">
+                                Знаю (скрыть из показа)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Пояснение / Контекст (DE)</label>
+                        <textarea class="form-control" rows="2" @bind="EditingLidQuestion.Context"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Пояснение / Контекст (RU)</label>
+                        <textarea class="form-control" rows="2" @bind="EditingLidQuestion.Ru!.Context"></textarea>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(LidEditError))
+                {
+                    <div class="alert alert-danger py-2 small mt-3 mb-0">@LidEditError</div>
+                }
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button class="btn btn-outline-secondary px-4" @onclick="CancelEditLidQuestion">Отмена</button>
+                    <button class="btn btn-primary px-4" @onclick="SaveEditedLidQuestion">Сохранить изменения</button>
+                </div>
+            </div>
+        </div>
+    }
+    else if (!IsLidQuizActive)
+    {
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4">
+                        <h4 class="card-title mb-2">Тест «Leben in Deutschland» (Hessen — 310 вопросов)</h4>
+                        <p class="text-muted small mb-4">
+                            Все 300 общих вопросов и 10 вопросов земли Hessen объединены в общий пул. Вопросы с галочкой «Знаю» исключаются из показа.
+                        </p>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <label class="form-label fw-semibold">Сколько случайных вопросов показать:</label>
+                                <input type="number" class="form-control" min="1" max="@Math.Max(1, ActiveLidCount)" @bind="LidQuestionCount" />
+                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => LidQuestionCount = 10">10</button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" @onclick="() => LidQuestionCount = 33">33 (Экзамен)</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => LidQuestionCount = 50">50</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => LidQuestionCount = Math.Max(1, ActiveLidCount)">Все (@ActiveLidCount)</button>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label class="form-label fw-semibold">Статистика базы:</label>
+                                <div class="p-3 bg-light rounded border small">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>Активных (к изучению):</span>
+                                        <strong class="text-primary">@ActiveLidCount</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Отмечено «Знаю» (скрыто):</span>
+                                        <strong class="text-success">@HiddenLidCount</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-check form-switch mb-4">
+                            <input class="form-check-input" type="checkbox" id="showRuSwitch" @bind="LidShowRussianByDefault">
+                            <label class="form-check-label" for="showRuSwitch">
+                                Сразу показывать перевод на русский язык
+                            </label>
+                        </div>
+
+                        @if (ActiveLidCount == 0)
+                        {
+                            <div class="alert alert-success mb-0">
+                                Все 310 вопросов отмечены как изученные («Знаю»)! Снимите галочки в списке ниже, чтобы снова запустить тренировку.
+                            </div>
+                        }
+                        else
+                        {
+                            <button class="btn btn-primary btn-lg w-100" @onclick="StartLidQuiz">
+                                Начать тест (@Math.Min(Math.Max(1, LidQuestionCount), ActiveLidCount) вопр.)
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                        <div>
+                            <h5 class="card-title mb-2">Добавить в двухсторонние флеш-карточки</h5>
+                            <p class="text-muted small mb-3">
+                                Вы можете синхронизировать все 310 вопросов (общие + Hessen) со списком флеш-карточек «LiD (Hessen — 310)».
+                            </p>
+
+                            <button class="btn btn-outline-dark w-100" @onclick="ImportLidCards">
+                                + Импортировать 310 вопросов в карточки
+                            </button>
+
+                            @if (!string.IsNullOrWhiteSpace(LidImportMessage))
+                            {
+                                <div class="alert alert-success py-2 small mt-3 mb-0">
+                                    @LidImportMessage
+                                </div>
+                            }
+                        </div>
+
+                        <div class="border-top pt-3 mt-3">
+                            <div class="small text-muted mb-2">Быстрое управление галочками «Знаю»:</div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-secondary flex-grow-1" @onclick="() => SetAllLidHidden(false)">
+                                    Показать все (сбросить галочки)
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => SetAllLidHidden(true)">
+                                    Скрыть все
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Список всех 310 вопросов с галочками и редактированием -->
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="card-title mb-0">Все вопросы LiD (@FilteredLidQuestions.Count из @AllLidQuestions.Count)</h5>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <select class="form-select form-select-sm" style="width: auto;" @bind="LidFilterVisibility">
+                            <option value="all">Все (@AllLidQuestions.Count)</option>
+                            <option value="active">Отображаемые — учу (@ActiveLidCount)</option>
+                            <option value="hidden">Скрытые — уже знаю (@HiddenLidCount)</option>
+                        </select>
+
+                        <input type="text"
+                               class="form-control form-control-sm"
+                               style="width: 240px;"
+                               placeholder="Поиск по номеру или тексту..."
+                               @bind="LidSearchQuery"
+                               @bind:event="oninput" />
+                    </div>
+                </div>
+
+                @if (FilteredLidQuestions.Count == 0)
+                {
+                    <div class="text-center text-muted py-4">Вопросы не найдены.</div>
+                }
+                else
+                {
+                    <div class="table-responsive" style="max-height: 550px; overflow-y: auto;">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th style="width: 110px;">Знаю (скрыть)</th>
+                                    <th style="width: 80px;">№</th>
+                                    <th>Вопрос и правильный ответ</th>
+                                    <th class="text-end" style="width: 100px;">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in FilteredLidQuestions)
+                                {
+                                    <tr class="@(item.IsHidden ? "table-light text-muted" : "")">
+                                        <td>
+                                            <div class="form-check">
+                                                <input class="form-check-input"
+                                                       type="checkbox"
+                                                       checked="@item.IsHidden"
+                                                       id="chk-@item.Num"
+                                                       @onchange="e => ToggleLidQuestionHidden(item.Num, e.Value as bool? ?? !item.IsHidden)" />
+                                                <label class="form-check-label small" for="chk-@item.Num">
+                                                    @(item.IsHidden ? "Знаю" : "Учу")
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge @(item.IsHidden ? "bg-secondary" : "bg-dark")">#@item.Num</span>
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold @(item.IsHidden ? "text-decoration-line-through" : "")">
+                                                @item.Question
+                                            </div>
+                                            @if (item.Ru != null && !string.IsNullOrWhiteSpace(item.Ru.Question))
+                                            {
+                                                <div class="small text-muted">@item.Ru.Question</div>
+                                            }
+                                            <div class="small text-success mt-1">
+                                                ✓ <strong>@item.Solution.ToUpperInvariant()):</strong> @item.GetCorrectAnswerText()
+                                                @if (!string.IsNullOrWhiteSpace(item.GetCorrectAnswerRuText()))
+                                                {
+                                                    <span class="text-muted"> — @item.GetCorrectAnswerRuText()</span>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td class="text-end">
+                                            <button class="btn btn-sm btn-outline-primary" @onclick="() => StartEditLidQuestion(item)">
+                                                Изм.
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else if (LidSessionQuestions.Count > 0 && LidCurrentIndex < LidSessionQuestions.Count)
+    {
+        var q = LidSessionQuestions[LidCurrentIndex];
+        var selectedAns = LidUserAnswers.GetValueOrDefault(LidCurrentIndex);
+        var isAnswered = !string.IsNullOrEmpty(selectedAns);
+        var isDontKnow = selectedAns == "?";
+
+        <div class="mx-auto" style="max-width: 740px;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                    <span class="fw-semibold text-secondary">
+                        Вопрос @(LidCurrentIndex + 1) из @LidSessionQuestions.Count
+                    </span>
+                    <span class="badge bg-dark ms-2">#@q.Num</span>
+                    @if (!string.IsNullOrWhiteSpace(q.Category))
+                    {
+                        <span class="badge bg-light text-secondary border ms-1">@q.Category</span>
+                    }
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="form-check form-check-inline mb-0 me-1">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="quizKnowCheck"
+                               checked="@q.IsHidden"
+                               @onchange="e => ToggleCurrentQuizQuestionHidden(q, e.Value as bool? ?? !q.IsHidden)" />
+                        <label class="form-check-label small fw-semibold text-success" for="quizKnowCheck">
+                            Знаю (больше не показывать)
+                        </label>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary" @onclick="() => StartEditLidQuestion(q)">
+                        ✎ Изм.
+                    </button>
+                    <button class="btn btn-sm @(LidShowTranslationNow ? "btn-info text-white" : "btn-outline-info")"
+                            @onclick="() => LidShowTranslationNow = !LidShowTranslationNow">
+                        RU перевод
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="EndLidQuiz">
+                        Выйти
+                    </button>
+                </div>
+            </div>
+
+            <div class="progress mb-4" style="height: 6px;">
+                <div class="progress-bar"
+                     role="progressbar"
+                     style="width: @(((LidCurrentIndex + 1) * 100) / LidSessionQuestions.Count)%"></div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-2">@q.Question</h5>
+                    @if (LidShowTranslationNow && q.Ru != null && !string.IsNullOrWhiteSpace(q.Ru.Question))
+                    {
+                        <div class="text-muted mb-3">@q.Ru.Question</div>
+                    }
+
+                    <div class="d-grid gap-2 mt-3">
+                        @foreach (var opt in new[] { ("a", q.A, q.Ru?.A), ("b", q.B, q.Ru?.B), ("c", q.C, q.Ru?.C), ("d", q.D, q.Ru?.D) })
+                        {
+                            var key = opt.Item1;
+                            var textDe = opt.Item2;
+                            var textRu = opt.Item3;
+                            var isCorrectOption = q.Solution.Equals(key, StringComparison.OrdinalIgnoreCase);
+                            var isPickedOption = string.Equals(selectedAns, key, StringComparison.OrdinalIgnoreCase);
+
+                            var btnClass = "btn-outline-secondary text-start";
+                            if (isAnswered)
+                            {
+                                if (isCorrectOption)
+                                {
+                                    btnClass = "btn-success text-start text-white";
+                                }
+                                else if (isPickedOption)
+                                {
+                                    btnClass = "btn-danger text-start text-white";
+                                }
+                            }
+
+                            <button type="button"
+                                    class="btn @btnClass p-3"
+                                    disabled="@isAnswered"
+                                    @onclick="() => AnswerLidQuestion(key)">
+                                <div class="fw-semibold">
+                                    <span class="text-uppercase me-2">@key)</span> @textDe
+                                </div>
+                                @if (LidShowTranslationNow && !string.IsNullOrWhiteSpace(textRu))
+                                {
+                                    <div class="small @(isAnswered && (isCorrectOption || isPickedOption) ? "text-white-50" : "text-muted") mt-1 ps-4">
+                                        @textRu
+                                    </div>
+                                }
+                            </button>
+                        }
+
+                        @if (!isAnswered)
+                        {
+                            <button type="button"
+                                    class="btn btn-outline-warning text-dark fw-semibold p-2 mt-1"
+                                    @onclick='() => AnswerLidQuestion("?")'>
+                                Не знаю (показать правильный ответ)
+                            </button>
+                        }
+                    </div>
+
+                    @if (isAnswered)
+                    {
+                        var isUserCorrect = string.Equals(selectedAns, q.Solution, StringComparison.OrdinalIgnoreCase);
+                        <div class="alert @(isUserCorrect ? "alert-success" : isDontKnow ? "alert-warning" : "alert-danger") mt-3 mb-0">
+                            <div class="fw-bold mb-1">
+                                @if (isUserCorrect)
+                                {
+                                    <span>✓ Правильно!</span>
+                                }
+                                else if (isDontKnow)
+                                {
+                                    <span>Ответ: @q.Solution.ToUpperInvariant()) @q.GetCorrectAnswerText()</span>
+                                }
+                                else
+                                {
+                                    <span>✕ Неправильно. Правильный ответ: @q.Solution.ToUpperInvariant()) @q.GetCorrectAnswerText()</span>
+                                }
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(q.Context))
+                            {
+                                <div class="small">@q.Context</div>
+                            }
+                            @if (LidShowTranslationNow && q.Ru != null && !string.IsNullOrWhiteSpace(q.Ru.Context))
+                            {
+                                <div class="small text-muted mt-2 pt-2 border-top">@q.Ru.Context</div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <button class="btn btn-outline-secondary px-4"
+                        disabled="@(LidCurrentIndex == 0)"
+                        @onclick="PrevLidQuestion">
+                    ← Назад
+                </button>
+
+                <span class="small text-muted">
+                    Правильно: <strong>@LidCorrectCount</strong> | Не знаю: <strong>@LidDontKnowCount</strong> | Всего отвечено: @LidUserAnswers.Count
+                </span>
+
+                <button class="btn btn-primary px-4" @onclick="NextLidQuestion">
+                    @(LidCurrentIndex + 1 == LidSessionQuestions.Count ? "Итоги ✓" : "Далее →")
+                </button>
+            </div>
+        </div>
+    }
+    else
+    {
+        var total = LidSessionQuestions.Count;
+        var correct = LidCorrectCount;
+        var dontKnow = LidDontKnowCount;
+        var wrong = LidUserAnswers.Count - correct - dontKnow;
+        var passed = total == 33 ? correct >= 17 : correct >= (int)Math.Ceiling(total * 0.5);
+
+        <div class="card shadow-sm border-0 mx-auto text-center p-5" style="max-width: 560px;">
+            <h3 class="mb-2">Результат теста LiD</h3>
+            <div class="display-5 fw-bold my-3 @(passed ? "text-success" : "text-danger")">
+                @correct / @total
+            </div>
+            <div class="small text-muted mb-3">
+                Правильно: <strong class="text-success">@correct</strong> ·
+                Ошибок: <strong class="text-danger">@wrong</strong> ·
+                Не знаю: <strong class="text-warning">@dontKnow</strong>
+            </div>
+            @if (total == 33)
+            {
+                <p class="mb-4">
+                    @(passed
+                        ? "Экзамен сдан! (Для сдачи нужно минимум 17 правильных ответов из 33)."
+                        : "Экзамен не сдан. Для сдачи необходимо набрать минимум 17 из 33.")
+                </p>
+            }
+
+            <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-primary px-4" @onclick="StartLidQuiz">Пройти ещё раз (случайно)</button>
+                <button class="btn btn-outline-secondary px-4" @onclick="EndLidQuiz">К списку вопросов</button>
+            </div>
+        </div>
+    }
+}
+else if (ActiveTab == Tab.Cards)
+{
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">@(EditingCardId == null ? "Добавить карточку" : "Редактировать карточку")</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Сторона 1 (Немецкий)</label>
+                        <input type="text" class="form-control" placeholder="Напр.: der Bildschirm" @bind="CardFormFront" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Сторона 2 (Перевод)</label>
+                        <input type="text" class="form-control" placeholder="Напр.: монитор, экран" @bind="CardFormBack" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Списки (можно выбрать несколько)</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var list in AllLists)
+                            {
+                                var isChecked = CardFormListIds.Contains(list.Id);
+                                <button type="button"
+                                        class="btn btn-sm @(isChecked ? "btn-dark" : "btn-outline-secondary")"
+                                        @onclick="() => ToggleCardFormList(list.Id)">
+                                    @(isChecked ? "✓ " : "")@list.Name
+                                </button>
+                            }
+                        </div>
+                        @if (AllLists.Count == 0)
+                        {
+                            <div class="form-text">Списков пока нет. Создайте их во вкладке «Списки».</div>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(CardFormError))
+                    {
+                        <div class="alert alert-danger py-2 small">@CardFormError</div>
+                    }
+
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary flex-grow-1" @onclick="SaveCard">
+                            @(EditingCardId == null ? "Добавить" : "Сохранить")
+                        </button>
+                        @if (EditingCardId != null)
+                        {
+                            <button class="btn btn-outline-secondary" @onclick="CancelEditCard">Отмена</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h5 class="card-title mb-0">Все карточки (@FilteredCards.Count)</h5>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <select class="form-select form-select-sm" style="width: auto;" @bind="FilterListIdString">
+                                <option value="">Все списки</option>
+                                <option value="none">Без списка</option>
+                                @foreach (var list in AllLists)
+                                {
+                                    <option value="@list.Id">@list.Name</option>
+                                }
+                            </select>
+
+                            <input type="text"
+                                   class="form-control form-control-sm"
+                                   style="width: 200px;"
+                                   placeholder="Поиск слова..."
+                                   @bind="SearchQuery"
+                                   @bind:event="oninput" />
+                        </div>
+                    </div>
+
+                    @if (FilteredCards.Count == 0)
+                    {
+                        <div class="text-center text-muted py-4">
+                            Карточки не найдены.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Немецкий (Сторона 1)</th>
+                                        <th>Перевод (Сторона 2)</th>
+                                        <th>Списки</th>
+                                        <th class="text-end">Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var card in FilteredCards)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@card.Front</td>
+                                            <td>@card.Back</td>
+                                            <td>
+                                                <div class="d-flex flex-wrap gap-1">
+                                                    @foreach (var listName in GetListNames(card.ListIds))
+                                                    {
+                                                        <span class="badge bg-secondary">@listName</span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td class="text-end text-nowrap">
+                                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => StartEditCard(card)">
+                                                    Изм.
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteCard(card.Id)">
+                                                    ✕
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (ActiveTab == Tab.Lists)
+{
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Новый список</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Название списка</label>
+                        <input type="text" class="form-control" placeholder="Напр.: B1, Глаголы, Путешествия" @bind="NewListName" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Описание (необязательно)</label>
+                        <input type="text" class="form-control" placeholder="Краткая заметка" @bind="NewListDescription" />
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(ListFormError))
+                    {
+                        <div class="alert alert-danger py-2 small">@ListFormError</div>
+                    }
+
+                    <button class="btn btn-primary w-100" @onclick="CreateList">Создать список</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Существующие списки</h5>
+
+                    @if (AllLists.Count == 0)
+                    {
+                        <div class="text-muted py-3">Нет созданных списков.</div>
+                    }
+                    else
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var list in AllLists)
+                            {
+                                var cardsInList = AllCards.Count(c => c.ListIds.Contains(list.Id));
+                                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <div>
+                                        <div class="fw-semibold">
+                                            @list.Name
+                                            <span class="badge bg-secondary ms-2">@cardsInList карт.</span>
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(list.Description))
+                                        {
+                                            <div class="small text-muted">@list.Description</div>
+                                        }
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            title="Удалить список"
+                                            @onclick="() => DeleteList(list.Id)">
+                                        Удалить
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private enum Tab { Study, Lid, Cards, Lists }
+    private Tab ActiveTab { get; set; } = Tab.Study;
+
+    private List<FlashcardList> AllLists { get; set; } = new();
+    private List<Flashcard> AllCards { get; set; } = new();
+    private List<LidQuestion> AllLidQuestions { get; set; } = new();
+
+    // Настройки изучения флеш-карточек
+    private HashSet<Guid> SelectedStudyListIds { get; set; } = new();
+    private int RequestedCardCount { get; set; } = 10;
+    private bool ReverseSides { get; set; }
+    private bool IsStudying { get; set; }
+    private List<Flashcard> StudySessionCards { get; set; } = new();
+    private int CurrentCardIndex { get; set; }
+    private bool IsCardFlipped { get; set; }
+
+    // Настройки экзамена LiD (310 вопросов: общие + Hessen в одной куче)
+    private int LidQuestionCount { get; set; } = 33;
+    private bool LidShowRussianByDefault { get; set; } = true;
+    private bool LidShowTranslationNow { get; set; } = true;
+    private bool IsLidQuizActive { get; set; }
+    private List<LidQuestion> LidSessionQuestions { get; set; } = new();
+    private int LidCurrentIndex { get; set; }
+    private Dictionary<int, string> LidUserAnswers { get; set; } = new();
+    private string? LidImportMessage { get; set; }
+    private string LidFilterVisibility { get; set; } = "all";
+    private string LidSearchQuery { get; set; } = string.Empty;
+
+    // Редактирование вопроса LiD
+    private LidQuestion? EditingLidQuestion { get; set; }
+    private string? LidEditError { get; set; }
+
+    // Форма добавления/редактирования карточки
+    private Guid? EditingCardId { get; set; }
+    private string CardFormFront { get; set; } = string.Empty;
+    private string CardFormBack { get; set; } = string.Empty;
+    private HashSet<Guid> CardFormListIds { get; set; } = new();
+    private string? CardFormError { get; set; }
+
+    // Фильтр карточек
+    private string FilterListIdString { get; set; } = string.Empty;
+    private string SearchQuery { get; set; } = string.Empty;
+
+    // Форма списка
+    private string NewListName { get; set; } = string.Empty;
+    private string NewListDescription { get; set; } = string.Empty;
+    private string? ListFormError { get; set; }
+
+    protected override void OnInitialized()
+    {
+        RefreshData();
+    }
+
+    private void RefreshData()
+    {
+        AllLists = Flashcards.GetLists();
+        AllCards = Flashcards.GetCards();
+        AllLidQuestions = Flashcards.GetAllLidQuestions();
+    }
+
+    private int ActiveLidCount => AllLidQuestions.Count(q => !q.IsHidden);
+    private int HiddenLidCount => AllLidQuestions.Count(q => q.IsHidden);
+
+    private void SwitchTab(Tab tab)
+    {
+        ActiveTab = tab;
+        CardFormError = null;
+        ListFormError = null;
+        LidImportMessage = null;
+        EditingLidQuestion = null;
+    }
+
+    private int AvailableStudyCardsCount
+    {
+        get
+        {
+            if (SelectedStudyListIds.Count == 0)
+                return AllCards.Count;
+
+            return AllCards.Count(c => c.ListIds.Any(id => SelectedStudyListIds.Contains(id)));
+        }
+    }
+
+    private void ToggleStudyList(Guid listId)
+    {
+        if (!SelectedStudyListIds.Remove(listId))
+        {
+            SelectedStudyListIds.Add(listId);
+        }
+    }
+
+    private void SelectAllStudyLists()
+    {
+        SelectedStudyListIds = AllLists.Select(l => l.Id).ToHashSet();
+    }
+
+    private void ClearStudyLists()
+    {
+        SelectedStudyListIds.Clear();
+    }
+
+    private void StartStudy()
+    {
+        if (AvailableStudyCardsCount == 0) return;
+
+        var count = Math.Clamp(RequestedCardCount, 1, AvailableStudyCardsCount);
+        StudySessionCards = Flashcards.GetRandomCards(SelectedStudyListIds, count);
+        CurrentCardIndex = 0;
+        IsCardFlipped = false;
+        IsStudying = true;
+    }
+
+    private void EndStudy()
+    {
+        IsStudying = false;
+        IsCardFlipped = false;
+    }
+
+    private void FlipCard()
+    {
+        IsCardFlipped = !IsCardFlipped;
+    }
+
+    private void NextCard()
+    {
+        CurrentCardIndex++;
+        IsCardFlipped = false;
+    }
+
+    private void PrevCard()
+    {
+        if (CurrentCardIndex > 0)
+        {
+            CurrentCardIndex--;
+            IsCardFlipped = false;
+        }
+    }
+
+    // --- Методы LiD ---
+    private void StartLidQuiz()
+    {
+        if (ActiveLidCount == 0) return;
+        LidSessionQuestions = Flashcards.GetRandomLidQuestions(LidQuestionCount, includeHidden: false);
+        LidCurrentIndex = 0;
+        LidUserAnswers.Clear();
+        LidShowTranslationNow = LidShowRussianByDefault;
+        IsLidQuizActive = true;
+    }
+
+    private void EndLidQuiz()
+    {
+        IsLidQuizActive = false;
+        RefreshData();
+    }
+
+    private void AnswerLidQuestion(string optionKey)
+    {
+        if (!LidUserAnswers.ContainsKey(LidCurrentIndex))
+        {
+            LidUserAnswers[LidCurrentIndex] = optionKey;
+        }
+    }
+
+    private void NextLidQuestion()
+    {
+        LidCurrentIndex++;
+        LidShowTranslationNow = LidShowRussianByDefault;
+    }
+
+    private void PrevLidQuestion()
+    {
+        if (LidCurrentIndex > 0)
+        {
+            LidCurrentIndex--;
+        }
+    }
+
+    private int LidCorrectCount
+    {
+        get
+        {
+            var correct = 0;
+            foreach (var kv in LidUserAnswers)
+            {
+                if (kv.Key >= 0 && kv.Key < LidSessionQuestions.Count)
+                {
+                    if (string.Equals(LidSessionQuestions[kv.Key].Solution, kv.Value, StringComparison.OrdinalIgnoreCase))
+                    {
+                        correct++;
+                    }
+                }
+            }
+            return correct;
+        }
+    }
+
+    private int LidDontKnowCount => LidUserAnswers.Values.Count(v => v == "?");
+
+    private void ToggleLidQuestionHidden(string num, bool isHidden)
+    {
+        Flashcards.SetLidQuestionHidden(num, isHidden);
+        RefreshData();
+    }
+
+    private void ToggleCurrentQuizQuestionHidden(LidQuestion currentQuizQuestion, bool isHidden)
+    {
+        currentQuizQuestion.IsHidden = isHidden;
+        Flashcards.SetLidQuestionHidden(currentQuizQuestion.Num, isHidden);
+        RefreshData();
+    }
+
+    private void SetAllLidHidden(bool isHidden)
+    {
+        Flashcards.SetAllLidQuestionsHidden(isHidden);
+        RefreshData();
+    }
+
+    private void StartEditLidQuestion(LidQuestion q)
+    {
+        LidEditError = null;
+        EditingLidQuestion = new LidQuestion
+        {
+            Num = q.Num,
+            Question = q.Question,
+            A = q.A,
+            B = q.B,
+            C = q.C,
+            D = q.D,
+            Solution = q.Solution,
+            Category = q.Category,
+            Context = q.Context,
+            IsHidden = q.IsHidden,
+            Ru = q.Ru == null
+                ? new LidTranslation()
+                : new LidTranslation
+                {
+                    Question = q.Ru.Question,
+                    A = q.Ru.A,
+                    B = q.Ru.B,
+                    C = q.Ru.C,
+                    D = q.Ru.D,
+                    Context = q.Ru.Context
+                }
+        };
+    }
+
+    private void CancelEditLidQuestion()
+    {
+        EditingLidQuestion = null;
+        LidEditError = null;
+    }
+
+    private void SaveEditedLidQuestion()
+    {
+        if (EditingLidQuestion == null) return;
+
+        if (string.IsNullOrWhiteSpace(EditingLidQuestion.Question) ||
+            string.IsNullOrWhiteSpace(EditingLidQuestion.A) ||
+            string.IsNullOrWhiteSpace(EditingLidQuestion.B) ||
+            string.IsNullOrWhiteSpace(EditingLidQuestion.C) ||
+            string.IsNullOrWhiteSpace(EditingLidQuestion.D))
+        {
+            LidEditError = "Заполните текст вопроса и все 4 варианта ответа (A, B, C, D).";
+            return;
+        }
+
+        Flashcards.UpdateLidQuestion(EditingLidQuestion);
+
+        // Обновляем вопрос в текущей сессии, если редактировали прямо из теста
+        var inSession = LidSessionQuestions.FirstOrDefault(x => x.Num.Equals(EditingLidQuestion.Num, StringComparison.OrdinalIgnoreCase));
+        if (inSession != null)
+        {
+            inSession.Question = EditingLidQuestion.Question;
+            inSession.A = EditingLidQuestion.A;
+            inSession.B = EditingLidQuestion.B;
+            inSession.C = EditingLidQuestion.C;
+            inSession.D = EditingLidQuestion.D;
+            inSession.Solution = EditingLidQuestion.Solution;
+            inSession.Category = EditingLidQuestion.Category;
+            inSession.Context = EditingLidQuestion.Context;
+            inSession.IsHidden = EditingLidQuestion.IsHidden;
+            inSession.Ru = EditingLidQuestion.Ru;
+        }
+
+        EditingLidQuestion = null;
+        LidEditError = null;
+        RefreshData();
+    }
+
+    private List<LidQuestion> FilteredLidQuestions
+    {
+        get
+        {
+            IEnumerable<LidQuestion> query = AllLidQuestions;
+
+            if (LidFilterVisibility == "active")
+            {
+                query = query.Where(q => !q.IsHidden);
+            }
+            else if (LidFilterVisibility == "hidden")
+            {
+                query = query.Where(q => q.IsHidden);
+            }
+
+            if (!string.IsNullOrWhiteSpace(LidSearchQuery))
+            {
+                var s = LidSearchQuery.Trim();
+                query = query.Where(q =>
+                    q.Num.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                    q.Question.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                    (q.Ru != null && q.Ru.Question.Contains(s, StringComparison.OrdinalIgnoreCase)));
+            }
+
+            return query.ToList();
+        }
+    }
+
+    private void ImportLidCards()
+    {
+        var count = Flashcards.ImportLidAsFlashcards();
+        RefreshData();
+        LidImportMessage = count > 0
+            ? $"Импортировано карточек в список «LiD (Hessen — 310)»: {count} шт."
+            : "Все 310 вопросов уже есть в списке флеш-карточек!";
+    }
+
+    // --- Методы карточек и списков ---
+    private void ToggleCardFormList(Guid listId)
+    {
+        if (!CardFormListIds.Remove(listId))
+        {
+            CardFormListIds.Add(listId);
+        }
+    }
+
+    private void SaveCard()
+    {
+        CardFormError = null;
+        if (string.IsNullOrWhiteSpace(CardFormFront) || string.IsNullOrWhiteSpace(CardFormBack))
+        {
+            CardFormError = "Заполните обе стороны карточки.";
+            return;
+        }
+
+        if (EditingCardId == null)
+        {
+            Flashcards.AddCard(CardFormFront, CardFormBack, CardFormListIds);
+        }
+        else
+        {
+            Flashcards.UpdateCard(EditingCardId.Value, CardFormFront, CardFormBack, CardFormListIds);
+            EditingCardId = null;
+        }
+
+        CardFormFront = string.Empty;
+        CardFormBack = string.Empty;
+        RefreshData();
+    }
+
+    private void StartEditCard(Flashcard card)
+    {
+        EditingCardId = card.Id;
+        CardFormFront = card.Front;
+        CardFormBack = card.Back;
+        CardFormListIds = card.ListIds.ToHashSet();
+        CardFormError = null;
+    }
+
+    private void CancelEditCard()
+    {
+        EditingCardId = null;
+        CardFormFront = string.Empty;
+        CardFormBack = string.Empty;
+        CardFormListIds.Clear();
+        CardFormError = null;
+    }
+
+    private void DeleteCard(Guid cardId)
+    {
+        Flashcards.DeleteCard(cardId);
+        if (EditingCardId == cardId)
+        {
+            CancelEditCard();
+        }
+        RefreshData();
+    }
+
+    private List<Flashcard> FilteredCards
+    {
+        get
+        {
+            IEnumerable<Flashcard> query = AllCards;
+
+            if (FilterListIdString == "none")
+            {
+                query = query.Where(c => c.ListIds.Count == 0);
+            }
+            else if (Guid.TryParse(FilterListIdString, out var listId))
+            {
+                query = query.Where(c => c.ListIds.Contains(listId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(SearchQuery))
+            {
+                var q = SearchQuery.Trim();
+                query = query.Where(c =>
+                    c.Front.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    c.Back.Contains(q, StringComparison.OrdinalIgnoreCase));
+            }
+
+            return query.ToList();
+        }
+    }
+
+    private void CreateList()
+    {
+        ListFormError = null;
+        if (string.IsNullOrWhiteSpace(NewListName))
+        {
+            ListFormError = "Введите название списка.";
+            return;
+        }
+
+        if (AllLists.Any(l => l.Name.Equals(NewListName.Trim(), StringComparison.OrdinalIgnoreCase)))
+        {
+            ListFormError = "Список с таким названием уже существует.";
+            return;
+        }
+
+        Flashcards.AddList(NewListName, NewListDescription);
+        NewListName = string.Empty;
+        NewListDescription = string.Empty;
+        RefreshData();
+    }
+
+    private void DeleteList(Guid listId)
+    {
+        Flashcards.DeleteList(listId);
+        SelectedStudyListIds.Remove(listId);
+        CardFormListIds.Remove(listId);
+        RefreshData();
+    }
+
+    private IEnumerable<string> GetListNames(IEnumerable<Guid> listIds)
+    {
+        var map = AllLists.ToDictionary(l => l.Id, l => l.Name);
+        foreach (var id in listIds)
+        {
+            if (map.TryGetValue(id, out var name))
+            {
+                yield return name;
+            }
+        }
+    }
+}

@@ -1,0 +1,67 @@
+namespace Изучение_языка.Models;
+
+public class FlashcardList
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+}
+
+public class Flashcard
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Front { get; set; } = string.Empty; // Немецкий (или сторона 1)
+    public string Back { get; set; } = string.Empty;  // Перевод (или сторона 2)
+    public List<Guid> ListIds { get; set; } = new();
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public class FlashcardDataStore
+{
+    public List<FlashcardList> Lists { get; set; } = new();
+    public List<Flashcard> Cards { get; set; } = new();
+}
+
+public class LidQuestion
+{
+    public string Num { get; set; } = string.Empty;
+    public string Question { get; set; } = string.Empty;
+    public string A { get; set; } = string.Empty;
+    public string B { get; set; } = string.Empty;
+    public string C { get; set; } = string.Empty;
+    public string D { get; set; } = string.Empty;
+    public string Solution { get; set; } = "a"; // "a", "b", "c", "d"
+    public string Category { get; set; } = string.Empty;
+    public string Image { get; set; } = string.Empty;
+    public string Context { get; set; } = string.Empty;
+    public bool IsHidden { get; set; } // Если true (выучено / галочка поставлена) — не показывать в тренировке
+    public LidTranslation? Ru { get; set; }
+
+    public string GetCorrectAnswerText() => Solution.ToLowerInvariant() switch
+    {
+        "a" => A,
+        "b" => B,
+        "c" => C,
+        "d" => D,
+        _ => string.Empty
+    };
+
+    public string GetCorrectAnswerRuText() => Solution.ToLowerInvariant() switch
+    {
+        "a" => Ru?.A ?? string.Empty,
+        "b" => Ru?.B ?? string.Empty,
+        "c" => Ru?.C ?? string.Empty,
+        "d" => Ru?.D ?? string.Empty,
+        _ => string.Empty
+    };
+}
+
+public class LidTranslation
+{
+    public string Question { get; set; } = string.Empty;
+    public string A { get; set; } = string.Empty;
+    public string B { get; set; } = string.Empty;
+    public string C { get; set; } = string.Empty;
+    public string D { get; set; } = string.Empty;
+    public string Context { get; set; } = string.Empty;
+}

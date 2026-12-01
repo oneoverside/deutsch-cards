@@ -1,0 +1,126 @@
+{
+  "Lists": [
+    {
+      "Id": "91043e17-1334-48a4-be3c-3da456a5650b",
+      "Name": "A1",
+      "Description": "\u0411\u0430\u0437\u043E\u0432\u044B\u0439 \u0443\u0440\u043E\u0432\u0435\u043D\u044C \u043D\u0435\u043C\u0435\u0446\u043A\u043E\u0433\u043E"
+    },
+    {
+      "Id": "4372e72e-5019-4c83-a090-cbb324da0715",
+      "Name": "A2",
+      "Description": "\u042D\u043B\u0435\u043C\u0435\u043D\u0442\u0430\u0440\u043D\u044B\u0439 \u0443\u0440\u043E\u0432\u0435\u043D\u044C"
+    },
+    {
+      "Id": "cb66216c-4665-4f75-8d47-febfa8500ac8",
+      "Name": "\u041A\u043E\u043C\u043F. \u0442\u0435\u0440\u043C\u0438\u043D\u043E\u043B\u043E\u0433\u0438\u044F",
+      "Description": "IT \u0438 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u043D\u044B\u0435 \u0442\u0435\u0440\u043C\u0438\u043D\u044B"
+    }
+  ],
+  "Cards": [
+    {
+      "Id": "a192de69-438f-48c1-ade9-54aeebd6fa8b",
+      "Front": "der Computer",
+      "Back": "\u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440",
+      "ListIds": [
+        "91043e17-1334-48a4-be3c-3da456a5650b",
+        "cb66216c-4665-4f75-8d47-febfa8500ac8"
+      ],
+      "CreatedAt": "2026-11-30T23:54:22.751212Z"
+    },
+    {
+      "Id": "3c5d13a3-74dd-43ba-bb1f-a45a0ced498b",
+      "Front": "die Tastatur",
+      "Back": "\u043A\u043B\u0430\u0432\u0438\u0430\u0442\u0443\u0440\u0430",
+      "ListIds": [
+        "4372e72e-5019-4c83-a090-cbb324da0715",
+        "cb66216c-4665-4f75-8d47-febfa8500ac8"
+      ],
+      "CreatedAt": "2026-11-30T23:54:22.7531593Z"
+    },
+    {
+      "Id": "ea2d605d-96cd-4f4e-85f7-47b36840bec8",
+      "Front": "das Passwort",
+      "Back": "\u043F\u0430\u0440\u043E\u043B\u044C",
+      "ListIds": [
+        "91043e17-1334-48a4-be3c-3da456a5650b",
+        "cb66216c-4665-4f75-8d47-febfa8500ac8"
+      ],
+      "CreatedAt": "2026-11-30T23:54:22.7531607Z"
+    },
+    {
+      "Id": "16f558c3-4bf6-409d-80ec-cdfff7688f09",
+      "Front": "speichern",
+      "Back": "\u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0442\u044C",
+      "ListIds": [
+        "4372e72e-5019-4c83-a090-cbb324da0715",
+        "cb66216c-4665-4f75-8d47-febfa8500ac8"
+      ],
+      "CreatedAt": "2026-11-30T23:54:22.7531612Z"
+    },
+    {
+      "Id": "4ee5f438-6bba-4bac-9791-baaaf5071afa",
+      "Front": "herunterladen",
+      "Back": "\u0441\u043A\u0430\u0447\u0438\u0432\u0430\u0442\u044C (\u0437\u0430\u0433\u0440\u0443\u0436\u0430\u0442\u044C)",
+      "ListIds": [
+        "4372e72e-5019-4c83-a090-cbb324da0715",
+        "cb66216c-4665-4f75-8d47-febfa8500ac8"
+      ],
+      "CreatedAt": "2026-11-30T23:54:22.7531618Z"
+    },
+    {
+      "Id": "76d0fb04-1dd2-449b-8465-3342df78983d",
+      "Front": "Guten Morgen",
+      "Back": "\u0414\u043E\u0431\u0440\u043E\u0435 \u0443\u0442\u0440\u043E",
+      "ListIds": [
+        "91043e17-1334-48a4-be3c-3da456a5650b"
+      ],
+      "CreatedAt": "2026-11-30T23:54:22.7531627Z"
+    },
+    {
+      "Id": "8fec0b97-5917-4c86-b71f-0d0c7fd012a1",
+      "Front": "sprechen",
+      "Back": "\u0433\u043E\u0432\u043E\u0440\u0438\u0442\u044C, \u0440\u0430\u0437\u0433\u043E\u0432\u0430\u0440\u0438\u0432\u0430\u0442\u044C",
+      "ListIds": [
+        "91043e17-1334-48a4-be3c-3da456a5650b"
+      ],
+      "CreatedAt": "2026-11-30T23:54:22.7531634Z"
+    },
+    {
+      "Id": "8bb0ea4a-95f2-4ac1-8fb6-952b079d8139",
+      "Front": "verstehen",
+      "Back": "\u043F\u043E\u043D\u0438\u043C\u0430\u0442\u044C",
+      "ListIds": [
+        "91043e17-1334-48a4-be3c-3da456a5650b"
+      ],
+      "CreatedAt": "2026-11-30T23:54:22.753165Z"
+    },
+    {
+      "Id": "102cf3f9-9733-45ce-a779-dd0f9546c36f",
+      "Front": "die Erfahrung",
+      "Back": "\u043E\u043F\u044B\u0442",
+      "ListIds": [
+        "4372e72e-5019-4c83-a090-cbb324da0715"
+      ],
+      "CreatedAt": "2026-11-30T23:54:22.7531652Z"
+    },
+    {
+      "Id": "7e784168-8bba-4cc5-ab59-7d6d445bc616",
+      "Front": "entwickeln",
+      "Back": "\u0440\u0430\u0437\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0442\u044C, \u0440\u0430\u0437\u0432\u0438\u0432\u0430\u0442\u044C",
+      "ListIds": [
+        "4372e72e-5019-4c83-a090-cbb324da0715",
+        "cb66216c-4665-4f75-8d47-febfa8500ac8"
+      ],
+      "CreatedAt": "2026-11-30T23:54:22.7531662Z"
+    },
+    {
+      "Id": "6f2125f2-5f0b-4111-b839-1188fa540a63",
+      "Front": "das Netzwerk",
+      "Back": "\u0441\u0435\u0442\u044C",
+      "ListIds": [
+        "cb66216c-4665-4f75-8d47-febfa8500ac8"
+      ],
+      "CreatedAt": "2026-11-30T23:54:22.7531666Z"
+    }
+  ]
+}
