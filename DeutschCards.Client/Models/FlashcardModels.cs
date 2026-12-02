@@ -20,6 +20,20 @@ public class FlashcardDataStore
 {
     public List<FlashcardList> Lists { get; set; } = new();
     public List<Flashcard> Cards { get; set; } = new();
+    public List<StudySession> Sessions { get; set; } = new();
+}
+
+/// <summary>Незаконченное повторение: карточки или LiD-тест. По завершении удаляется.</summary>
+public class StudySession
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Kind { get; set; } = "cards"; // "cards" | "lid"
+    public string Title { get; set; } = string.Empty;
+    public List<string> ItemKeys { get; set; } = new(); // card Id либо LiD Num, в порядке показа
+    public int CurrentIndex { get; set; }
+    public Dictionary<string, string> Answers { get; set; } = new(); // lid: позиция -> вариант
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
 
 public class LidQuestion

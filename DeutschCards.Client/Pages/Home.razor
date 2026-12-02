@@ -34,6 +34,27 @@ else
 {
     @if (!IsStudying)
     {
+        @if (CardSessions.Count > 0)
+        {
+            <div class="card shadow-sm border-0 mx-auto mb-3" style="max-width: 650px;">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-3">Продолжить повторение (@CardSessions.Count)</h5>
+                    @foreach (var s in CardSessions)
+                    {
+                        <div class="d-flex justify-content-between align-items-center gap-2 border rounded p-2 mb-2">
+                            <div>
+                                <div class="fw-semibold small">@s.Title</div>
+                                <div class="text-muted small">Пройдено @Math.Min(s.CurrentIndex + 1, s.ItemKeys.Count) из @s.ItemKeys.Count</div>
+                            </div>
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                <button class="btn btn-sm btn-primary" @onclick="() => ContinueCardSession(s.Id)">Продолжить</button>
+                                <button class="btn btn-sm btn-outline-danger" title="Удалить сессию" @onclick="() => DeleteCardSession(s.Id)">✕</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
         <div class="card shadow-sm border-0 mx-auto" style="max-width: 650px;">
             <div class="card-body p-4">
                 <h4 class="card-title mb-3">Настройка тренировки (Флеш-карточки)</h4>
@@ -120,8 +141,8 @@ else
                 <span class="fw-semibold text-secondary">
                     Карточка @(CurrentCardIndex + 1) из @StudySessionCards.Count
                 </span>
-                <button class="btn btn-sm btn-outline-secondary" @onclick="EndStudy">
-                    Завершить
+                <button class="btn btn-sm btn-outline-secondary" title="Выйти, прогресс сохранится в списке сессий" @onclick="EndStudy">
+                    Выйти
                 </button>
             </div>
 
@@ -293,6 +314,28 @@ else if (ActiveTab == Tab.Lid)
     }
     else if (!IsLidQuizActive)
     {
+        @if (LidSessions.Count > 0)
+        {
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-3">Продолжить тест (@LidSessions.Count)</h5>
+                    @foreach (var s in LidSessions)
+                    {
+                        var answered = s.Answers.Count;
+                        <div class="d-flex justify-content-between align-items-center gap-2 border rounded p-2 mb-2">
+                            <div>
+                                <div class="fw-semibold small">@s.Title</div>
+                                <div class="text-muted small">Вопрос @(Math.Min(s.CurrentIndex + 1, s.ItemKeys.Count)) из @s.ItemKeys.Count · отвечено: @answered</div>
+                            </div>
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                <button class="btn btn-sm btn-primary" @onclick="() => ContinueLidSession(s.Id)">Продолжить</button>
+                                <button class="btn btn-sm btn-outline-danger" title="Удалить сессию" @onclick="() => DeleteLidSession(s.Id)">✕</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
         <div class="row g-4 mb-4">
             <div class="col-lg-7">
                 <div class="card shadow-sm border-0 h-100">
@@ -513,7 +556,7 @@ else if (ActiveTab == Tab.Lid)
                             @onclick="() => LidShowTranslationNow = !LidShowTranslationNow">
                         RU перевод
                     </button>
-                    <button class="btn btn-sm btn-outline-secondary" @onclick="EndLidQuiz">
+                    <button class="btn btn-sm btn-outline-secondary" title="Выйти, прогресс сохранится в списке сессий" @onclick="EndLidQuiz">
                         Выйти
                     </button>
                 </div>
@@ -872,6 +915,9 @@ else if (ActiveTab == Tab.Lists)
     private List<FlashcardList> AllLists { get; set; } = new();
     private List<Flashcard> AllCards { get; set; } = new();
     private List<LidQuestion> AllLidQuestions { get; set; } = new();
+    private List<StudySession> AllSessions { get; set; } = new();
+    private Guid? ActiveCardSessionId { get; set; }
+    private Guid? ActiveLidSessionId { get; set; }
 
     // Настройки изучения флеш-карточек
     private HashSet<Guid> SelectedStudyListIds { get; set; } = new();
@@ -928,6 +974,7 @@ else if (ActiveTab == Tab.Lists)
         AllLists = Flashcards.GetLists();
         AllCards = Flashcards.GetCards();
         AllLidQuestions = Flashcards.GetAllLidQuestions();
+        AllSessions = Flashcards.GetSessions();
     }
 
     private int ActiveLidCount => AllLidQuestions.Count(q => !q.IsHidden);
@@ -976,10 +1023,14 @@ else if (ActiveTab == Tab.Lists)
         if (AvailableStudyCardsCount == 0) return;
 
         var count = Math.Clamp(RequestedCardCount, 1, AvailableStudyCardsCount);
-        StudySessionCards = Flashcards.GetRandomCards(SelectedStudyListIds, count);
+        var picked = Flashcards.GetRandomCards(SelectedStudyListIds, count);
+        var session = Flashcards.CreateSession("cards", $"Карточки • {picked.Count} шт. • {DateTime.Now:dd.MM HH:mm}", picked.Select(c => c.Id.ToString()).ToList());
+        ActiveCardSessionId = session.Id;
+        StudySessionCards = picked;
         CurrentCardIndex = 0;
         IsCardFlipped = false;
         IsStudying = true;
+        RefreshData();
     }
 
     private void EndStudy()
@@ -997,6 +1048,20 @@ else if (ActiveTab == Tab.Lists)
     {
         CurrentCardIndex++;
         IsCardFlipped = false;
+        if (ActiveCardSessionId != null)
+        {
+            if (CurrentCardIndex >= StudySessionCards.Count)
+            {
+                // Сессия пройдена до конца — удаляем её
+                Flashcards.DeleteSession(ActiveCardSessionId.Value);
+                ActiveCardSessionId = null;
+            }
+            else
+            {
+                Flashcards.UpdateSessionProgress(ActiveCardSessionId.Value, CurrentCardIndex);
+            }
+            RefreshData();
+        }
     }
 
     private void PrevCard()
@@ -1005,18 +1070,60 @@ else if (ActiveTab == Tab.Lists)
         {
             CurrentCardIndex--;
             IsCardFlipped = false;
+            if (ActiveCardSessionId != null)
+            {
+                Flashcards.UpdateSessionProgress(ActiveCardSessionId.Value, CurrentCardIndex);
+                RefreshData();
+            }
         }
+    }
+
+    private List<StudySession> CardSessions =>
+        AllSessions.Where(s => s.Kind == "cards").OrderByDescending(s => s.UpdatedAt).ToList();
+
+    private void ContinueCardSession(Guid sessionId)
+    {
+        var s = Flashcards.GetSession(sessionId);
+        if (s == null) { RefreshData(); return; }
+        var map = AllCards.ToDictionary(c => c.Id);
+        var ordered = new List<Flashcard>();
+        foreach (var key in s.ItemKeys)
+        {
+            if (Guid.TryParse(key, out var id) && map.TryGetValue(id, out var card))
+                ordered.Add(card);
+        }
+        if (ordered.Count == 0)
+        {
+            Flashcards.DeleteSession(sessionId);
+            RefreshData();
+            return;
+        }
+        StudySessionCards = ordered;
+        CurrentCardIndex = Math.Clamp(s.CurrentIndex, 0, ordered.Count - 1);
+        IsCardFlipped = false;
+        IsStudying = true;
+        ActiveCardSessionId = s.Id;
+    }
+
+    private void DeleteCardSession(Guid sessionId)
+    {
+        Flashcards.DeleteSession(sessionId);
+        RefreshData();
     }
 
     // --- Методы LiD ---
     private void StartLidQuiz()
     {
         if (ActiveLidCount == 0) return;
-        LidSessionQuestions = Flashcards.GetRandomLidQuestions(LidQuestionCount, includeHidden: false);
+        var picked = Flashcards.GetRandomLidQuestions(LidQuestionCount, includeHidden: false);
+        var session = Flashcards.CreateSession("lid", $"LiD • {picked.Count} вопр. • {DateTime.Now:dd.MM HH:mm}", picked.Select(q => q.Num).ToList());
+        ActiveLidSessionId = session.Id;
+        LidSessionQuestions = picked;
         LidCurrentIndex = 0;
         LidUserAnswers.Clear();
         LidShowTranslationNow = LidShowRussianByDefault;
         IsLidQuizActive = true;
+        RefreshData();
     }
 
     private void EndLidQuiz()
@@ -1030,6 +1137,8 @@ else if (ActiveTab == Tab.Lists)
         if (!LidUserAnswers.ContainsKey(LidCurrentIndex))
         {
             LidUserAnswers[LidCurrentIndex] = optionKey;
+            if (ActiveLidSessionId != null)
+                Flashcards.UpdateSessionProgress(ActiveLidSessionId.Value, LidCurrentIndex, ToStringAnswers(LidUserAnswers));
         }
     }
 
@@ -1037,6 +1146,20 @@ else if (ActiveTab == Tab.Lists)
     {
         LidCurrentIndex++;
         LidShowTranslationNow = LidShowRussianByDefault;
+        if (ActiveLidSessionId != null)
+        {
+            if (LidCurrentIndex >= LidSessionQuestions.Count)
+            {
+                // Тест пройден до конца — удаляем сессию
+                Flashcards.DeleteSession(ActiveLidSessionId.Value);
+                ActiveLidSessionId = null;
+            }
+            else
+            {
+                Flashcards.UpdateSessionProgress(ActiveLidSessionId.Value, LidCurrentIndex, ToStringAnswers(LidUserAnswers));
+            }
+            RefreshData();
+        }
     }
 
     private void PrevLidQuestion()
@@ -1044,7 +1167,46 @@ else if (ActiveTab == Tab.Lists)
         if (LidCurrentIndex > 0)
         {
             LidCurrentIndex--;
+            if (ActiveLidSessionId != null)
+            {
+                Flashcards.UpdateSessionProgress(ActiveLidSessionId.Value, LidCurrentIndex, ToStringAnswers(LidUserAnswers));
+                RefreshData();
+            }
         }
+    }
+
+    private static Dictionary<string, string> ToStringAnswers(Dictionary<int, string> src)
+        => src.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value);
+
+    private List<StudySession> LidSessions =>
+        AllSessions.Where(s => s.Kind == "lid").OrderByDescending(s => s.UpdatedAt).ToList();
+
+    private void ContinueLidSession(Guid sessionId)
+    {
+        var s = Flashcards.GetSession(sessionId);
+        if (s == null) { RefreshData(); return; }
+        var map = AllLidQuestions.ToDictionary(q => q.Num, StringComparer.OrdinalIgnoreCase);
+        var ordered = s.ItemKeys.Where(k => map.ContainsKey(k)).Select(k => map[k]).ToList();
+        if (ordered.Count == 0)
+        {
+            Flashcards.DeleteSession(sessionId);
+            RefreshData();
+            return;
+        }
+        LidSessionQuestions = ordered;
+        LidCurrentIndex = Math.Clamp(s.CurrentIndex, 0, ordered.Count - 1);
+        LidUserAnswers = s.Answers
+            .Where(kv => int.TryParse(kv.Key, out var idx) && idx >= 0 && idx < ordered.Count)
+            .ToDictionary(kv => int.Parse(kv.Key), kv => kv.Value);
+        LidShowTranslationNow = LidShowRussianByDefault;
+        IsLidQuizActive = true;
+        ActiveLidSessionId = s.Id;
+    }
+
+    private void DeleteLidSession(Guid sessionId)
+    {
+        Flashcards.DeleteSession(sessionId);
+        RefreshData();
     }
 
     private int LidCorrectCount

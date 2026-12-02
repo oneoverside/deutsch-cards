@@ -141,7 +141,8 @@ public class ClientFlashcardService
             snapshotStore = new FlashcardDataStore
             {
                 Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
-                Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList()
+                Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
+                Sessions = _store.Sessions.Select(CloneSession).ToList()
             };
             snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
@@ -196,7 +197,8 @@ public class ClientFlashcardService
             snapshotStore = new FlashcardDataStore
             {
                 Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
-                Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList()
+                Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
+                Sessions = _store.Sessions.Select(CloneSession).ToList()
             };
             snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
@@ -300,7 +302,8 @@ public class ClientFlashcardService
                         snapshotStore = new FlashcardDataStore
                         {
                             Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
-                            Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList()
+                            Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
+                            Sessions = _store.Sessions.Select(CloneSession).ToList()
                         };
                         snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
                     }
@@ -529,6 +532,77 @@ public class ClientFlashcardService
         lock (_lock) { _store.Cards.RemoveAll(c => c.Id == cardId); }
         PersistFireAndForget();
     }
+
+    // ---------- сессии повторений (продолжить / удалить, по завершении удаляются сами) ----------
+
+    public List<StudySession> GetSessions()
+    {
+        lock (_lock)
+        {
+            return _store.Sessions.OrderByDescending(s => s.UpdatedAt).Select(CloneSession).ToList();
+        }
+    }
+
+    public StudySession? GetSession(Guid id)
+    {
+        lock (_lock)
+        {
+            var s = _store.Sessions.FirstOrDefault(x => x.Id == id);
+            return s == null ? null : CloneSession(s);
+        }
+    }
+
+    public StudySession CreateSession(string kind, string title, List<string> itemKeys)
+    {
+        StudySession created;
+        lock (_lock)
+        {
+            created = new StudySession
+            {
+                Kind = kind,
+                Title = title,
+                ItemKeys = itemKeys.ToList(),
+                CurrentIndex = 0,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+            _store.Sessions.Add(created);
+            created = CloneSession(created);
+        }
+        PersistFireAndForget();
+        return created;
+    }
+
+    public void UpdateSessionProgress(Guid id, int index, Dictionary<string, string>? answers = null)
+    {
+        lock (_lock)
+        {
+            var s = _store.Sessions.FirstOrDefault(x => x.Id == id);
+            if (s == null) return;
+            s.CurrentIndex = index;
+            if (answers != null) s.Answers = new Dictionary<string, string>(answers);
+            s.UpdatedAt = DateTime.UtcNow;
+        }
+        PersistFireAndForget();
+    }
+
+    public void DeleteSession(Guid id)
+    {
+        lock (_lock) { _store.Sessions.RemoveAll(x => x.Id == id); }
+        PersistFireAndForget();
+    }
+
+    private static StudySession CloneSession(StudySession s) => new()
+    {
+        Id = s.Id,
+        Kind = s.Kind,
+        Title = s.Title,
+        ItemKeys = [..s.ItemKeys],
+        CurrentIndex = s.CurrentIndex,
+        Answers = new Dictionary<string, string>(s.Answers),
+        CreatedAt = s.CreatedAt,
+        UpdatedAt = s.UpdatedAt
+    };
 
     public List<Flashcard> GetRandomCards(IEnumerable<Guid>? filterListIds, int count)
     {
