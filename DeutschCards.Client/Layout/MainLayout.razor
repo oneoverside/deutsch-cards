@@ -1,5 +1,7 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
 @inject IJSRuntime JS
+@inject ClientFlashcardService Cloud
 
 <div class="app-shell">
     <header class="app-header">
@@ -7,7 +9,9 @@
             <a class="brand-title text-decoration-none" href="">
                 <span class="flag-badge">DE</span> Немецкие карточки
             </a>
-            <span class="text-muted small d-none d-sm-inline">Карточки + LiD Hessen (GitHub Pages)</span>
+            <span class="small @(Cloud.CloudOk ? "text-success" : "text-muted")" title="@Cloud.CloudStatus">
+                ☁ @(Cloud.LastCloudSync?.ToString("HH:mm") ?? "…")
+            </span>
         </div>
     </header>
 
@@ -62,6 +66,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Cloud.SyncChanged += OnSyncChanged;
         try
         {
             var saved = await JS.InvokeAsync<string?>("localStorage.getItem", AuthKey);
@@ -69,6 +74,13 @@
         }
         catch { }
         _authChecked = true;
+    }
+
+    private void OnSyncChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Cloud.SyncChanged -= OnSyncChanged;
     }
 
     private async Task OnPasswordKey(KeyboardEventArgs e)

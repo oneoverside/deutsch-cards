@@ -33,9 +33,17 @@ public class ClientFlashcardService
         WriteIndented = true
     };
 
-    public string CloudStatus { get; private set; } = "Облако: подключение…";
+    private string _cloudStatus = "Облако: подключение…";
+    public string CloudStatus
+    {
+        get => _cloudStatus;
+        private set { _cloudStatus = value; try { SyncChanged?.Invoke(); } catch { } }
+    }
     public bool CloudOk { get; private set; }
     public DateTime? LastCloudSync { get; private set; }
+
+    /// <summary>Срабатывает при каждом изменении статуса синхронизации (для обновления индикатора).</summary>
+    public event Action? SyncChanged;
 
     private CancellationTokenSource? _pushCts;
 

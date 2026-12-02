@@ -28,34 +28,9 @@ else
             @onclick="() => SwitchTab(Tab.Lists)">
         Списки (@AllLists.Count)
     </button>
-    <button class="btn @(ActiveTab == Tab.Cloud ? "btn-primary" : "btn-outline-secondary") px-4 fw-semibold"
-            @onclick="() => SwitchTab(Tab.Cloud)">
-        ☁️ Облако
-    </button>
 </div>
 
-@if (ActiveTab == Tab.Cloud)
-{
-    <div class="card shadow-sm border-0 mx-auto" style="max-width: 680px;">
-        <div class="card-body p-4">
-            <h4 class="card-title mb-2">☁️ Общее облако</h4>
-            <p class="text-muted small mb-3">
-                Одна общая база для всех устройств и всех заходящих. Ничего вводить не нужно:
-                при открытии сайт сам загружает общие данные, а каждое изменение
-                (карточки, списки, галочки «Знаю», правки LiD) отправляется в облако автоматически.
-                На втором устройстве достаточно обновить страницу.
-            </p>
-            <div class="alert @(Flashcards.CloudOk ? "alert-success" : "alert-warning") py-2 small mb-3">
-                @Flashcards.CloudStatus
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <button class="btn btn-outline-primary" @onclick="PushCloud">⬆ Отправить сейчас</button>
-                <button class="btn btn-outline-secondary" @onclick="PullCloud">⬇ Обновить с сервера</button>
-            </div>
-        </div>
-    </div>
-}
-else if (ActiveTab == Tab.Study)
+@if (ActiveTab == Tab.Study)
 {
     @if (!IsStudying)
     {
@@ -890,7 +865,7 @@ else if (ActiveTab == Tab.Lists)
 } @* закрытие else после проверки _loaded *@
 
 @code {
-    private enum Tab { Study, Lid, Cards, Lists, Cloud }
+    private enum Tab { Study, Lid, Cards, Lists }
     private Tab ActiveTab { get; set; } = Tab.Study;
     private bool _loaded;
 
@@ -1348,16 +1323,5 @@ else if (ActiveTab == Tab.Lists)
                 yield return name;
             }
         }
-    }
-
-    private async Task PushCloud()
-    {
-        await Flashcards.PushToCloudAsync();
-    }
-
-    private async Task PullCloud()
-    {
-        await Flashcards.PullFromCloudAsync();
-        RefreshData();
     }
 }
