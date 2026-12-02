@@ -359,7 +359,7 @@ else
                      style="width: @(((LidCurrentIndex + 1) * 100) / LidSessionQuestions.Count)%"></div>
             </div>
 
-            <div class="card shadow-sm border-0 mb-3">
+            <div class="card shadow-sm border-0 mb-3 lid-quiz">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-2">@q.Question</h5>
                     @if (LidShowTranslationNow && q.Ru != null && !string.IsNullOrWhiteSpace(q.Ru.Question))
@@ -376,41 +376,37 @@ else
                             var isCorrectOption = q.Solution.Equals(key, StringComparison.OrdinalIgnoreCase);
                             var isPickedOption = string.Equals(selectedAns, key, StringComparison.OrdinalIgnoreCase);
 
-                            var btnClass = "btn-outline-secondary text-start";
-                            if (isAnswered)
-                            {
-                                if (isCorrectOption)
-                                {
-                                    btnClass = "btn-success text-start text-white";
-                                }
-                                else if (isPickedOption)
-                                {
-                                    btnClass = "btn-danger text-start text-white";
-                                }
-                            }
+                            var stateClass = !isAnswered ? ""
+                                : isCorrectOption ? "is-correct"
+                                : isPickedOption ? "is-wrong" : "is-dim";
 
                             <button type="button"
-                                    class="btn @btnClass p-3"
+                                    class="lid-option @stateClass"
                                     disabled="@isAnswered"
                                     @onclick="() => AnswerLidQuestion(key)">
-                                <div class="fw-semibold">
-                                    <span class="text-uppercase me-2">@key)</span> @textDe
-                                </div>
-                                @if (LidShowTranslationNow && !string.IsNullOrWhiteSpace(textRu))
+                                <span class="lid-letter">@key</span>
+                                <span class="lid-option-text">
+                                    <span class="fw-semibold">@textDe</span>
+                                    @if (LidShowTranslationNow && !string.IsNullOrWhiteSpace(textRu))
+                                    {
+                                        <span class="lid-option-ru">@textRu</span>
+                                    }
+                                </span>
+                                @if (isAnswered && isCorrectOption)
                                 {
-                                    <div class="small @(isAnswered && (isCorrectOption || isPickedOption) ? "text-white-50" : "text-muted") mt-1 ps-4">
-                                        @textRu
-                                    </div>
+                                    <span class="lid-mark">✓</span>
+                                }
+                                else if (isAnswered && isPickedOption)
+                                {
+                                    <span class="lid-mark">✕</span>
                                 }
                             </button>
                         }
 
                         @if (!isAnswered)
                         {
-                            <button type="button"
-                                    class="btn btn-outline-warning text-dark fw-semibold p-2 mt-1"
-                                    @onclick='() => AnswerLidQuestion("?")'>
-                                Не знаю (показать правильный ответ)
+                            <button type="button" class="lid-dontknow" @onclick='() => AnswerLidQuestion("?")'>
+                                <span class="lid-letter">?</span> Не знаю — показать правильный ответ
                             </button>
                         }
                     </div>

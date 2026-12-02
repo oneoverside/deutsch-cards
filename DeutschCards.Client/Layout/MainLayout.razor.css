@@ -1,10 +1,12 @@
 .app-shell {
     min-height: 100vh;
-    background-color: #f8fafc;
+    background: linear-gradient(180deg, #e8effe 0px, #f8fafc 340px);
 }
 
 .app-header {
-    background-color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid #e2e8f0;
     position: sticky;
     top: 0;
