@@ -38,28 +38,19 @@ else
 {
     <div class="card shadow-sm border-0 mx-auto" style="max-width: 680px;">
         <div class="card-body p-4">
-            <h4 class="card-title mb-2">☁️ Синхронизация между устройствами</h4>
+            <h4 class="card-title mb-2">☁️ Общее облако</h4>
             <p class="text-muted small mb-3">
-                Данные хранятся в браузере (localStorage). Чтобы они были одинаковыми на телефоне и ПК —
-                подключите бесплатный закрытый GitHub Gist как облако. Сайт будет сам отправлять туда изменения.
+                Одна общая база для всех устройств и всех заходящих. Ничего вводить не нужно:
+                при открытии сайт сам загружает общие данные, а каждое изменение
+                (карточки, списки, галочки «Знаю», правки LiD) отправляется в облако автоматически.
+                На втором устройстве достаточно обновить страницу.
             </p>
-            <div class="mb-3">
-                <label class="form-label fw-semibold">Gist ID (закрытый gist с файлами flashcards.json и lid_questions.json)</label>
-                <input type="text" class="form-control" placeholder="напр.: a1b2c3d4e5f6..." @bind="GistIdInput" />
+            <div class="alert @(Flashcards.CloudOk ? "alert-success" : "alert-warning") py-2 small mb-3">
+                @Flashcards.CloudStatus
             </div>
-            <div class="mb-3">
-                <label class="form-label fw-semibold">GitHub Token (classic, scope: gist)</label>
-                <input type="password" class="form-control" placeholder="ghp_..." @bind="GistTokenInput" />
-                <div class="form-text">Токен хранится только в вашем браузере. Создать: GitHub → Settings → Developer settings → Personal access tokens → Generate (classic) → отметить <code>gist</code>.</div>
-            </div>
-            @if (!string.IsNullOrWhiteSpace(CloudMessage))
-            {
-                <div class="alert @(CloudIsError ? "alert-danger" : "alert-success") py-2 small">@CloudMessage</div>
-            }
             <div class="d-flex flex-wrap gap-2">
-                <button class="btn btn-primary" @onclick="SaveCloudSettings">Сохранить настройки</button>
-                <button class="btn btn-outline-primary" @onclick="PushCloud">⬆ Отправить в облако</button>
-                <button class="btn btn-outline-secondary" @onclick="PullCloud">⬇ Загрузить из облака</button>
+                <button class="btn btn-outline-primary" @onclick="PushCloud">⬆ Отправить сейчас</button>
+                <button class="btn btn-outline-secondary" @onclick="PullCloud">⬇ Обновить с сервера</button>
             </div>
         </div>
     </div>
@@ -948,17 +939,11 @@ else if (ActiveTab == Tab.Lists)
     private string NewListDescription { get; set; } = string.Empty;
     private string? ListFormError { get; set; }
 
-    // Облако (Gist)
-    private string GistIdInput { get; set; } = string.Empty;
-    private string GistTokenInput { get; set; } = string.Empty;
-    private string? CloudMessage { get; set; }
-    private bool CloudIsError;
+    // Облако (автосинхронизация через Supabase, ничего вводить не нужно)
 
     protected override async Task OnInitializedAsync()
     {
         await Flashcards.InitAsync();
-        GistIdInput = Flashcards.GistId ?? string.Empty;
-        if (Flashcards.HasToken) GistTokenInput = string.Empty; // токен не показываем обратно
         RefreshData();
         _loaded = true;
     }
@@ -1365,33 +1350,14 @@ else if (ActiveTab == Tab.Lists)
         }
     }
 
-    private async Task SaveCloudSettings()
-    {
-        await Flashcards.SaveGistSettingsAsync(GistIdInput.Trim(), GistTokenInput.Trim());
-        GistIdInput = Flashcards.GistId ?? string.Empty;
-        GistTokenInput = string.Empty;
-        CloudMessage = Flashcards.HasToken
-            ? "Настройки облака сохранены в этом браузере ✓"
-            : "Gist ID сохранён. Добавьте токен, чтобы включить отправку в облако.";
-        CloudIsError = false;
-    }
-
     private async Task PushCloud()
     {
-        CloudMessage = "Отправка…";
-        CloudIsError = false;
-        var res = await Flashcards.PushToGistAsync();
-        CloudIsError = !res.Contains('✓');
-        CloudMessage = res;
+        await Flashcards.PushToCloudAsync();
     }
 
     private async Task PullCloud()
     {
-        CloudMessage = "Загрузка…";
-        CloudIsError = false;
-        var res = await Flashcards.PullFromGistAsync();
+        await Flashcards.PullFromCloudAsync();
         RefreshData();
-        CloudIsError = !res.Contains('✓');
-        CloudMessage = res;
     }
 }

@@ -7,8 +7,8 @@ namespace DeutschCards.Client.Services;
 
 // Браузерная версия FlashcardService для GitHub Pages:
 // - стартовые данные грузятся из wwwroot/data/*.json (статика)
-// - все изменения сохраняются в localStorage (между сессиями на этом устройстве)
-// - опциональная синхронизация между устройствами через закрытый GitHub Gist (бесплатно, без сервера)
+// - все изменения сохраняются в localStorage (офлайн-кэш на устройстве)
+// - автоматическая синхронизация через общее облачное хранилище Supabase (одна база для всех заходящих, без логина)
 public class ClientFlashcardService
 {
     private readonly HttpClient _http;
@@ -20,7 +20,11 @@ public class ClientFlashcardService
 
     private const string StoreKey = "deutschcards_store_v1";
     private const string LidKey = "deutschcards_lid_v1";
-    private const string SettingsKey = "deutschcards_gist_settings_v1";
+
+    // Общее облако (Supabase, бесплатный тариф).
+    // Publishable-ключ публичный по дизайну — его можно вшивать в клиентский код.
+    private const string SupabaseUrl = "https://xlrphjbuqvrqjpygjtqe.supabase.co";
+    private const string SupabaseKey = "sb_publishable_-wdSH2YFqyT5vI-sEQsyvw__QMKq3DX";
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -29,11 +33,11 @@ public class ClientFlashcardService
         WriteIndented = true
     };
 
-    public string SyncStatus { get; private set; } = string.Empty;
-    public string? GistId { get; private set; }
-    public bool HasToken { get; private set; }
+    public string CloudStatus { get; private set; } = "Облако: подключение…";
+    public bool CloudOk { get; private set; }
+    public DateTime? LastCloudSync { get; private set; }
 
-    private string? _token;
+    private CancellationTokenSource? _pushCts;
 
     public ClientFlashcardService(HttpClient http, IJSRuntime js)
     {
@@ -85,20 +89,11 @@ public class ClientFlashcardService
                 if (parsedLid != null && parsedLid.Count > 0)
                     _lidQuestions = parsedLid;
             }
-
-            var settings = await _js.InvokeAsync<string?>("localStorage.getItem", SettingsKey);
-            if (!string.IsNullOrWhiteSpace(settings))
-            {
-                var parsed = JsonSerializer.Deserialize<GistSettings>(settings, JsonOptions);
-                if (parsed != null)
-                {
-                    GistId = string.IsNullOrWhiteSpace(parsed.GistId) ? null : parsed.GistId.Trim();
-                    _token = string.IsNullOrWhiteSpace(parsed.Token) ? null : parsed.Token.Trim();
-                    HasToken = !string.IsNullOrWhiteSpace(_token);
-                }
-            }
         }
         catch { }
+
+        // 3. Общее облако: если там есть данные — они главные (одна база для всех устройств)
+        await TryPullCloudAsync();
 
         _initialized = true;
     }
@@ -150,12 +145,7 @@ public class ClientFlashcardService
         }
         catch { }
 
-        // Тихий автопуш в Gist, если настроено (не блокируем UI при ошибке сети)
-        if (!string.IsNullOrWhiteSpace(_token) && !string.IsNullOrWhiteSpace(GistId))
-        {
-            try { await PushToGistAsync(silent: true); }
-            catch { }
-        }
+        SchedulePush();
     }
 
     private void PersistFireAndForget()
@@ -163,123 +153,171 @@ public class ClientFlashcardService
         _ = PersistAsync();
     }
 
-    // ---------- Gist cloud sync ----------
+    // ---------- общее облако (Supabase): автозагрузка при старте, автопуш после правок ----------
 
-    public async Task SaveGistSettingsAsync(string gistId, string token)
+    private void SchedulePush()
     {
-        GistId = string.IsNullOrWhiteSpace(gistId) ? null : gistId.Trim();
-        // Пустое поле токена = оставить ранее сохранённый токен
-        if (!string.IsNullOrWhiteSpace(token))
-            _token = token.Trim();
-        else if (string.IsNullOrWhiteSpace(_token))
-            _token = null;
-        HasToken = !string.IsNullOrWhiteSpace(_token);
-        try
-        {
-            await _js.InvokeVoidAsync("localStorage.setItem", SettingsKey,
-                JsonSerializer.Serialize(new GistSettings { GistId = GistId ?? string.Empty, Token = _token ?? string.Empty }, JsonOptions));
-        }
+        try { _pushCts?.Cancel(); }
         catch { }
+        _pushCts = new CancellationTokenSource();
+        var ct = _pushCts.Token;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(2000, ct);
+                await PushToCloudAsync();
+            }
+            catch { }
+        });
     }
 
-    public async Task<string> PushToGistAsync(bool silent = false)
+    private void AddSupabaseHeaders(HttpRequestMessage req)
     {
-        if (string.IsNullOrWhiteSpace(GistId) || string.IsNullOrWhiteSpace(_token))
-        {
-            if (!silent) SyncStatus = "Укажите Gist ID и Token для синхронизации.";
-            return SyncStatus;
-        }
+        req.Headers.Add("apikey", SupabaseKey);
+        req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", SupabaseKey);
+    }
 
+    /// <summary>Отправить текущие данные в общее облако (вызывается автоматически после правок).</summary>
+    public async Task<string> PushToCloudAsync()
+    {
         FlashcardDataStore snapshotStore;
         List<LidQuestion> snapshotLid;
         lock (_lock)
         {
-            snapshotStore = _store;
-            snapshotLid = _lidQuestions;
-        }
-
-        var payload = new
-        {
-            files = new Dictionary<string, object>
+            snapshotStore = new FlashcardDataStore
             {
-                ["flashcards.json"] = new { content = JsonSerializer.Serialize(snapshotStore, JsonOptions) },
-                ["lid_questions.json"] = new { content = JsonSerializer.Serialize(snapshotLid, JsonOptions) }
-            }
-        };
-
-        using var req = new HttpRequestMessage(new HttpMethod("PATCH"), $"https://api.github.com/gists/{GistId.Trim()}");
-        req.Headers.Add("Authorization", $"Bearer {_token!.Trim()}");
-        req.Headers.Add("Accept", "application/vnd.github+json");
-        req.Headers.Add("User-Agent", "DeutschCards-Client");
-        req.Content = JsonContent.Create(payload);
-
-        var resp = await _http.SendAsync(req);
-        var body = await resp.Content.ReadAsStringAsync();
-        if (!resp.IsSuccessStatusCode)
-        {
-            SyncStatus = $"Ошибка отправки в Gist ({(int)resp.StatusCode}): {body[..Math.Min(200, body.Length)]}";
-            return SyncStatus;
-        }
-
-        SyncStatus = $"Облако обновлено ✓ ({DateTime.Now:HH:mm:ss})";
-        return SyncStatus;
-    }
-
-    public async Task<string> PullFromGistAsync()
-    {
-        if (string.IsNullOrWhiteSpace(GistId))
-        {
-            SyncStatus = "Укажите Gist ID для загрузки.";
-            return SyncStatus;
-        }
-
-        using var req = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/gists/{GistId.Trim()}");
-        req.Headers.Add("Accept", "application/vnd.github+json");
-        req.Headers.Add("User-Agent", "DeutschCards-Client");
-        if (!string.IsNullOrWhiteSpace(_token))
-            req.Headers.Add("Authorization", $"Bearer {_token!.Trim()}");
-
-        var resp = await _http.SendAsync(req);
-        if (!resp.IsSuccessStatusCode)
-        {
-            SyncStatus = $"Не удалось загрузить Gist ({(int)resp.StatusCode}). Проверьте ID и доступ.";
-            return SyncStatus;
+                Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
+                Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList()
+            };
+            snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
 
         try
         {
-            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-            var files = doc.RootElement.GetProperty("files");
-
-            if (files.TryGetProperty("flashcards.json", out var f1)
-                && f1.TryGetProperty("content", out var c1))
+            var payload = new
             {
-                var parsed = JsonSerializer.Deserialize<FlashcardDataStore>(c1.GetString() ?? "{}", JsonOptions);
-                if (parsed != null) lock (_lock) { _store = parsed; };
+                id = 1,
+                data = new { store = snapshotStore, lid = snapshotLid },
+                updated_at = DateTime.UtcNow.ToString("o")
+            };
+            using var req = new HttpRequestMessage(HttpMethod.Post, $"{SupabaseUrl}/rest/v1/app_state");
+            AddSupabaseHeaders(req);
+            req.Headers.Add("Prefer", "resolution=merge-duplicates");
+            req.Content = JsonContent.Create(payload, options: JsonOptions);
+            var resp = await _http.SendAsync(req);
+            if (!resp.IsSuccessStatusCode)
+            {
+                var err = await resp.Content.ReadAsStringAsync();
+                CloudOk = false;
+                CloudStatus = $"Облако: ошибка отправки ({(int)resp.StatusCode}). {err[..Math.Min(120, err.Length)]}";
+                return CloudStatus;
             }
 
-            if (files.TryGetProperty("lid_questions.json", out var f2)
-                && f2.TryGetProperty("content", out var c2))
-            {
-                var parsed = JsonSerializer.Deserialize<List<LidQuestion>>(c2.GetString() ?? "[]", JsonOptions);
-                if (parsed != null && parsed.Count > 0) lock (_lock) { _lidQuestions = parsed; };
-            }
-
-            await PersistAsync();
-            SyncStatus = $"Загружено из облака ✓ ({DateTime.Now:HH:mm:ss})";
+            LastCloudSync = DateTime.Now;
+            CloudOk = true;
+            CloudStatus = $"Облако: синхронизировано ✓ ({LastCloudSync:HH:mm:ss})";
         }
         catch (Exception ex)
         {
-            SyncStatus = $"Ошибка разбора Gist: {ex.Message}";
+            CloudOk = false;
+            CloudStatus = $"Облако: нет связи — данные сохранены локально ({ex.Message})";
         }
 
-        return SyncStatus;
+        return CloudStatus;
     }
 
-    public async Task<string> ExportLocalJsonAsync()
+    /// <summary>Загрузить общие данные из облака (автоматически при старте и по кнопке).</summary>
+    public async Task<string> PullFromCloudAsync()
     {
-        // Скачивание бэкапа — вызывается из UI через JS
-        return await PullFromGistAsync();
+        return await TryPullCloudAsync();
+    }
+
+    private async Task<string> TryPullCloudAsync()
+    {
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{SupabaseUrl}/rest/v1/app_state?select=data&id=eq.1");
+            AddSupabaseHeaders(req);
+            req.Headers.Add("Accept", "application/json");
+            var resp = await _http.SendAsync(req);
+            if (!resp.IsSuccessStatusCode)
+            {
+                var err = await resp.Content.ReadAsStringAsync();
+                CloudOk = false;
+                CloudStatus = err.Contains("app_state", StringComparison.OrdinalIgnoreCase)
+                    ? "Облако: таблица app_state не найдена — выполните SQL из инструкции"
+                    : $"Облако: ошибка загрузки ({(int)resp.StatusCode})";
+                return CloudStatus;
+            }
+
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+            if (doc.RootElement.GetArrayLength() == 0)
+            {
+                // В облаке пусто (первый запуск): отправляем туда локальные данные
+                return await PushToCloudAsync();
+            }
+
+            var dataEl = doc.RootElement[0].GetProperty("data");
+            var applied = false;
+
+            if (dataEl.ValueKind == JsonValueKind.Object && dataEl.TryGetProperty("store", out var storeEl))
+            {
+                var parsed = JsonSerializer.Deserialize<FlashcardDataStore>(storeEl.GetRawText(), JsonOptions);
+                if (parsed != null && (parsed.Lists.Count > 0 || parsed.Cards.Count > 0))
+                {
+                    lock (_lock) { _store = parsed; }
+                    applied = true;
+                }
+            }
+
+            if (dataEl.ValueKind == JsonValueKind.Object && dataEl.TryGetProperty("lid", out var lidEl))
+            {
+                var parsed = JsonSerializer.Deserialize<List<LidQuestion>>(lidEl.GetRawText(), JsonOptions);
+                if (parsed != null && parsed.Count > 0)
+                {
+                    lock (_lock) { _lidQuestions = parsed; }
+                    applied = true;
+                }
+            }
+
+            if (applied)
+            {
+                try
+                {
+                    FlashcardDataStore snapshotStore;
+                    List<LidQuestion> snapshotLid;
+                    lock (_lock)
+                    {
+                        snapshotStore = new FlashcardDataStore
+                        {
+                            Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
+                            Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList()
+                        };
+                        snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
+                    }
+                    await _js.InvokeVoidAsync("localStorage.setItem", StoreKey, JsonSerializer.Serialize(snapshotStore, JsonOptions));
+                    await _js.InvokeVoidAsync("localStorage.setItem", LidKey, JsonSerializer.Serialize(snapshotLid, JsonOptions));
+                }
+                catch { }
+
+                LastCloudSync = DateTime.Now;
+                CloudOk = true;
+                CloudStatus = $"Облако: загружено ✓ ({LastCloudSync:HH:mm:ss})";
+            }
+            else
+            {
+                CloudOk = true;
+                CloudStatus = "Облако пустое — работаем локально, изменения отправятся автоматически";
+            }
+        }
+        catch (Exception ex)
+        {
+            CloudOk = false;
+            CloudStatus = $"Облако: нет связи — работаем локально ({ex.Message})";
+        }
+
+        return CloudStatus;
     }
 
     // ---------- тот же API, что и серверный FlashcardService (синхронный, in-memory) ----------
@@ -497,11 +535,5 @@ public class ClientFlashcardService
             return filtered.OrderBy(_ => Random.Shared.Next()).Take(takeCount)
                 .Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList();
         }
-    }
-
-    private class GistSettings
-    {
-        public string GistId { get; set; } = string.Empty;
-        public string Token { get; set; } = string.Empty;
     }
 }
