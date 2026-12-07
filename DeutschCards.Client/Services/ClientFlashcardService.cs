@@ -109,8 +109,12 @@ public class ClientFlashcardService
         }
         catch { }
 
+        MigrateLegacyTelcMarks();
+
         // 3. Общее облако: если там есть данные — они главные (одна база для всех устройств)
         await TryPullCloudAsync();
+
+        MigrateLegacyTelcMarks();
 
         _initialized = true;
     }
@@ -153,7 +157,9 @@ public class ClientFlashcardService
                 Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
                 Sessions = _store.Sessions.Select(CloneSession).ToList(),
                 TelcKnownDeRu = [.._store.TelcKnownDeRu],
-                TelcKnownRuDe = [.._store.TelcKnownRuDe]
+                TelcKnownRuDe = [.._store.TelcKnownRuDe],
+                TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key,
+                    kv => new TelcMark { DeRu = kv.Value.DeRu, RuDe = kv.Value.RuDe, Priority = kv.Value.Priority })
             };
             snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
@@ -211,7 +217,9 @@ public class ClientFlashcardService
                 Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
                 Sessions = _store.Sessions.Select(CloneSession).ToList(),
                 TelcKnownDeRu = [.._store.TelcKnownDeRu],
-                TelcKnownRuDe = [.._store.TelcKnownRuDe]
+                TelcKnownRuDe = [.._store.TelcKnownRuDe],
+                TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key,
+                    kv => new TelcMark { DeRu = kv.Value.DeRu, RuDe = kv.Value.RuDe, Priority = kv.Value.Priority })
             };
             snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
@@ -318,7 +326,9 @@ public class ClientFlashcardService
                             Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
                             Sessions = _store.Sessions.Select(CloneSession).ToList(),
                             TelcKnownDeRu = [.._store.TelcKnownDeRu],
-                            TelcKnownRuDe = [.._store.TelcKnownRuDe]
+                            TelcKnownRuDe = [.._store.TelcKnownRuDe],
+                            TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key,
+                                kv => new TelcMark { DeRu = kv.Value.DeRu, RuDe = kv.Value.RuDe, Priority = kv.Value.Priority })
                         };
                         snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
                     }
@@ -369,7 +379,7 @@ public class ClientFlashcardService
     {
         lock (_lock)
         {
-            return _telcCards.Select(c => new TelcCard { De = c.De, Ru = c.Ru }).ToList();
+            return _telcCards.Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] }).ToList();
         }
     }
 
@@ -380,7 +390,7 @@ public class ClientFlashcardService
             if (_telcCards.Count == 0) return new();
             return _telcCards.OrderBy(_ => Random.Shared.Next())
                 .Take(Math.Clamp(count, 1, _telcCards.Count))
-                .Select(c => new TelcCard { De = c.De, Ru = c.Ru }).ToList();
+                .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] }).ToList();
         }
     }
 
@@ -393,23 +403,80 @@ public class ClientFlashcardService
     {
         lock (_lock)
         {
-            var list = dir == "rude" ? _store.TelcKnownRuDe : _store.TelcKnownDeRu;
-            return [..list];
+            var marks = _store.TelcMarks;
+            return marks.Where(kv => (dir == "rude" ? kv.Value.RuDe : kv.Value.DeRu) >= 2)
+                .Select(kv => kv.Key).ToList();
         }
     }
 
-    public void SetTelcKnown(string key, string dir, bool known)
+    public Dictionary<string, TelcMark> GetTelcMarks()
     {
         lock (_lock)
         {
-            var list = dir == "rude" ? _store.TelcKnownRuDe : _store.TelcKnownDeRu;
-            if (known)
+            return _store.TelcMarks.ToDictionary(kv => kv.Key,
+                kv => new TelcMark { DeRu = kv.Value.DeRu, RuDe = kv.Value.RuDe, Priority = kv.Value.Priority });
+        }
+    }
+
+    public void SetTelcGrade(string key, string dir, int grade)
+    {
+        lock (_lock)
+        {
+            grade = Math.Clamp(grade, 0, 3);
+            if (!_store.TelcMarks.TryGetValue(key, out var m))
             {
-                if (!list.Contains(key)) list.Add(key);
+                m = new TelcMark();
+                _store.TelcMarks[key] = m;
             }
-            else list.Remove(key);
+            if (dir == "rude") m.RuDe = grade; else m.DeRu = grade;
+            if (m.DeRu == 0 && m.RuDe == 0 && !m.Priority)
+                _store.TelcMarks.Remove(key);
         }
         PersistFireAndForget();
+    }
+
+    public void ToggleTelcPriority(string key)
+    {
+        lock (_lock)
+        {
+            if (!_store.TelcMarks.TryGetValue(key, out var m))
+            {
+                m = new TelcMark();
+                _store.TelcMarks[key] = m;
+            }
+            m.Priority = !m.Priority;
+            if (m.DeRu == 0 && m.RuDe == 0 && !m.Priority)
+                _store.TelcMarks.Remove(key);
+        }
+        PersistFireAndForget();
+    }
+
+    /// <summary>Разовый перенос старых бинарных меток «знаю» в шкалу 0–3.</summary>
+    private void MigrateLegacyTelcMarks()
+    {
+        bool changed;
+        lock (_lock)
+        {
+            changed = _store.TelcKnownDeRu.Count > 0 || _store.TelcKnownRuDe.Count > 0;
+            foreach (var k in _store.TelcKnownDeRu)
+            {
+                if (!_store.TelcMarks.TryGetValue(k, out var m))
+                    _store.TelcMarks[k] = new TelcMark { DeRu = 3 };
+                else if (m.DeRu < 3)
+                    m.DeRu = 3;
+            }
+            foreach (var k in _store.TelcKnownRuDe)
+            {
+                if (!_store.TelcMarks.TryGetValue(k, out var m))
+                    _store.TelcMarks[k] = new TelcMark { RuDe = 3 };
+                else if (m.RuDe < 3)
+                    m.RuDe = 3;
+            }
+            _store.TelcKnownDeRu.Clear();
+            _store.TelcKnownRuDe.Clear();
+        }
+        if (changed)
+            PersistFireAndForget();
     }
 
     public void SetLidQuestionHidden(string num, bool isHidden)

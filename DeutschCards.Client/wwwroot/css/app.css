@@ -343,6 +343,7 @@ h1:focus {
 }
 
 .telc-face {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -357,6 +358,62 @@ h1:focus {
     font-weight: 600;
     overflow-wrap: anywhere;
 }
+
+.telc-star {
+    position: absolute;
+    top: 2px;
+    right: 8px;
+    border: 0;
+    background: transparent;
+    font-size: 1.15rem;
+    line-height: 1;
+    color: #cbd5e1;
+    cursor: pointer;
+    padding: 2px;
+}
+
+.telc-star.on {
+    color: #f59e0b;
+}
+
+.telc-grades {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 100%;
+}
+
+.telc-grade-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+}
+
+.telc-grade-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--lid-muted);
+    min-width: 44px;
+    text-align: right;
+}
+
+.telc-seg {
+    border: 1px solid var(--lid-line);
+    background: rgba(255, 255, 255, 0.75);
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    min-width: 1.7rem;
+    padding: 0.1rem 0.3rem;
+    cursor: pointer;
+    color: var(--lid-muted);
+}
+
+.telc-seg.on.g0 { background: #dc2626; border-color: #dc2626; color: #fff; }
+.telc-seg.on.g1 { background: #d97706; border-color: #d97706; color: #fff; }
+.telc-seg.on.g2 { background: #2563eb; border-color: #2563eb; color: #fff; }
+.telc-seg.on.g3 { background: var(--lid-ok); border-color: var(--lid-ok); color: #fff; }
 
 .telc-face.telc-back {
     position: absolute;

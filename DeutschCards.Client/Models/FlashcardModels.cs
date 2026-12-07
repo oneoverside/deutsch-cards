@@ -21,8 +21,9 @@ public class FlashcardDataStore
     public List<FlashcardList> Lists { get; set; } = new();
     public List<Flashcard> Cards { get; set; } = new();
     public List<StudySession> Sessions { get; set; } = new();
-    public List<string> TelcKnownDeRu { get; set; } = new();
-    public List<string> TelcKnownRuDe { get; set; } = new();
+    public List<string> TelcKnownDeRu { get; set; } = new(); // legacy, см. TelcMarks
+    public List<string> TelcKnownRuDe { get; set; } = new(); // legacy, см. TelcMarks
+    public Dictionary<string, TelcMark> TelcMarks { get; set; } = new();
 }
 
 /// <summary>Незаконченное повторение: карточки или LiD-тест. По завершении удаляется.</summary>
@@ -87,4 +88,13 @@ public class TelcCard
 {
     public string De { get; set; } = string.Empty;
     public string Ru { get; set; } = string.Empty;
+    public List<string> Topics { get; set; } = new();
+}
+
+/// <summary>Прогресс по слову telc: уверенность 0–3 в каждом направлении + приоритет.</summary>
+public class TelcMark
+{
+    public int DeRu { get; set; }
+    public int RuDe { get; set; }
+    public bool Priority { get; set; }
 }

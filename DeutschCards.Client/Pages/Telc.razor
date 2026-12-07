@@ -33,12 +33,20 @@ else
         <div class="d-flex flex-wrap gap-2 mb-3">
             <input type="text" class="form-control" style="max-width: 300px;" placeholder="Поиск слова…"
                    @bind="SearchQuery" @bind:event="oninput" />
+            <select class="form-select" style="width: auto;" @bind="TelcTopic">
+                <option value="">Все темы</option>
+                @foreach (var t in TelcTopics)
+                {
+                    <option value="@t">@t (@TopicCount(t))</option>
+                }
+            </select>
             <select class="form-select" style="width: auto;" @bind="TelcFilter">
                 <option value="all">Все (@AllCards.Count)</option>
-                <option value="unknown-deru">Учу DE→RU (@(AllCards.Count - KnownDeRu.Count))</option>
-                <option value="known-deru">Знаю DE→RU (@KnownDeRu.Count)</option>
-                <option value="unknown-rude">Учу RU→DE (@(AllCards.Count - KnownRuDe.Count))</option>
-                <option value="known-rude">Знаю RU→DE (@KnownRuDe.Count)</option>
+                <option value="unknown-deru">Учу DE→RU (@(AllCards.Count - ConfidentCount("deru")))</option>
+                <option value="known-deru">Знаю DE→RU (@ConfidentCount("deru"))</option>
+                <option value="unknown-rude">Учу RU→DE (@(AllCards.Count - ConfidentCount("rude")))</option>
+                <option value="known-rude">Знаю RU→DE (@ConfidentCount("rude"))</option>
+                <option value="priority">★ Приоритетные (@PriorityCount)</option>
             </select>
         </div>
         @if (FilteredCards.Count == 0)
@@ -54,20 +62,38 @@ else
                     <div class="telc-card @(FlippedKeys.Contains(key) ? "flipped" : "")"
                          @onclick="() => ToggleFlip(key)">
                         <div class="telc-inner">
-                            <div class="telc-face telc-front"><span>@card.De</span></div>
+                            <div class="telc-face telc-front">
+                                <button class="telc-star @(IsPriority(key) ? "on" : "")"
+                                        title="Приоритет для повторения"
+                                        @onclick:stopPropagation="true"
+                                        @onclick="() => TogglePriority(key)">
+                                    @(IsPriority(key) ? "★" : "☆")
+                                </button>
+                                <span>@card.De</span>
+                            </div>
                             <div class="telc-face telc-back telc-back-marks">
                                 <span>@card.Ru</span>
-                                <div class="telc-marks" @onclick:stopPropagation="true">
-                                    <button class="telc-mark @(IsKnown(key, "deru") ? "on" : "")"
-                                            title="Знаю с немецкого на русский"
-                                            @onclick='() => ToggleKnown(key, "deru")'>
-                                        DE→RU @(IsKnown(key, "deru") ? "✓" : "·")
-                                    </button>
-                                    <button class="telc-mark @(IsKnown(key, "rude") ? "on" : "")"
-                                            title="Знаю с русского на немецкий"
-                                            @onclick='() => ToggleKnown(key, "rude")'>
-                                        RU→DE @(IsKnown(key, "rude") ? "✓" : "·")
-                                    </button>
+                                <div class="telc-grades" @onclick:stopPropagation="true">
+                                    <div class="telc-grade-row">
+                                        <span class="telc-grade-label">DE→RU</span>
+                                        @for (var g = 0; g <= 3; g++)
+                                        {
+                                            var gg = g;
+                                            <button class="telc-seg g@(gg) @(GradeOf(key, "deru") == gg ? "on" : "")"
+                                                    title="@GradeName(gg) (DE→RU)"
+                                                    @onclick='() => SetGrade(key, "deru", gg)'>@GradeGlyph(gg)</button>
+                                        }
+                                    </div>
+                                    <div class="telc-grade-row">
+                                        <span class="telc-grade-label">RU→DE</span>
+                                        @for (var g = 0; g <= 3; g++)
+                                        {
+                                            var gg = g;
+                                            <button class="telc-seg g@(gg) @(GradeOf(key, "rude") == gg ? "on" : "")"
+                                                    title="@GradeName(gg) (RU→DE)"
+                                                    @onclick='() => SetGrade(key, "rude", gg)'>@GradeGlyph(gg)</button>
+                                        }
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -83,13 +109,20 @@ else
             <div class="card-body p-4">
                 <h4 class="card-title mb-2">Проверка знаний</h4>
                 <p class="text-muted small mb-3">
-                    Выучено: DE→RU <strong>@KnownDeRu.Count</strong> из @AllCards.Count ·
-                    RU→DE <strong>@KnownRuDe.Count</strong> из @AllCards.Count
+                    Уверенно знаю: DE→RU <strong>@ConfidentCount("deru")</strong> ·
+                    RU→DE <strong>@ConfidentCount("rude")</strong> из @AllCards.Count ·
+                    приоритетных: <strong>@PriorityCount</strong>
                 </p>
-                <div class="form-check mb-3">
+                <div class="form-check mb-2">
                     <input class="form-check-input" type="checkbox" id="onlyUnknown" @bind="OnlyUnknown" />
                     <label class="form-check-label" for="onlyUnknown">
                         Только невыученные в выбранном направлении
+                    </label>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="onlyPriority" @bind="OnlyPriority" />
+                    <label class="form-check-label" for="onlyPriority">
+                        Только приоритетные ★
                     </label>
                 </div>
                 @if (!string.IsNullOrWhiteSpace(QuizError))
@@ -115,6 +148,16 @@ else
                         </select>
                     </div>
                 </div>
+                <div class="mb-4" style="max-width: 420px;">
+                    <label class="form-label fw-semibold">Тема:</label>
+                    <select class="form-select" @bind="QuizTopic">
+                        <option value="">Все темы</option>
+                        @foreach (var t in TelcTopics)
+                        {
+                            <option value="@t">@t (@TopicCount(t))</option>
+                        }
+                    </select>
+                </div>
                 <button class="btn btn-primary btn-lg w-100" @onclick="StartQuiz">
                     Начать (@Math.Min(Math.Max(1, QuizCount), AllCards.Count) сл.)
                 </button>
@@ -132,7 +175,13 @@ else
         <div class="mx-auto" style="max-width: 620px;">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="fw-semibold text-secondary">Слово @(QuizIndex + 1) из @QuizCards.Count</span>
-                <button class="btn btn-sm btn-outline-secondary" @onclick="EndQuiz">Выйти</button>
+                <div class="d-flex gap-1">
+                    <button class="btn btn-sm @(IsPriority(QuizKey(QuizCards[QuizIndex])) ? "btn-warning" : "btn-outline-secondary")"
+                            title="Приоритет для повторения" @onclick="ToggleQuizPriority">
+                        @(IsPriority(QuizKey(QuizCards[QuizIndex])) ? "★" : "☆")
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="EndQuiz">Выйти</button>
+                </div>
             </div>
 
             <div class="progress mb-4" style="height: 6px;">
@@ -160,22 +209,28 @@ else
             }
             else
             {
-                <div class="d-flex gap-2 mt-3">
-                    <button class="btn btn-success flex-grow-1" @onclick="() => AnswerQuiz(true)">Знал ✓</button>
-                    <button class="btn btn-danger flex-grow-1" @onclick="() => AnswerQuiz(false)">Не знал ✕</button>
+                <div class="d-grid gap-2 mt-3">
+                    <button class="btn btn-danger" @onclick="() => AnswerQuiz(0)">✕ Не знаю</button>
+                    <button class="btn btn-warning" @onclick="() => AnswerQuiz(1)">~ С трудом вспоминаю</button>
+                    <button class="btn btn-info" @onclick="() => AnswerQuiz(2)">✓ Почти уверенно</button>
+                    <button class="btn btn-success" @onclick="() => AnswerQuiz(3)">✓✓ Знаю уверенно</button>
                 </div>
             }
         </div>
     }
     else
     {
-        var known = QuizAnswers.Values.Count(v => v);
         var total = QuizCards.Count;
-        var wrong = QuizCards.Where((c, i) => !QuizAnswers.GetValueOrDefault(i)).ToList();
+        var g3 = QuizAnswers.Values.Count(v => v == 3);
+        var g2 = QuizAnswers.Values.Count(v => v == 2);
+        var g1 = QuizAnswers.Values.Count(v => v == 1);
+        var g0 = QuizAnswers.Values.Count(v => v == 0);
+        var wrong = QuizCards.Where((c, i) => QuizAnswers.GetValueOrDefault(i) <= 1).ToList();
 
         <div class="card shadow-sm border-0 mx-auto text-center p-5" style="max-width: 620px;">
             <h3 class="mb-2">Результат проверки</h3>
-            <div class="display-5 my-3 @(known * 2 >= total ? "text-success" : "text-danger")">@known / @total</div>
+            <div class="display-5 my-3 @((g3 + g2) * 2 >= total ? "text-success" : "text-danger")">@(g3 + g2) / @total</div>
+            <div class="small text-muted mb-3">✓✓ @g3 · ✓ @g2 · ~ @g1 · ✕ @g0</div>
             @if (wrong.Count > 0)
             {
                 <div class="text-start mt-2 mb-4">
@@ -206,10 +261,12 @@ else
     private string SearchQuery { get; set; } = string.Empty;
     private HashSet<string> FlippedKeys { get; set; } = new();
     private string TelcFilter { get; set; } = "all";
+    private string TelcTopic { get; set; } = string.Empty;
     private bool OnlyUnknown { get; set; }
+    private bool OnlyPriority { get; set; }
+    private string QuizTopic { get; set; } = string.Empty;
     private string? QuizError { get; set; }
-    private HashSet<string> KnownDeRu { get; set; } = new();
-    private HashSet<string> KnownRuDe { get; set; } = new();
+    private Dictionary<string, TelcMark> Marks { get; set; } = new();
 
     private int QuizCount { get; set; } = 20;
     private string QuizDirection { get; set; } = "deru";
@@ -218,7 +275,7 @@ else
     private List<TelcCard> QuizCards { get; set; } = new();
     private int QuizIndex { get; set; }
     private bool QuizFlipped { get; set; }
-    private Dictionary<int, bool> QuizAnswers { get; set; } = new();
+    private Dictionary<int, int> QuizAnswers { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -230,18 +287,70 @@ else
 
     private void RefreshMarks()
     {
-        KnownDeRu = Flashcards.GetTelcKnown("deru").ToHashSet();
-        KnownRuDe = Flashcards.GetTelcKnown("rude").ToHashSet();
+        Marks = Flashcards.GetTelcMarks();
     }
 
-    private bool IsKnown(string key, string dir) =>
-        dir == "rude" ? KnownRuDe.Contains(key) : KnownDeRu.Contains(key);
-
-    private void ToggleKnown(string key, string dir)
+    private static readonly List<string> TelcTopics = new()
     {
-        Flashcards.SetTelcKnown(key, dir, !IsKnown(key, dir));
+        "Еда и напитки", "Семья и люди", "Дом и жильё", "Город, транспорт и путешествия",
+        "Время, дни и погода", "Работа, учёба и профессии", "Здоровье и тело",
+        "Покупки, деньги и услуги", "Свободное время, спорт и хобби",
+        "Природа и животные", "Одежда и внешность", "Базовое"
+    };
+
+    private int TopicCount(string topic) => AllCards.Count(c => c.Topics.Contains(topic));
+
+    private int GradeOf(string key, string dir)
+    {
+        if (!Marks.TryGetValue(key, out var m)) return 0;
+        return dir == "rude" ? m.RuDe : m.DeRu;
+    }
+
+    private void SetGrade(string key, string dir, int grade)
+    {
+        Flashcards.SetTelcGrade(key, dir, grade);
         RefreshMarks();
     }
+
+    private bool IsPriority(string key) =>
+        Marks.TryGetValue(key, out var m) && m.Priority;
+
+    private void TogglePriority(string key)
+    {
+        Flashcards.ToggleTelcPriority(key);
+        RefreshMarks();
+    }
+
+    private void ToggleQuizPriority()
+    {
+        if (QuizIndex >= 0 && QuizIndex < QuizCards.Count)
+        {
+            TogglePriority(QuizKey(QuizCards[QuizIndex]));
+        }
+    }
+
+    private int ConfidentCount(string dir) =>
+        dir == "rude" ? Marks.Values.Count(m => m.RuDe >= 2) : Marks.Values.Count(m => m.DeRu >= 2);
+
+    private int PriorityCount => Marks.Values.Count(m => m.Priority);
+
+    private static string QuizKey(TelcCard c) => ClientFlashcardService.TelcKey(c);
+
+    private static string GradeName(int g) => g switch
+    {
+        0 => "Не знаю",
+        1 => "С трудом",
+        2 => "Почти уверенно",
+        _ => "Знаю уверенно"
+    };
+
+    private static string GradeGlyph(int g) => g switch
+    {
+        0 => "✕",
+        1 => "~",
+        2 => "✓",
+        _ => "✓✓"
+    };
 
     private List<TelcCard> FilteredCards
     {
@@ -256,12 +365,15 @@ else
             }
             query = TelcFilter switch
             {
-                "unknown-deru" => query.Where(c => !KnownDeRu.Contains(ClientFlashcardService.TelcKey(c))),
-                "known-deru" => query.Where(c => KnownDeRu.Contains(ClientFlashcardService.TelcKey(c))),
-                "unknown-rude" => query.Where(c => !KnownRuDe.Contains(ClientFlashcardService.TelcKey(c))),
-                "known-rude" => query.Where(c => KnownRuDe.Contains(ClientFlashcardService.TelcKey(c))),
+                "unknown-deru" => query.Where(c => GradeOf(ClientFlashcardService.TelcKey(c), "deru") < 2),
+                "known-deru" => query.Where(c => GradeOf(ClientFlashcardService.TelcKey(c), "deru") >= 2),
+                "unknown-rude" => query.Where(c => GradeOf(ClientFlashcardService.TelcKey(c), "rude") < 2),
+                "known-rude" => query.Where(c => GradeOf(ClientFlashcardService.TelcKey(c), "rude") >= 2),
+                "priority" => query.Where(c => IsPriority(ClientFlashcardService.TelcKey(c))),
                 _ => query
             };
+            if (!string.IsNullOrWhiteSpace(TelcTopic))
+                query = query.Where(c => c.Topics.Contains(TelcTopic));
             return query.ToList();
         }
     }
@@ -276,20 +388,20 @@ else
     {
         QuizError = null;
         List<TelcCard> pool = AllCards;
+        if (!string.IsNullOrWhiteSpace(QuizTopic))
+            pool = pool.Where(c => c.Topics.Contains(QuizTopic)).ToList();
         if (OnlyUnknown)
+            pool = pool.Where(c => GradeOf(ClientFlashcardService.TelcKey(c), QuizDirection) < 2).ToList();
+        if (OnlyPriority)
+            pool = pool.Where(c => IsPriority(ClientFlashcardService.TelcKey(c))).ToList();
+        if (pool.Count == 0)
         {
-            var known = QuizDirection == "rude" ? KnownRuDe : KnownDeRu;
-            pool = AllCards.Where(c => !known.Contains(ClientFlashcardService.TelcKey(c))).ToList();
-            if (pool.Count == 0)
-            {
-                QuizError = "В этом направлении всё выучено! Уберите галочку «только невыученные».";
-                return;
-            }
+            QuizError = "С таким фильтром слов нет. Ослабьте условия.";
+            return;
         }
-        if (pool.Count == 0) return;
         QuizCards = pool.OrderBy(_ => Random.Shared.Next())
             .Take(Math.Clamp(QuizCount, 1, pool.Count))
-            .Select(c => new TelcCard { De = c.De, Ru = c.Ru }).ToList();
+            .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] }).ToList();
         QuizIndex = 0;
         QuizFlipped = false;
         QuizAnswers.Clear();
@@ -302,11 +414,11 @@ else
         QuizFlipped = !QuizFlipped;
     }
 
-    private void AnswerQuiz(bool known)
+    private void AnswerQuiz(int grade)
     {
-        QuizAnswers[QuizIndex] = known;
+        QuizAnswers[QuizIndex] = grade;
         var card = QuizCards[QuizIndex];
-        Flashcards.SetTelcKnown(ClientFlashcardService.TelcKey(card), QuizDirection, known);
+        Flashcards.SetTelcGrade(ClientFlashcardService.TelcKey(card), QuizDirection, grade);
         RefreshMarks();
         QuizIndex++;
         QuizFlipped = false;
