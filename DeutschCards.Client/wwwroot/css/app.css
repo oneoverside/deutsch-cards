@@ -415,6 +415,12 @@ h1:focus {
 .telc-seg.on.g2 { background: #2563eb; border-color: #2563eb; color: #fff; }
 .telc-seg.on.g3 { background: var(--lid-ok); border-color: var(--lid-ok); color: #fff; }
 
+.telc-memory {
+    font-size: 0.65rem;
+    color: var(--lid-muted);
+    line-height: 1.4;
+}
+
 .telc-face.telc-back {
     position: absolute;
     inset: 0;

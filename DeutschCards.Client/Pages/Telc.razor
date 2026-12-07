@@ -42,10 +42,10 @@ else
             </select>
             <select class="form-select" style="width: auto;" @bind="TelcFilter">
                 <option value="all">Все (@AllCards.Count)</option>
-                <option value="unknown-deru">Учу DE→RU (@(AllCards.Count - ConfidentCount("deru")))</option>
-                <option value="known-deru">Знаю DE→RU (@ConfidentCount("deru"))</option>
-                <option value="unknown-rude">Учу RU→DE (@(AllCards.Count - ConfidentCount("rude")))</option>
-                <option value="known-rude">Знаю RU→DE (@ConfidentCount("rude"))</option>
+                <option value="due-deru">Повторить DE→RU (@DueCount("deru"))</option>
+                <option value="fresh-deru">Помню DE→RU (@FreshCount("deru"))</option>
+                <option value="due-rude">Повторить RU→DE (@DueCount("rude"))</option>
+                <option value="fresh-rude">Помню RU→DE (@FreshCount("rude"))</option>
                 <option value="priority">★ Приоритетные (@PriorityCount)</option>
             </select>
         </div>
@@ -79,7 +79,7 @@ else
                                         @for (var g = 0; g <= 3; g++)
                                         {
                                             var gg = g;
-                                            <button class="telc-seg g@(gg) @(GradeOf(key, "deru") == gg ? "on" : "")"
+                                            <button class="telc-seg g@(gg) @(LastGradeOf(key, "deru") == gg + 1 ? "on" : "")"
                                                     title="@GradeName(gg) (DE→RU)"
                                                     @onclick='() => SetGrade(key, "deru", gg)'>@GradeGlyph(gg)</button>
                                         }
@@ -89,11 +89,12 @@ else
                                         @for (var g = 0; g <= 3; g++)
                                         {
                                             var gg = g;
-                                            <button class="telc-seg g@(gg) @(GradeOf(key, "rude") == gg ? "on" : "")"
+                                            <button class="telc-seg g@(gg) @(LastGradeOf(key, "rude") == gg + 1 ? "on" : "")"
                                                     title="@GradeName(gg) (RU→DE)"
                                                     @onclick='() => SetGrade(key, "rude", gg)'>@GradeGlyph(gg)</button>
                                         }
                                     </div>
+                                    <div class="telc-memory">@MemoryLine(key, "deru") · @MemoryLine(key, "rude")</div>
                                 </div>
                             </div>
                         </div>
@@ -109,14 +110,14 @@ else
             <div class="card-body p-4">
                 <h4 class="card-title mb-2">Проверка знаний</h4>
                 <p class="text-muted small mb-3">
-                    Уверенно знаю: DE→RU <strong>@ConfidentCount("deru")</strong> ·
-                    RU→DE <strong>@ConfidentCount("rude")</strong> из @AllCards.Count ·
-                    приоритетных: <strong>@PriorityCount</strong>
+                    К повторению: DE→RU <strong>@DueCount("deru")</strong> ·
+                    RU→DE <strong>@DueCount("rude")</strong> из @AllCards.Count ·
+                    зрелых: <strong>@MatureCount</strong> · ★ <strong>@PriorityCount</strong>
                 </p>
                 <div class="form-check mb-2">
                     <input class="form-check-input" type="checkbox" id="onlyUnknown" @bind="OnlyUnknown" />
                     <label class="form-check-label" for="onlyUnknown">
-                        Только невыученные в выбранном направлении
+                        Только требующие повторения (память &lt; 90%)
                     </label>
                 </div>
                 <div class="form-check mb-3">
@@ -300,15 +301,15 @@ else
 
     private int TopicCount(string topic) => AllCards.Count(c => c.Topics.Contains(topic));
 
-    private int GradeOf(string key, string dir)
+    private int LastGradeOf(string key, string dir)
     {
         if (!Marks.TryGetValue(key, out var m)) return 0;
-        return dir == "rude" ? m.RuDe : m.DeRu;
+        return (dir == "rude" ? m.Ru : m.De).LastGrade;
     }
 
-    private void SetGrade(string key, string dir, int grade)
+    private void SetGrade(string key, string dir, int gg)
     {
-        Flashcards.SetTelcGrade(key, dir, grade);
+        Flashcards.SetTelcGrade(key, dir, gg + 1); // сегменты 0..3 → FSRS-оценки 1..4
         RefreshMarks();
     }
 
@@ -329,8 +330,38 @@ else
         }
     }
 
-    private int ConfidentCount(string dir) =>
-        dir == "rude" ? Marks.Values.Count(m => m.RuDe >= 2) : Marks.Values.Count(m => m.DeRu >= 2);
+    private double DirR(string key, string dir) =>
+        ClientFlashcardService.TelcR(Marks.GetValueOrDefault(key), dir, DateTime.UtcNow);
+
+    private bool DirReviewed(string key, string dir)
+    {
+        if (!Marks.TryGetValue(key, out var m)) return false;
+        return (dir == "rude" ? m.Ru : m.De).LastGrade > 0;
+    }
+
+    private int DueCount(string dir) =>
+        AllCards.Count(c => DirR(ClientFlashcardService.TelcKey(c), dir) < Fsrs.DesiredRetention);
+
+    private int FreshCount(string dir) =>
+        AllCards.Count(c => DirReviewed(ClientFlashcardService.TelcKey(c), dir)
+            && DirR(ClientFlashcardService.TelcKey(c), dir) >= Fsrs.DesiredRetention);
+
+    private int MatureCount => Marks.Values.Count(m =>
+        (!m.De.IsNew && m.De.S >= Fsrs.MatureStabilityDays) ||
+        (!m.Ru.IsNew && m.Ru.S >= Fsrs.MatureStabilityDays));
+
+    private string MemoryLine(string key, string dir)
+    {
+        var label = dir == "rude" ? "RU→DE" : "DE→RU";
+        if (!Marks.TryGetValue(key, out var m)) return $"{label}: новое";
+        var st = dir == "rude" ? m.Ru : m.De;
+        if (st.IsNew) return $"{label}: новое";
+        var now = DateTime.UtcNow;
+        var r = Fsrs.Retrievability(st.S, Math.Max(0, (now - st.LastUtc).TotalDays));
+        var days = Math.Ceiling((Fsrs.DueUtc(st.LastUtc, st.S) - now).TotalDays);
+        var when = days <= 0 ? "повтор: сегодня" : days <= 1 ? "повтор: завтра" : $"повтор: через {days} дн.";
+        return $"{label}: {r:P0} · {when}";
+    }
 
     private int PriorityCount => Marks.Values.Count(m => m.Priority);
 
@@ -365,10 +396,10 @@ else
             }
             query = TelcFilter switch
             {
-                "unknown-deru" => query.Where(c => GradeOf(ClientFlashcardService.TelcKey(c), "deru") < 2),
-                "known-deru" => query.Where(c => GradeOf(ClientFlashcardService.TelcKey(c), "deru") >= 2),
-                "unknown-rude" => query.Where(c => GradeOf(ClientFlashcardService.TelcKey(c), "rude") < 2),
-                "known-rude" => query.Where(c => GradeOf(ClientFlashcardService.TelcKey(c), "rude") >= 2),
+                "due-deru" => query.Where(c => DirR(ClientFlashcardService.TelcKey(c), "deru") < Fsrs.DesiredRetention),
+                "fresh-deru" => query.Where(c => DirReviewed(ClientFlashcardService.TelcKey(c), "deru") && DirR(ClientFlashcardService.TelcKey(c), "deru") >= Fsrs.DesiredRetention),
+                "due-rude" => query.Where(c => DirR(ClientFlashcardService.TelcKey(c), "rude") < Fsrs.DesiredRetention),
+                "fresh-rude" => query.Where(c => DirReviewed(ClientFlashcardService.TelcKey(c), "rude") && DirR(ClientFlashcardService.TelcKey(c), "rude") >= Fsrs.DesiredRetention),
                 "priority" => query.Where(c => IsPriority(ClientFlashcardService.TelcKey(c))),
                 _ => query
             };
@@ -391,7 +422,7 @@ else
         if (!string.IsNullOrWhiteSpace(QuizTopic))
             pool = pool.Where(c => c.Topics.Contains(QuizTopic)).ToList();
         if (OnlyUnknown)
-            pool = pool.Where(c => GradeOf(ClientFlashcardService.TelcKey(c), QuizDirection) < 2).ToList();
+            pool = pool.Where(c => DirR(ClientFlashcardService.TelcKey(c), QuizDirection) < Fsrs.DesiredRetention).ToList();
         if (OnlyPriority)
             pool = pool.Where(c => IsPriority(ClientFlashcardService.TelcKey(c))).ToList();
         if (pool.Count == 0)
@@ -399,9 +430,26 @@ else
             QuizError = "С таким фильтром слов нет. Ослабьте условия.";
             return;
         }
-        QuizCards = pool.OrderBy(_ => Random.Shared.Next())
+        var now = DateTime.UtcNow;
+        // Очередь FSRS: сначала требующие повторения (R < 90%, приоритетные вперёд),
+        // затем новые, затем свежие — внутри группы по возрастанию R.
+        QuizCards = pool
+            .Select(c => new
+            {
+                Card = c,
+                Mark = Marks.GetValueOrDefault(ClientFlashcardService.TelcKey(c))
+            })
+            .Select(x => new
+            {
+                x.Card,
+                R = ClientFlashcardService.TelcR(x.Mark, QuizDirection, now),
+                Prio = x.Mark?.Priority == true
+            })
+            .OrderBy(x => x.R >= Fsrs.DesiredRetention ? 1 : 0)
+            .ThenByDescending(x => x.Prio)
+            .ThenBy(x => x.R)
             .Take(Math.Clamp(QuizCount, 1, pool.Count))
-            .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] }).ToList();
+            .Select(x => new TelcCard { De = x.Card.De, Ru = x.Card.Ru, Topics = [..x.Card.Topics] }).ToList();
         QuizIndex = 0;
         QuizFlipped = false;
         QuizAnswers.Clear();
@@ -418,7 +466,7 @@ else
     {
         QuizAnswers[QuizIndex] = grade;
         var card = QuizCards[QuizIndex];
-        Flashcards.SetTelcGrade(ClientFlashcardService.TelcKey(card), QuizDirection, grade);
+        Flashcards.SetTelcGrade(ClientFlashcardService.TelcKey(card), QuizDirection, grade + 1);
         RefreshMarks();
         QuizIndex++;
         QuizFlipped = false;

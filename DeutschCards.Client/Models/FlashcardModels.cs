@@ -21,8 +21,6 @@ public class FlashcardDataStore
     public List<FlashcardList> Lists { get; set; } = new();
     public List<Flashcard> Cards { get; set; } = new();
     public List<StudySession> Sessions { get; set; } = new();
-    public List<string> TelcKnownDeRu { get; set; } = new(); // legacy, см. TelcMarks
-    public List<string> TelcKnownRuDe { get; set; } = new(); // legacy, см. TelcMarks
     public Dictionary<string, TelcMark> TelcMarks { get; set; } = new();
 }
 
@@ -91,10 +89,88 @@ public class TelcCard
     public List<string> Topics { get; set; } = new();
 }
 
-/// <summary>Прогресс по слову telc: уверенность 0–3 в каждом направлении + приоритет.</summary>
+/// <summary>FSRS-состояние памяти по одному направлению карточки telc.</summary>
+public class FsrsState
+{
+    public double D { get; set; } // сложность 1..10
+    public double S { get; set; } // стабильность в днях (R падает до 90% за S дней)
+    public DateTime LastUtc { get; set; } // момент последнего повторения
+    public int LastGrade { get; set; } // 0 = ещё не повторяли, 1..4 = Again/Hard/Good/Easy
+    public bool IsNew => LastGrade == 0;
+}
+
+/// <summary>Прогресс по слову telc: FSRS-память в каждом направлении + приоритет.</summary>
 public class TelcMark
 {
-    public int DeRu { get; set; }
-    public int RuDe { get; set; }
+    public FsrsState De { get; set; } = new();
+    public FsrsState Ru { get; set; } = new();
     public bool Priority { get; set; }
+}
+
+/// <summary>
+/// Упрощённый FSRS-4.5: модель памяти Difficulty–Stability–Retrievability
+/// с дефолтными параметрами open-spaced-repetition (desired retention 90%).
+/// Формулы: https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm
+/// </summary>
+public static class Fsrs
+{
+    public const double DesiredRetention = 0.9;
+    public const double Decay = -0.5;
+    public const double Factor = 19.0 / 81.0;
+    public const double MaxIntervalDays = 365.0;
+    public const double MinStability = 0.01;
+    public const double MatureStabilityDays = 21.0; // S >= 21 дня = «зрелое» слово
+
+    // Дефолтные параметры FSRS-4.5 (17 штук).
+    public static readonly double[] W =
+    [
+        0.4872, 1.4003, 3.7145, 13.8206, 5.1618, 1.2298, 0.8975, 0.031,
+        1.6474, 0.1367, 1.0461, 2.1072, 0.0793, 0.3246, 1.587, 0.2272, 2.8755
+    ];
+
+    /// <summary>Вероятность вспомнить через elapsedDays дней (0..1).</summary>
+    public static double Retrievability(double s, double elapsedDays) =>
+        Math.Pow(1 + Factor * Math.Max(0, elapsedDays) / Math.Max(s, MinStability), Decay);
+
+    /// <summary>Интервал в днях, через который R упадёт до requestedRetention.</summary>
+    public static double NextInterval(double s, double requestedRetention = DesiredRetention)
+    {
+        var raw = s / Factor * (Math.Pow(requestedRetention, 1 / Decay) - 1);
+        return Math.Clamp(raw, MinStability, MaxIntervalDays);
+    }
+
+    public static double InitStability(int g) => W[Math.Clamp(g, 1, 4) - 1];
+
+    public static double InitDifficulty(int g) =>
+        Math.Clamp(W[4] - (Math.Clamp(g, 1, 4) - 3) * W[5], 1, 10);
+
+    /// <summary>Новое D после ответа (mean reversion к D0(3), защита от ease hell).</summary>
+    public static double UpdateDifficulty(double d, int g)
+    {
+        g = Math.Clamp(g, 1, 4);
+        var next = W[7] * W[4] + (1 - W[7]) * (d - W[6] * (g - 3));
+        return Math.Clamp(next, 1, 10);
+    }
+
+    /// <summary>Новая S после успешного вспоминания (Hard/Good/Easy).</summary>
+    public static double UpdateRecallStability(double s, double d, double r, int g)
+    {
+        g = Math.Clamp(g, 2, 4);
+        var hardPenalty = g == 2 ? W[15] : 1.0;
+        var easyBonus = g == 4 ? W[16] : 1.0;
+        var inc = Math.Exp(W[8]) * (11 - d) * Math.Pow(s, -W[9])
+            * (Math.Exp(W[10] * (1 - r)) - 1) * hardPenalty * easyBonus;
+        return Math.Max(MinStability, s * (1 + Math.Max(0, inc)));
+    }
+
+    /// <summary>Новая S после провала (Again). Никогда не выше старой.</summary>
+    public static double UpdateForgetStability(double s, double d, double r)
+    {
+        var f = W[11] * Math.Pow(d, -W[12]) * (Math.Pow(s + 1, W[13]) - 1) * Math.Exp(W[14] * (1 - r));
+        return Math.Max(MinStability, Math.Min(s, f));
+    }
+
+    /// <summary>Дата следующего повтора: LastUtc + интервал (при retention 90% это LastUtc + S).</summary>
+    public static DateTime DueUtc(DateTime lastUtc, double s) =>
+        lastUtc == default ? DateTime.MinValue : lastUtc.AddDays(NextInterval(s));
 }

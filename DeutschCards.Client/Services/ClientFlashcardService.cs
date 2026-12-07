@@ -98,8 +98,8 @@ public class ClientFlashcardService
             var localStore = await _js.InvokeAsync<string?>("localStorage.getItem", StoreKey);
             if (!string.IsNullOrWhiteSpace(localStore))
             {
-                var parsed = JsonSerializer.Deserialize<FlashcardDataStore>(localStore, JsonOptions);
-                if (parsed != null && (parsed.Lists.Count > 0 || parsed.Cards.Count > 0))
+                var parsed = ParseStoreWithMigration(localStore);
+                if (parsed.Lists.Count > 0 || parsed.Cards.Count > 0)
                     _store = parsed;
             }
 
@@ -113,12 +113,8 @@ public class ClientFlashcardService
         }
         catch { }
 
-        MigrateLegacyTelcMarks();
-
         // 3. Общее облако: если там есть данные — они главные (одна база для всех устройств)
         await TryPullCloudAsync();
-
-        MigrateLegacyTelcMarks();
 
         _initialized = true;
     }
@@ -160,10 +156,7 @@ public class ClientFlashcardService
                 Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
                 Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
                 Sessions = _store.Sessions.Select(CloneSession).ToList(),
-                TelcKnownDeRu = [.._store.TelcKnownDeRu],
-                TelcKnownRuDe = [.._store.TelcKnownRuDe],
-                TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key,
-                    kv => new TelcMark { DeRu = kv.Value.DeRu, RuDe = kv.Value.RuDe, Priority = kv.Value.Priority })
+                TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value))
             };
             snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
@@ -220,10 +213,7 @@ public class ClientFlashcardService
                 Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
                 Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
                 Sessions = _store.Sessions.Select(CloneSession).ToList(),
-                TelcKnownDeRu = [.._store.TelcKnownDeRu],
-                TelcKnownRuDe = [.._store.TelcKnownRuDe],
-                TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key,
-                    kv => new TelcMark { DeRu = kv.Value.DeRu, RuDe = kv.Value.RuDe, Priority = kv.Value.Priority })
+                TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value))
             };
             snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
@@ -298,8 +288,8 @@ public class ClientFlashcardService
 
             if (dataEl.ValueKind == JsonValueKind.Object && dataEl.TryGetProperty("store", out var storeEl))
             {
-                var parsed = JsonSerializer.Deserialize<FlashcardDataStore>(storeEl.GetRawText(), JsonOptions);
-                if (parsed != null && (parsed.Lists.Count > 0 || parsed.Cards.Count > 0))
+                var parsed = ParseStoreWithMigration(storeEl.GetRawText());
+                if (parsed.Lists.Count > 0 || parsed.Cards.Count > 0)
                 {
                     lock (_lock) { _store = parsed; }
                     applied = true;
@@ -329,10 +319,7 @@ public class ClientFlashcardService
                             Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
                             Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
                             Sessions = _store.Sessions.Select(CloneSession).ToList(),
-                            TelcKnownDeRu = [.._store.TelcKnownDeRu],
-                            TelcKnownRuDe = [.._store.TelcKnownRuDe],
-                            TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key,
-                                kv => new TelcMark { DeRu = kv.Value.DeRu, RuDe = kv.Value.RuDe, Priority = kv.Value.Priority })
+                            TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value))
                         };
                         snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
                     }
@@ -403,38 +390,44 @@ public class ClientFlashcardService
     public static string TelcKey(TelcCard c) => c.De + "\n" + c.Ru;
     public static string TelcKey(string de, string ru) => de + "\n" + ru;
 
-    public List<string> GetTelcKnown(string dir)
-    {
-        lock (_lock)
-        {
-            var marks = _store.TelcMarks;
-            return marks.Where(kv => (dir == "rude" ? kv.Value.RuDe : kv.Value.DeRu) >= 2)
-                .Select(kv => kv.Key).ToList();
-        }
-    }
-
     public Dictionary<string, TelcMark> GetTelcMarks()
     {
         lock (_lock)
         {
-            return _store.TelcMarks.ToDictionary(kv => kv.Key,
-                kv => new TelcMark { DeRu = kv.Value.DeRu, RuDe = kv.Value.RuDe, Priority = kv.Value.Priority });
+            return _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value));
         }
     }
 
+    /// <summary>FSRS-повторение: grade 1=Again … 4=Easy. Пересчитывает D/S/LastUtc.</summary>
     public void SetTelcGrade(string key, string dir, int grade)
     {
+        grade = Math.Clamp(grade, 1, 4);
+        var now = DateTime.UtcNow;
         lock (_lock)
         {
-            grade = Math.Clamp(grade, 0, 3);
             if (!_store.TelcMarks.TryGetValue(key, out var m))
             {
                 m = new TelcMark();
                 _store.TelcMarks[key] = m;
             }
-            if (dir == "rude") m.RuDe = grade; else m.DeRu = grade;
-            if (m.DeRu == 0 && m.RuDe == 0 && !m.Priority)
-                _store.TelcMarks.Remove(key);
+            var st = dir == "rude" ? m.Ru : m.De;
+            if (st.IsNew)
+            {
+                st.D = Fsrs.InitDifficulty(grade);
+                st.S = Fsrs.InitStability(grade);
+            }
+            else
+            {
+                var elapsedDays = Math.Max(0, (now - st.LastUtc).TotalDays);
+                var r = Fsrs.Retrievability(st.S, elapsedDays);
+                var d = Fsrs.UpdateDifficulty(st.D, grade);
+                st.S = grade == 1
+                    ? Fsrs.UpdateForgetStability(st.S, d, r)
+                    : Fsrs.UpdateRecallStability(st.S, d, r, grade);
+                st.D = d;
+            }
+            st.LastUtc = now;
+            st.LastGrade = grade;
         }
         PersistFireAndForget();
     }
@@ -449,38 +442,132 @@ public class ClientFlashcardService
                 _store.TelcMarks[key] = m;
             }
             m.Priority = !m.Priority;
-            if (m.DeRu == 0 && m.RuDe == 0 && !m.Priority)
+            if (m is { De.LastGrade: 0, Ru.LastGrade: 0, Priority: false })
                 _store.TelcMarks.Remove(key);
         }
         PersistFireAndForget();
     }
 
-    /// <summary>Разовый перенос старых бинарных меток «знаю» в шкалу 0–3.</summary>
-    private void MigrateLegacyTelcMarks()
+    // ---------- чтение FSRS-состояния для UI ----------
+
+    public static FsrsState TelcState(TelcMark m, string dir) => dir == "rude" ? m.Ru : m.De;
+
+    /// <summary>Текущая вероятность вспомнить (0..1). У новых слов — 0.</summary>
+    public static double TelcR(TelcMark? m, string dir, DateTime now)
     {
-        bool changed;
-        lock (_lock)
+        if (m == null) return 0;
+        var st = TelcState(m, dir);
+        if (st.IsNew) return 0;
+        return Fsrs.Retrievability(st.S, Math.Max(0, (now - st.LastUtc).TotalDays));
+    }
+
+    /// <summary>Дата следующего повтора. У новых слов — DateTime.MinValue.</summary>
+    public static DateTime TelcDueUtc(TelcMark? m, string dir)
+    {
+        if (m == null) return DateTime.MinValue;
+        var st = TelcState(m, dir);
+        return st.IsNew ? DateTime.MinValue : Fsrs.DueUtc(st.LastUtc, st.S);
+    }
+
+    public static bool TelcIsDue(TelcMark? m, string dir, DateTime now) => TelcDueUtc(m, dir) <= now;
+
+    public static bool TelcIsMature(TelcMark? m, string dir)
+    {
+        if (m == null) return false;
+        var st = TelcState(m, dir);
+        return !st.IsNew && st.S >= Fsrs.MatureStabilityDays;
+    }
+
+    private static TelcMark CloneTelcMark(TelcMark m) => new()
+    {
+        De = CloneFsrs(m.De),
+        Ru = CloneFsrs(m.Ru),
+        Priority = m.Priority
+    };
+
+    private static FsrsState CloneFsrs(FsrsState s) => new()
+    {
+        D = s.D,
+        S = s.S,
+        LastUtc = s.LastUtc,
+        LastGrade = s.LastGrade
+    };
+
+    /// <summary>Старая форма TelcMark (до FSRS): шкала 0–3.</summary>
+    private sealed class LegacyTelcMark
+    {
+        public int DeRu { get; set; }
+        public int RuDe { get; set; }
+        public bool Priority { get; set; }
+    }
+
+    /// <summary>Старая форма хранилища (до FSRS): бинарные списки + шкала 0–3.</summary>
+    private sealed class LegacyStore
+    {
+        public List<FlashcardList> Lists { get; set; } = new();
+        public List<Flashcard> Cards { get; set; } = new();
+        public List<StudySession> Sessions { get; set; } = new();
+        public List<string> TelcKnownDeRu { get; set; } = new();
+        public List<string> TelcKnownRuDe { get; set; } = new();
+        public Dictionary<string, LegacyTelcMark> TelcMarks { get; set; } = new();
+    }
+
+    private static void ApplyLegacyMark(Dictionary<string, TelcMark> marks, string key, string dir, int oldGrade, bool priority, DateTime now)
+    {
+        var isNew = !marks.TryGetValue(key, out var m);
+        if (isNew && oldGrade <= 0 && !priority)
+            return; // нечего хранить
+        m ??= new TelcMark();
+        if (isNew) marks[key] = m;
+        // Старая шкала 0–3 → FSRS-оценки 1–4 (Again..Easy), бинарное «знаю» = 3 → Easy.
+        var g = Math.Clamp(oldGrade + 1, 1, 4);
+        var st = dir == "rude" ? m.Ru : m.De;
+        st.D = Fsrs.InitDifficulty(g);
+        st.S = Fsrs.InitStability(g);
+        st.LastUtc = now;
+        st.LastGrade = g;
+        m.Priority = m.Priority || priority;
+    }
+
+    /// <summary>
+    /// Разбор хранилища с миграцией: новая FSRS-форма читается напрямую.
+    /// Внимание: старый JSON НЕ падает с ошибкой (лишние поля игнорируются),
+    /// поэтому legacy-форму определяем явно и конвертируем в FSRS-состояния.
+    /// </summary>
+    private static FlashcardDataStore ParseStoreWithMigration(string json)
+    {
+        FlashcardDataStore? store = null;
+        try { store = JsonSerializer.Deserialize<FlashcardDataStore>(json, JsonOptions); } catch (JsonException) { }
+        LegacyStore? legacy = null;
+        try { legacy = JsonSerializer.Deserialize<LegacyStore>(json, JsonOptions); } catch (JsonException) { }
+
+        store ??= new FlashcardDataStore();
+        if (legacy == null) return store;
+
+        if (store.Lists.Count == 0 && store.Cards.Count == 0
+            && (legacy.Lists.Count > 0 || legacy.Cards.Count > 0))
         {
-            changed = _store.TelcKnownDeRu.Count > 0 || _store.TelcKnownRuDe.Count > 0;
-            foreach (var k in _store.TelcKnownDeRu)
-            {
-                if (!_store.TelcMarks.TryGetValue(k, out var m))
-                    _store.TelcMarks[k] = new TelcMark { DeRu = 3 };
-                else if (m.DeRu < 3)
-                    m.DeRu = 3;
-            }
-            foreach (var k in _store.TelcKnownRuDe)
-            {
-                if (!_store.TelcMarks.TryGetValue(k, out var m))
-                    _store.TelcMarks[k] = new TelcMark { RuDe = 3 };
-                else if (m.RuDe < 3)
-                    m.RuDe = 3;
-            }
-            _store.TelcKnownDeRu.Clear();
-            _store.TelcKnownRuDe.Clear();
+            // Новая форма не прочиталась, а в старой есть данные — забираем ядро оттуда.
+            store.Lists = legacy.Lists;
+            store.Cards = legacy.Cards;
+            store.Sessions = legacy.Sessions;
         }
-        if (changed)
-            PersistFireAndForget();
+
+        var hasLegacyMarks = legacy.TelcKnownDeRu.Count > 0 || legacy.TelcKnownRuDe.Count > 0
+            || legacy.TelcMarks.Count > 0;
+        if (!hasLegacyMarks) return store;
+
+        var now = DateTime.UtcNow;
+        foreach (var k in legacy.TelcKnownDeRu)
+            ApplyLegacyMark(store.TelcMarks, k, "deru", 3, false, now);
+        foreach (var k in legacy.TelcKnownRuDe)
+            ApplyLegacyMark(store.TelcMarks, k, "rude", 3, false, now);
+        foreach (var (k, lm) in legacy.TelcMarks)
+        {
+            ApplyLegacyMark(store.TelcMarks, k, "deru", lm.DeRu, lm.Priority, now);
+            ApplyLegacyMark(store.TelcMarks, k, "rude", lm.RuDe, lm.Priority, now);
+        }
+        return store;
     }
 
     public void SetLidQuestionHidden(string num, bool isHidden)
