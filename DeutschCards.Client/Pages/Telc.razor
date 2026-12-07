@@ -14,7 +14,7 @@ else
     <h4 class="mb-1">telc A1 — карточки</h4>
     <p class="text-muted small mb-3">
         Официальный словарный запас telc «Einfach gut!» A1.1 + A1.2 — @AllCards.Count слов и выражений.
-        Нажмите на карточку, чтобы перевернуть.
+        Учим в одну сторону: видите русское слово — вспоминаете немецкое. Нажмите на карточку, чтобы перевернуть.
     </p>
 
     <div class="d-flex flex-wrap gap-2 mb-3">
@@ -42,10 +42,8 @@ else
             </select>
             <select class="form-select" style="width: auto;" @bind="TelcFilter">
                 <option value="all">Все (@AllCards.Count)</option>
-                <option value="due-deru">Повторить DE→RU (@DueCount("deru"))</option>
-                <option value="fresh-deru">Помню DE→RU (@FreshCount("deru"))</option>
-                <option value="due-rude">Повторить RU→DE (@DueCount("rude"))</option>
-                <option value="fresh-rude">Помню RU→DE (@FreshCount("rude"))</option>
+                <option value="due">Повторить (@DueCount("rude"))</option>
+                <option value="fresh">Помню (@FreshCount("rude"))</option>
                 <option value="priority">★ Приоритетные (@PriorityCount)</option>
             </select>
         </div>
@@ -69,32 +67,22 @@ else
                                         @onclick="() => TogglePriority(key)">
                                     @(IsPriority(key) ? "★" : "☆")
                                 </button>
-                                <span>@card.De</span>
+                                <span>@card.Ru</span>
                             </div>
                             <div class="telc-face telc-back telc-back-marks">
-                                <span>@card.Ru</span>
+                                <span>@card.De</span>
                                 <div class="telc-grades" @onclick:stopPropagation="true">
                                     <div class="telc-grade-row">
-                                        <span class="telc-grade-label">DE→RU</span>
-                                        @for (var g = 0; g <= 3; g++)
-                                        {
-                                            var gg = g;
-                                            <button class="telc-seg g@(gg) @(LastGradeOf(key, "deru") == gg + 1 ? "on" : "")"
-                                                    title="@GradeName(gg) (DE→RU)"
-                                                    @onclick='() => SetGrade(key, "deru", gg)'>@GradeGlyph(gg)</button>
-                                        }
-                                    </div>
-                                    <div class="telc-grade-row">
-                                        <span class="telc-grade-label">RU→DE</span>
+                                        <span class="telc-grade-label">Оценка</span>
                                         @for (var g = 0; g <= 3; g++)
                                         {
                                             var gg = g;
                                             <button class="telc-seg g@(gg) @(LastGradeOf(key, "rude") == gg + 1 ? "on" : "")"
-                                                    title="@GradeName(gg) (RU→DE)"
+                                                    title="@GradeName(gg)"
                                                     @onclick='() => SetGrade(key, "rude", gg)'>@GradeGlyph(gg)</button>
                                         }
                                     </div>
-                                    <div class="telc-memory">@MemoryLine(key, "deru") · @MemoryLine(key, "rude")</div>
+                                    <div class="telc-memory">@MemoryLine(key, "rude")</div>
                                 </div>
                             </div>
                         </div>
@@ -110,8 +98,8 @@ else
             <div class="card-body p-4">
                 <h4 class="card-title mb-2">Проверка знаний</h4>
                 <p class="text-muted small mb-3">
-                    К повторению: DE→RU <strong>@DueCount("deru")</strong> ·
-                    RU→DE <strong>@DueCount("rude")</strong> из @AllCards.Count ·
+                    Направление одно: русский → немецкий. К повторению:
+                    <strong>@DueCount("rude")</strong> из @AllCards.Count ·
                     зрелых: <strong>@MatureCount</strong> · ★ <strong>@PriorityCount</strong>
                 </p>
                 <div class="form-check mb-2">
@@ -141,13 +129,6 @@ else
                             <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuizCount = AllCards.Count">Все</button>
                         </div>
                     </div>
-                    <div class="col-sm-6">
-                        <label class="form-label fw-semibold">Направление проверки:</label>
-                        <select class="form-select" @bind="QuizDirection">
-                            <option value="deru">Немецкий → Русский</option>
-                            <option value="rude">Русский → Немецкий</option>
-                        </select>
-                    </div>
                 </div>
                 <div class="mb-4" style="max-width: 420px;">
                     <label class="form-label fw-semibold">Тема:</label>
@@ -168,15 +149,17 @@ else
     else if (IsQuizActive && QuizIndex < QuizCards.Count)
     {
         var card = QuizCards[QuizIndex];
-        var front = QuizDirection == "deru" ? card.De : card.Ru;
-        var back = QuizDirection == "deru" ? card.Ru : card.De;
-        var frontLabel = QuizDirection == "deru" ? "Немецкий" : "Русский";
-        var backLabel = QuizDirection == "deru" ? "Русский" : "Немецкий";
+        var front = card.Ru;
+        var back = card.De;
+        var frontLabel = "Русский";
+        var backLabel = "Немецкий";
 
         <div class="mx-auto" style="max-width: 620px;">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="fw-semibold text-secondary">Слово @(QuizIndex + 1) из @QuizCards.Count</span>
                 <div class="d-flex gap-1">
+                    <button class="btn btn-sm btn-outline-secondary" disabled="@(QuizIndex == 0)"
+                            title="Вернуться и изменить ответ" @onclick="PrevQuiz">← Назад</button>
                     <button class="btn btn-sm @(IsPriority(QuizKey(QuizCards[QuizIndex])) ? "btn-warning" : "btn-outline-secondary")"
                             title="Приоритет для повторения" @onclick="ToggleQuizPriority">
                         @(IsPriority(QuizKey(QuizCards[QuizIndex])) ? "★" : "☆")
@@ -239,8 +222,8 @@ else
                     @foreach (var c in wrong)
                     {
                         <div class="border rounded p-2 mb-1 small">
-                            <span class="fw-semibold">@(QuizDirection == "deru" ? c.De : c.Ru)</span>
-                            <span class="text-muted"> — @(QuizDirection == "deru" ? c.Ru : c.De)</span>
+                            <span class="fw-semibold">@c.Ru</span>
+                            <span class="text-muted"> — @c.De</span>
                         </div>
                     }
                 </div>
@@ -270,7 +253,9 @@ else
     private Dictionary<string, TelcMark> Marks { get; set; } = new();
 
     private int QuizCount { get; set; } = 20;
-    private string QuizDirection { get; set; } = "deru";
+    // Направление одно: с русского на немецкий (активное вспоминание).
+    // Поле оставлено, чтобы не трогать остальную логику.
+    private string QuizDirection { get; set; } = "rude";
     private bool IsQuizActive { get; set; }
     private bool QuizFinished { get; set; }
     private List<TelcCard> QuizCards { get; set; } = new();
@@ -396,10 +381,8 @@ else
             }
             query = TelcFilter switch
             {
-                "due-deru" => query.Where(c => DirR(ClientFlashcardService.TelcKey(c), "deru") < Fsrs.DesiredRetention),
-                "fresh-deru" => query.Where(c => DirReviewed(ClientFlashcardService.TelcKey(c), "deru") && DirR(ClientFlashcardService.TelcKey(c), "deru") >= Fsrs.DesiredRetention),
-                "due-rude" => query.Where(c => DirR(ClientFlashcardService.TelcKey(c), "rude") < Fsrs.DesiredRetention),
-                "fresh-rude" => query.Where(c => DirReviewed(ClientFlashcardService.TelcKey(c), "rude") && DirR(ClientFlashcardService.TelcKey(c), "rude") >= Fsrs.DesiredRetention),
+                "due" => query.Where(c => DirR(ClientFlashcardService.TelcKey(c), "rude") < Fsrs.DesiredRetention),
+                "fresh" => query.Where(c => DirReviewed(ClientFlashcardService.TelcKey(c), "rude") && DirR(ClientFlashcardService.TelcKey(c), "rude") >= Fsrs.DesiredRetention),
                 "priority" => query.Where(c => IsPriority(ClientFlashcardService.TelcKey(c))),
                 _ => query
             };
@@ -460,6 +443,15 @@ else
     private void FlipQuiz()
     {
         QuizFlipped = !QuizFlipped;
+    }
+
+    private void PrevQuiz()
+    {
+        if (QuizIndex > 0)
+        {
+            QuizIndex--;
+            QuizFlipped = false;
+        }
     }
 
     private void AnswerQuiz(int grade)
