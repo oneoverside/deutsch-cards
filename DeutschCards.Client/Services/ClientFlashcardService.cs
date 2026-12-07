@@ -22,6 +22,10 @@ public class ClientFlashcardService
     private const string StoreKey = "deutschcards_store_v1";
     private const string LidKey = "deutschcards_lid_v1";
 
+    // Версия статичных данных: менять при обновлении JSON в wwwroot/data,
+    // иначе браузер отдаст закэшированный старый файл.
+    private const string DataVersion = "v2";
+
     // Общее облако (Supabase, бесплатный тариф).
     // Publishable-ключ публичный по дизайну — его можно вшивать в клиентский код.
     private const string SupabaseUrl = "https://xlrphjbuqvrqjpygjtqe.supabase.co";
@@ -61,7 +65,7 @@ public class ClientFlashcardService
         // 1. Стартовые данные из статики
         try
         {
-            var seedStore = await _http.GetFromJsonAsync<FlashcardDataStore>("data/flashcards.json", JsonOptions);
+            var seedStore = await _http.GetFromJsonAsync<FlashcardDataStore>($"data/flashcards.json?v={DataVersion}", JsonOptions);
             if (seedStore != null && (seedStore.Lists.Count > 0 || seedStore.Cards.Count > 0))
                 _store = seedStore;
         }
@@ -69,7 +73,7 @@ public class ClientFlashcardService
 
         try
         {
-            var lid = await _http.GetFromJsonAsync<List<LidQuestion>>("data/lid_questions.json", JsonOptions);
+            var lid = await _http.GetFromJsonAsync<List<LidQuestion>>($"data/lid_questions.json?v={DataVersion}", JsonOptions);
             if (lid != null && lid.Count > 0)
                 _lidQuestions = lid
                     .Where(q => !q.Num.Contains('-') || q.Num.StartsWith("HE-", StringComparison.OrdinalIgnoreCase))
@@ -79,7 +83,7 @@ public class ClientFlashcardService
 
         try
         {
-            var telc = await _http.GetFromJsonAsync<List<TelcCard>>("data/telc_a1.json", JsonOptions);
+            var telc = await _http.GetFromJsonAsync<List<TelcCard>>($"data/telc_a1.json?v={DataVersion}", JsonOptions);
             if (telc != null && telc.Count > 0)
                 _telcCards = telc.Where(c => !string.IsNullOrWhiteSpace(c.De) && !string.IsNullOrWhiteSpace(c.Ru)).ToList();
         }
