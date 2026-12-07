@@ -1,0 +1,249 @@
+@page "/telc"
+@using DeutschCards.Client.Models
+@using DeutschCards.Client.Services
+@inject ClientFlashcardService Flashcards
+
+<PageTitle>telc A1 — карточки</PageTitle>
+
+@if (!_loaded)
+{
+    <div class="text-center py-5 text-muted">Загрузка карточек telc A1…</div>
+}
+else
+{
+    <h4 class="mb-1">telc A1 — карточки</h4>
+    <p class="text-muted small mb-3">
+        Официальный словарный запас telc «Einfach gut!» A1.1 + A1.2 — @AllCards.Count слов и выражений.
+        Нажмите на карточку, чтобы перевернуть.
+    </p>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button class="btn @(Mode == TelcMode.Browse ? "btn-primary" : "btn-outline-secondary")"
+                @onclick="() => Mode = TelcMode.Browse">
+            Карточки
+        </button>
+        <button class="btn @(Mode == TelcMode.Quiz ? "btn-primary" : "btn-outline-secondary")"
+                @onclick="() => Mode = TelcMode.Quiz">
+            Проверка
+        </button>
+    </div>
+
+    @if (Mode == TelcMode.Browse)
+    {
+        <div class="mb-3" style="max-width: 420px;">
+            <input type="text" class="form-control" placeholder="Поиск слова…"
+                   @bind="SearchQuery" @bind:event="oninput" />
+        </div>
+        @if (FilteredCards.Count == 0)
+        {
+            <div class="text-muted py-4 text-center">Ничего не найдено.</div>
+        }
+        else
+        {
+            <div class="telc-grid">
+                @foreach (var card in FilteredCards)
+                {
+                    var key = card.De + "\n" + card.Ru;
+                    <div class="telc-card @(FlippedKeys.Contains(key) ? "flipped" : "")"
+                         @onclick="() => ToggleFlip(key)">
+                        <div class="telc-inner">
+                            <div class="telc-face telc-front"><span>@card.De</span></div>
+                            <div class="telc-face telc-back"><span>@card.Ru</span></div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="text-muted small mt-2">Показано: @FilteredCards.Count из @AllCards.Count</div>
+        }
+    }
+    else if (!IsQuizActive && !QuizFinished)
+    {
+        <div class="card shadow-sm border-0 mx-auto" style="max-width: 650px;">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-3">Проверка знаний</h4>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label class="form-label fw-semibold">Сколько слов показать:</label>
+                        <input type="number" class="form-control" min="1" max="@AllCards.Count" @bind="QuizCount" />
+                        <div class="d-flex gap-1 mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuizCount = 10">10</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuizCount = 20">20</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuizCount = 50">50</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuizCount = AllCards.Count">Все</button>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label fw-semibold">Направление проверки:</label>
+                        <select class="form-select" @bind="QuizDirection">
+                            <option value="deru">Немецкий → Русский</option>
+                            <option value="rude">Русский → Немецкий</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-lg w-100" @onclick="StartQuiz">
+                    Начать (@Math.Min(Math.Max(1, QuizCount), AllCards.Count) сл.)
+                </button>
+            </div>
+        </div>
+    }
+    else if (IsQuizActive && QuizIndex < QuizCards.Count)
+    {
+        var card = QuizCards[QuizIndex];
+        var front = QuizDirection == "deru" ? card.De : card.Ru;
+        var back = QuizDirection == "deru" ? card.Ru : card.De;
+        var frontLabel = QuizDirection == "deru" ? "Немецкий" : "Русский";
+        var backLabel = QuizDirection == "deru" ? "Русский" : "Немецкий";
+
+        <div class="mx-auto" style="max-width: 620px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-semibold text-secondary">Слово @(QuizIndex + 1) из @QuizCards.Count</span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="EndQuiz">Выйти</button>
+            </div>
+
+            <div class="progress mb-4" style="height: 6px;">
+                <div class="progress-bar" role="progressbar"
+                     style="width: @(((QuizIndex + 1) * 100) / QuizCards.Count)%"></div>
+            </div>
+
+            <div class="telc-card telc-big @(QuizFlipped ? "flipped" : "")" @onclick="FlipQuiz">
+                <div class="telc-inner">
+                    <div class="telc-face telc-front flex-column">
+                        <div class="small text-muted mb-2">@frontLabel</div>
+                        <span class="telc-big-text">@front</span>
+                        <div class="small text-muted mt-3">Нажмите, чтобы @(QuizFlipped ? "скрыть" : "показать") перевод</div>
+                    </div>
+                    <div class="telc-face telc-back flex-column">
+                        <div class="small mb-2 opacity-75">@backLabel</div>
+                        <span class="telc-big-text">@back</span>
+                    </div>
+                </div>
+            </div>
+
+            @if (!QuizFlipped)
+            {
+                <button class="btn btn-outline-primary w-100 mt-3" @onclick="FlipQuiz">Показать ответ</button>
+            }
+            else
+            {
+                <div class="d-flex gap-2 mt-3">
+                    <button class="btn btn-success flex-grow-1" @onclick="() => AnswerQuiz(true)">Знал ✓</button>
+                    <button class="btn btn-danger flex-grow-1" @onclick="() => AnswerQuiz(false)">Не знал ✕</button>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        var known = QuizAnswers.Values.Count(v => v);
+        var total = QuizCards.Count;
+        var wrong = QuizCards.Where((c, i) => !QuizAnswers.GetValueOrDefault(i)).ToList();
+
+        <div class="card shadow-sm border-0 mx-auto text-center p-5" style="max-width: 620px;">
+            <h3 class="mb-2">Результат проверки</h3>
+            <div class="display-5 my-3 @(known * 2 >= total ? "text-success" : "text-danger")">@known / @total</div>
+            @if (wrong.Count > 0)
+            {
+                <div class="text-start mt-2 mb-4">
+                    <div class="fw-semibold small text-muted mb-2">Стоит повторить (@wrong.Count):</div>
+                    @foreach (var c in wrong)
+                    {
+                        <div class="border rounded p-2 mb-1 small">
+                            <span class="fw-semibold">@(QuizDirection == "deru" ? c.De : c.Ru)</span>
+                            <span class="text-muted"> — @(QuizDirection == "deru" ? c.Ru : c.De)</span>
+                        </div>
+                    }
+                </div>
+            }
+            <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-primary px-4" @onclick="StartQuiz">Ещё раз</button>
+                <button class="btn btn-outline-secondary px-4" @onclick="BackToSetup">К настройкам</button>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private enum TelcMode { Browse, Quiz }
+    private TelcMode Mode { get; set; } = TelcMode.Browse;
+
+    private bool _loaded;
+    private List<TelcCard> AllCards { get; set; } = new();
+    private string SearchQuery { get; set; } = string.Empty;
+    private HashSet<string> FlippedKeys { get; set; } = new();
+
+    private int QuizCount { get; set; } = 20;
+    private string QuizDirection { get; set; } = "deru";
+    private bool IsQuizActive { get; set; }
+    private bool QuizFinished { get; set; }
+    private List<TelcCard> QuizCards { get; set; } = new();
+    private int QuizIndex { get; set; }
+    private bool QuizFlipped { get; set; }
+    private Dictionary<int, bool> QuizAnswers { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Flashcards.InitAsync();
+        AllCards = Flashcards.GetTelcCards();
+        _loaded = true;
+    }
+
+    private List<TelcCard> FilteredCards
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(SearchQuery))
+                return AllCards;
+            var q = SearchQuery.Trim();
+            return AllCards
+                .Where(c => c.De.Contains(q, StringComparison.OrdinalIgnoreCase)
+                         || c.Ru.Contains(q, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+    }
+
+    private void ToggleFlip(string key)
+    {
+        if (!FlippedKeys.Remove(key))
+            FlippedKeys.Add(key);
+    }
+
+    private void StartQuiz()
+    {
+        if (AllCards.Count == 0) return;
+        QuizCards = Flashcards.GetRandomTelcCards(QuizCount);
+        QuizIndex = 0;
+        QuizFlipped = false;
+        QuizAnswers.Clear();
+        QuizFinished = false;
+        IsQuizActive = true;
+    }
+
+    private void FlipQuiz()
+    {
+        QuizFlipped = !QuizFlipped;
+    }
+
+    private void AnswerQuiz(bool known)
+    {
+        QuizAnswers[QuizIndex] = known;
+        QuizIndex++;
+        QuizFlipped = false;
+        if (QuizIndex >= QuizCards.Count)
+        {
+            IsQuizActive = false;
+            QuizFinished = true;
+        }
+    }
+
+    private void EndQuiz()
+    {
+        IsQuizActive = false;
+        QuizFinished = false;
+    }
+
+    private void BackToSetup()
+    {
+        QuizFinished = false;
+        IsQuizActive = false;
+    }
+}

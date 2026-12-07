@@ -1,0 +1,4442 @@
+[
+ {
+  "de": "der Abend (Abende)",
+  "ru": "вечер"
+ },
+ {
+  "de": "alles",
+  "ru": "все"
+ },
+ {
+  "de": "antworten (Sie antworten)",
+  "ru": "отвечать (Вы отвечаете)"
+ },
+ {
+  "de": "auch",
+  "ru": "также"
+ },
+ {
+  "de": "auf",
+  "ru": "на"
+ },
+ {
+  "de": "aus",
+  "ru": "из"
+ },
+ {
+  "de": "die Aussage (Aussagen)",
+  "ru": "высказывание"
+ },
+ {
+  "de": "bisschen",
+  "ru": "немного"
+ },
+ {
+  "de": "bitte",
+  "ru": "пожалуйста"
+ },
+ {
+  "de": "danke",
+  "ru": "спасибо"
+ },
+ {
+  "de": "dann",
+  "ru": "тогда"
+ },
+ {
+  "de": "Deutsch",
+  "ru": "немецкий"
+ },
+ {
+  "de": "der Dialog (Dialoge)",
+  "ru": "диалог"
+ },
+ {
+  "de": "dir",
+  "ru": "тебе"
+ },
+ {
+  "de": "du",
+  "ru": "ты"
+ },
+ {
+  "de": "ein, eine",
+  "ru": "один, одна"
+ },
+ {
+  "de": "die Entschuldigung",
+  "ru": "извинение"
+ },
+ {
+  "de": "er",
+  "ru": "он"
+ },
+ {
+  "de": "es",
+  "ru": "оно"
+ },
+ {
+  "de": "die Form (Formen)",
+  "ru": "форма"
+ },
+ {
+  "de": "die Frage (Fragen)",
+  "ru": "вопрос"
+ },
+ {
+  "de": "fragen (Sie fragen)",
+  "ru": "спрашивать (Вы спрашиваете)"
+ },
+ {
+  "de": "die Frau (Frauen)",
+  "ru": "госпожа"
+ },
+ {
+  "de": "ganz",
+  "ru": "совсем"
+ },
+ {
+  "de": "gehen (es geht)",
+  "ru": "идти (это возможно)"
+ },
+ {
+  "de": "die Grammatik",
+  "ru": "грамматика"
+ },
+ {
+  "de": "gut",
+  "ru": "хороший"
+ },
+ {
+  "de": "hallo",
+  "ru": "привет"
+ },
+ {
+  "de": "heißen (ich heiße - du heißt - er heißt)",
+  "ru": "называть (меня зовут - тебя зовут - его зовут)"
+ },
+ {
+  "de": "der Herr (Herren)",
+  "ru": "господин"
+ },
+ {
+  "de": "hören (Sie hören)",
+  "ru": "слушать (Вы слушаете)"
+ },
+ {
+  "de": "ich",
+  "ru": "я"
+ },
+ {
+  "de": "Ihnen",
+  "ru": "Вам"
+ },
+ {
+  "de": "ihr",
+  "ru": "вы"
+ },
+ {
+  "de": "im",
+  "ru": "в"
+ },
+ {
+  "de": "ja",
+  "ru": "да"
+ },
+ {
+  "de": "klar",
+  "ru": "понятный"
+ },
+ {
+  "de": "kommen (ich komme - du kommst - er kommt)",
+  "ru": "приходить (я прихожу - ты приходишь - он приходит)"
+ },
+ {
+  "de": "der Kurs (Kurse)",
+  "ru": "курс"
+ },
+ {
+  "de": "der Kursteilnehmer (Kursteilnehmer)",
+  "ru": "слушатель курса"
+ },
+ {
+  "de": "die Kursteilnehmerin (Kursteilnehmerinnen)",
+  "ru": "слушательница курса"
+ },
+ {
+  "de": "das Land (Länder)",
+  "ru": "страна"
+ },
+ {
+  "de": "lesen (Sie lesen)",
+  "ru": "читать (Вы читаете)"
+ },
+ {
+  "de": "der Mann (Männer)",
+  "ru": "мужчина"
+ },
+ {
+  "de": "mein, meine",
+  "ru": "мой, моя"
+ },
+ {
+  "de": "mit",
+  "ru": "с"
+ },
+ {
+  "de": "morgen",
+  "ru": "завтра"
+ },
+ {
+  "de": "die Nacht (Nächte)",
+  "ru": "ночь"
+ },
+ {
+  "de": "der Name (Namen)",
+  "ru": "имя"
+ },
+ {
+  "de": "nein",
+  "ru": "нет"
+ },
+ {
+  "de": "neu",
+  "ru": "новый"
+ },
+ {
+  "de": "nicht",
+  "ru": "не"
+ },
+ {
+  "de": "oder",
+  "ru": "или"
+ },
+ {
+  "de": "die Person (Personen)",
+  "ru": "лицо"
+ },
+ {
+  "de": "richtig",
+  "ru": "правильно"
+ },
+ {
+  "de": "der Satz (Sätze)",
+  "ru": "предложение"
+ },
+ {
+  "de": "schreiben (Sie schreiben)",
+  "ru": "писать (Вы пишете)"
+ },
+ {
+  "de": "sehr",
+  "ru": "очень"
+ },
+ {
+  "de": "sein (ich bin - du bist - er ist - sie/Sie sind)",
+  "ru": "быть (я есть - ты есть - он есть - они/Вы есть)"
+ },
+ {
+  "de": "sie",
+  "ru": "она"
+ },
+ {
+  "de": "Sie",
+  "ru": "Вы"
+ },
+ {
+  "de": "so",
+  "ru": "так"
+ },
+ {
+  "de": "die Sprache (Sprachen)",
+  "ru": "язык"
+ },
+ {
+  "de": "sprechen (ich spreche - du sprichst - er spricht)",
+  "ru": "говорить (я говорю - ты говоришь - он говорит)"
+ },
+ {
+  "de": "supergut",
+  "ru": "отлично"
+ },
+ {
+  "de": "der Tag (Tage)",
+  "ru": "день"
+ },
+ {
+  "de": "Tschüss",
+  "ru": "пока"
+ },
+ {
+  "de": "und",
+  "ru": "и"
+ },
+ {
+  "de": "was",
+  "ru": "что"
+ },
+ {
+  "de": "welche",
+  "ru": "какая"
+ },
+ {
+  "de": "wer",
+  "ru": "кто"
+ },
+ {
+  "de": "das Wiedersehen",
+  "ru": "До свидания"
+ },
+ {
+  "de": "wie",
+  "ru": "как"
+ },
+ {
+  "de": "wissen (ich weiß - du weißt - er weiß)",
+  "ru": "знать (я знаю - ты знаешь - он знает)"
+ },
+ {
+  "de": "wo",
+  "ru": "где"
+ },
+ {
+  "de": "woher",
+  "ru": "откуда"
+ },
+ {
+  "de": "das Wort (Wörter)",
+  "ru": "слово"
+ },
+ {
+  "de": "aber",
+  "ru": "но"
+ },
+ {
+  "de": "die Adresse (Adressen)",
+  "ru": "адрес"
+ },
+ {
+  "de": "alt",
+  "ru": "старый"
+ },
+ {
+  "de": "anmelden",
+  "ru": "зарегистрировать"
+ },
+ {
+  "de": "die Anmeldung",
+  "ru": "регистрация"
+ },
+ {
+  "de": "arbeiten (Sie arbeiten)",
+  "ru": "работать (Вы работаете)"
+ },
+ {
+  "de": "das Bild (Bilder)",
+  "ru": "изображение"
+ },
+ {
+  "de": "der Bruder (Brüder)",
+  "ru": "брат"
+ },
+ {
+  "de": "buchstabieren",
+  "ru": "называть по буквам"
+ },
+ {
+  "de": "dein, deine",
+  "ru": "твой, твоя"
+ },
+ {
+  "de": "einmal",
+  "ru": "однажды"
+ },
+ {
+  "de": "die Eltern (Pl.)",
+  "ru": "родители"
+ },
+ {
+  "de": "falsch",
+  "ru": "неправильно"
+ },
+ {
+  "de": "die Familie (Familien)",
+  "ru": "семья"
+ },
+ {
+  "de": "der Familienname (Familiennamen)",
+  "ru": "фамилия"
+ },
+ {
+  "de": "der Familienstand",
+  "ru": "семейное положение"
+ },
+ {
+  "de": "das Formular (Formulare)",
+  "ru": "бланк"
+ },
+ {
+  "de": "geschieden",
+  "ru": "в разводе"
+ },
+ {
+  "de": "die Geschwister (Pl.)",
+  "ru": "братья и сестры"
+ },
+ {
+  "de": "haben (ich habe - du hast - er hat)",
+  "ru": "иметь (я имею - ты имеешь - он имеет)"
+ },
+ {
+  "de": "die Handynummer (Handynummern)",
+  "ru": "номер мобильного телефона"
+ },
+ {
+  "de": "die Hausnummer (Hausnummern)",
+  "ru": "номер дома"
+ },
+ {
+  "de": "das Heimatland (Heimatländer)",
+  "ru": "родная страна"
+ },
+ {
+  "de": "hier",
+  "ru": "здесь"
+ },
+ {
+  "de": "Ihr, Ihre",
+  "ru": "Ваш, Ваша"
+ },
+ {
+  "de": "in",
+  "ru": "в"
+ },
+ {
+  "de": "die Information (Informationen)",
+  "ru": "информация"
+ },
+ {
+  "de": "das Jahr (Jahre)",
+  "ru": "год"
+ },
+ {
+  "de": "jetzt",
+  "ru": "сейчас"
+ },
+ {
+  "de": "kein, keine",
+  "ru": "никакой, никакая"
+ },
+ {
+  "de": "das Kind (Kinder)",
+  "ru": "ребенок"
+ },
+ {
+  "de": "der Kindergarten (Kindergärten)",
+  "ru": "детский сад"
+ },
+ {
+  "de": "der Kontakt (Kontakte)",
+  "ru": "контакт"
+ },
+ {
+  "de": "leben (ich lebe - du lebst - er lebt)",
+  "ru": "жить (я живу - ты живешь - он живет)"
+ },
+ {
+  "de": "ledig",
+  "ru": "неженатый/не замужем"
+ },
+ {
+  "de": "die E-Mail (E-Mails)",
+  "ru": "электронная почта"
+ },
+ {
+  "de": "möchten (Sie möchten)",
+  "ru": "желать (Вы желаете)"
+ },
+ {
+  "de": "die Mutter (Mütter)",
+  "ru": "мать"
+ },
+ {
+  "de": "nach",
+  "ru": "после"
+ },
+ {
+  "de": "der Nachname (Nachnamen)",
+  "ru": "фамилия"
+ },
+ {
+  "de": "noch",
+  "ru": "еще"
+ },
+ {
+  "de": "die Postleitzahl (Postleitzahlen)",
+  "ru": "почтовый индекс"
+ },
+ {
+  "de": "die Schwester (Schwestern)",
+  "ru": "сестра"
+ },
+ {
+  "de": "die Schwägerin",
+  "ru": "золовка"
+ },
+ {
+  "de": "die Schwiegertochter",
+  "ru": "невестка"
+ },
+ {
+  "de": "der Schwiegervater",
+  "ru": "тесть, свекор"
+ },
+ {
+  "de": "der Sohn (Söhne)",
+  "ru": "сын"
+ },
+ {
+  "de": "die Straße (Straßen)",
+  "ru": "улица"
+ },
+ {
+  "de": "die Telefonnummer (Telefonnummern)",
+  "ru": "номер телефона"
+ },
+ {
+  "de": "die Tochter (Töchter)",
+  "ru": "дочь"
+ },
+ {
+  "de": "über",
+  "ru": "о"
+ },
+ {
+  "de": "der Vater (Väter)",
+  "ru": "отец"
+ },
+ {
+  "de": "vergleichen (Sie vergleichen)",
+  "ru": "сравнивать (Вы сравниваете)"
+ },
+ {
+  "de": "verheiratet",
+  "ru": "в браке"
+ },
+ {
+  "de": "verwitwet",
+  "ru": "вдовец/вдова"
+ },
+ {
+  "de": "viel, viele",
+  "ru": "много, многие"
+ },
+ {
+  "de": "der Vorname (Vornamen)",
+  "ru": "имя"
+ },
+ {
+  "de": "vorstellen",
+  "ru": "представлять"
+ },
+ {
+  "de": "welcher, welche, welches",
+  "ru": "какой, какая, какое"
+ },
+ {
+  "de": "willkommen",
+  "ru": "добро пожаловать"
+ },
+ {
+  "de": "wir",
+  "ru": "мы"
+ },
+ {
+  "de": "wohnen (ich wohne - du wohnst - er wohnt)",
+  "ru": "проживать (я проживаю - ты проживаешь - он проживает)"
+ },
+ {
+  "de": "der Wohnort",
+  "ru": "место жительства"
+ },
+ {
+  "de": "die Zahl (Zahlen)",
+  "ru": "число"
+ },
+ {
+  "de": "zu",
+  "ru": "к"
+ },
+ {
+  "de": "also",
+  "ru": "итак"
+ },
+ {
+  "de": "an",
+  "ru": "в"
+ },
+ {
+  "de": "andere",
+  "ru": "другие"
+ },
+ {
+  "de": "benutzen (Sie benutzen)",
+  "ru": "пользоваться (Вы пользуетесь)"
+ },
+ {
+  "de": "das Blatt (Blätter)",
+  "ru": "лист"
+ },
+ {
+  "de": "der Bleistift (Bleistifte)",
+  "ru": "карандаш"
+ },
+ {
+  "de": "das Buch (Bücher)",
+  "ru": "книга"
+ },
+ {
+  "de": "da",
+  "ru": "поскольку"
+ },
+ {
+  "de": "der Deutschkurs",
+  "ru": "курсы немецкого языка"
+ },
+ {
+  "de": "der Dienstag",
+  "ru": "вторник"
+ },
+ {
+  "de": "doch",
+  "ru": "но"
+ },
+ {
+  "de": "der Donnerstag",
+  "ru": "четверг"
+ },
+ {
+  "de": "endlich",
+  "ru": "в конце концов"
+ },
+ {
+  "de": "erklären (ich erkläre - du erklärst - er erklärt)",
+  "ru": "объяснять (я объясняю - ты объясняешь - он объясняет)"
+ },
+ {
+  "de": "erzählen (Sie erzählen)",
+  "ru": "рассказывать (Вы рассказываете)"
+ },
+ {
+  "de": "das Familienfoto",
+  "ru": "семейная фотография"
+ },
+ {
+  "de": "der Feiertag (Feiertage)",
+  "ru": "праздник"
+ },
+ {
+  "de": "das Fenster",
+  "ru": "окно"
+ },
+ {
+  "de": "das Foto",
+  "ru": "фотография"
+ },
+ {
+  "de": "fragen (ich frage - du fragst - er fragt)",
+  "ru": "спрашивать (я спрашиваю - ты спрашиваешь - он спрашивает)"
+ },
+ {
+  "de": "der Freitag",
+  "ru": "пятница"
+ },
+ {
+  "de": "der Freund (Freunde)",
+  "ru": "друг"
+ },
+ {
+  "de": "für",
+  "ru": "для"
+ },
+ {
+  "de": "genau",
+  "ru": "точно"
+ },
+ {
+  "de": "gestern",
+  "ru": "вчера"
+ },
+ {
+  "de": "groß",
+  "ru": "большой"
+ },
+ {
+  "de": "der Gruß (Grüße)",
+  "ru": "приветствие"
+ },
+ {
+  "de": "die Hausaufgabe (Hausaufgaben)",
+  "ru": "домашнее задание"
+ },
+ {
+  "de": "das Heft (Hefte)",
+  "ru": "тетрадь"
+ },
+ {
+  "de": "heute",
+  "ru": "сегодня"
+ },
+ {
+  "de": "immer",
+  "ru": "всегда"
+ },
+ {
+  "de": "die Karte (Karten)",
+  "ru": "карта"
+ },
+ {
+  "de": "klein",
+  "ru": "маленький"
+ },
+ {
+  "de": "knifflig",
+  "ru": "трудный"
+ },
+ {
+  "de": "der Kugelschreiber (Kuli) Kugelschreiber",
+  "ru": "шариковая ручка"
+ },
+ {
+  "de": "das Kursbuch",
+  "ru": "учебник"
+ },
+ {
+  "de": "der Kursraum",
+  "ru": "классная комната"
+ },
+ {
+  "de": "die Lampe (Lampen)",
+  "ru": "лампа"
+ },
+ {
+  "de": "die Landkarte (Landkarten)",
+  "ru": "географическая карта"
+ },
+ {
+  "de": "langsam",
+  "ru": "медленный"
+ },
+ {
+  "de": "der Lehrer (Lehrer)",
+  "ru": "учитель"
+ },
+ {
+  "de": "die Lehrerin (Lehrerinnen)",
+  "ru": "учительница"
+ },
+ {
+  "de": "lernen (ich lerne - du lernst - er lernt)",
+  "ru": "учить (я учу - ты учишь - он учит)"
+ },
+ {
+  "de": "lesen (ich lese- du liest - er liest - ihr lest)",
+  "ru": "читать (я читаю - ты читаешь - он читает)"
+ },
+ {
+  "de": "liebe, lieber",
+  "ru": "дорогой/дорогая"
+ },
+ {
+  "de": "die Liste (Listen)",
+  "ru": "список"
+ },
+ {
+  "de": "machen (ich mache - du machst - er macht)",
+  "ru": "делать (я делаю - ты делаешь - он делает)"
+ },
+ {
+  "de": "mir",
+  "ru": "мне"
+ },
+ {
+  "de": "der Mittwoch",
+  "ru": "среда"
+ },
+ {
+  "de": "der Montag",
+  "ru": "понедельник"
+ },
+ {
+  "de": "natürlich",
+  "ru": "конечно"
+ },
+ {
+  "de": "nett",
+  "ru": "милый"
+ },
+ {
+  "de": "das Papier",
+  "ru": "бумага"
+ },
+ {
+  "de": "der Papierkorb",
+  "ru": "корзина для бумаги"
+ },
+ {
+  "de": "die Pause (Pausen)",
+  "ru": "перемена"
+ },
+ {
+  "de": "das Problem (Probleme)",
+  "ru": "проблема"
+ },
+ {
+  "de": "der Projektor",
+  "ru": "проектор"
+ },
+ {
+  "de": "der Radiergummi",
+  "ru": "ластик"
+ },
+ {
+  "de": "der Raum",
+  "ru": "помещение"
+ },
+ {
+  "de": "der Rucksack",
+  "ru": "рюкзак"
+ },
+ {
+  "de": "die Sache (Sachen)",
+  "ru": "вещь"
+ },
+ {
+  "de": "sagen (ich sage - du sagst - er sagt)",
+  "ru": "говорить (я говорю - ты говоришь - он говорит)"
+ },
+ {
+  "de": "der Samstag",
+  "ru": "суббота"
+ },
+ {
+  "de": "sehen (Sie sehen)",
+  "ru": "видеть (Вы видите)"
+ },
+ {
+  "de": "die Seite",
+  "ru": "страница"
+ },
+ {
+  "de": "der Schlüssel (Schlüssel)",
+  "ru": "ключ"
+ },
+ {
+  "de": "schnell",
+  "ru": "быстро"
+ },
+ {
+  "de": "der Sonntag",
+  "ru": "воскресенье"
+ },
+ {
+  "de": "der Spaß",
+  "ru": "забава"
+ },
+ {
+  "de": "spielen (Sie spielen)",
+  "ru": "играть (Вы играете)"
+ },
+ {
+  "de": "der Spitzer",
+  "ru": "точилка"
+ },
+ {
+  "de": "der Stuhl (Stühle)",
+  "ru": "стул"
+ },
+ {
+  "de": "die Tabelle",
+  "ru": "таблица"
+ },
+ {
+  "de": "die Tafel",
+  "ru": "доска"
+ },
+ {
+  "de": "die Tasche",
+  "ru": "сумка"
+ },
+ {
+  "de": "der Text",
+  "ru": "текст"
+ },
+ {
+  "de": "der Tisch (Tische)",
+  "ru": "стол"
+ },
+ {
+  "de": "die Tür",
+  "ru": "дверь"
+ },
+ {
+  "de": "übermorgen",
+  "ru": "послезавтра"
+ },
+ {
+  "de": "die Übung (Übungen)",
+  "ru": "упражнение"
+ },
+ {
+  "de": "das Übungsbuch",
+  "ru": "книга с упражнениями"
+ },
+ {
+  "de": "verstehen",
+  "ru": "понимать"
+ },
+ {
+  "de": "vorgestern",
+  "ru": "позавчера"
+ },
+ {
+  "de": "die Wand",
+  "ru": "стена"
+ },
+ {
+  "de": "die Woche",
+  "ru": "неделя"
+ },
+ {
+  "de": "das Wochenende",
+  "ru": "выходные"
+ },
+ {
+  "de": "das Wörterbuch (Wörterbücher)",
+  "ru": "словарь"
+ },
+ {
+  "de": "zeigen (wir zeigen)",
+  "ru": "показывать (мы показываем)"
+ },
+ {
+  "de": "der Zettel (Zettel)",
+  "ru": "записка"
+ },
+ {
+  "de": "zusammen",
+  "ru": "вместе"
+ },
+ {
+  "de": "das Angebot (Angebote)",
+  "ru": "предложение"
+ },
+ {
+  "de": "die Antwort (Antworten)",
+  "ru": "ответ"
+ },
+ {
+  "de": "der Apfel (Äpfel)",
+  "ru": "яблоко"
+ },
+ {
+  "de": "der Apfelsaft",
+  "ru": "яблочный сок"
+ },
+ {
+  "de": "die Aufgabe (Aufgaben)",
+  "ru": "задание"
+ },
+ {
+  "de": "die Babynahrung",
+  "ru": "детское питание"
+ },
+ {
+  "de": "die Banane (Bananen)",
+  "ru": "банан"
+ },
+ {
+  "de": "der Becher (Becher)",
+  "ru": "стакан"
+ },
+ {
+  "de": "das Beispiel (Beispiele)",
+  "ru": "пример"
+ },
+ {
+  "de": "das Bier",
+  "ru": "пиво"
+ },
+ {
+  "de": "die Birne (Birnen)",
+  "ru": "груша"
+ },
+ {
+  "de": "das Bistro",
+  "ru": "бистро"
+ },
+ {
+  "de": "die Blaubeere (Blaubeeren)",
+  "ru": "черника"
+ },
+ {
+  "de": "die Bohne (Bohnen)",
+  "ru": "фасоль"
+ },
+ {
+  "de": "brauchen",
+  "ru": "нуждаться"
+ },
+ {
+  "de": "das Brot (Brote)",
+  "ru": "хлеб"
+ },
+ {
+  "de": "das Brötchen (Brötchen)",
+  "ru": "булочка"
+ },
+ {
+  "de": "der Cent (Cent)",
+  "ru": "цент"
+ },
+ {
+  "de": "die Cola (Cola, Colas)",
+  "ru": "кола"
+ },
+ {
+  "de": "der Couscous",
+  "ru": "кускус"
+ },
+ {
+  "de": "denn",
+  "ru": "так как"
+ },
+ {
+  "de": "diese, dieser, dieses",
+  "ru": "эта, этот, это"
+ },
+ {
+  "de": "die Dose (Dosen)",
+  "ru": "банка"
+ },
+ {
+  "de": "durch",
+  "ru": "через"
+ },
+ {
+  "de": "das Ei (Eier)",
+  "ru": "яйцо"
+ },
+ {
+  "de": "der Einkaufszettel",
+  "ru": "список покупок"
+ },
+ {
+  "de": "einige",
+  "ru": "некоторые"
+ },
+ {
+  "de": "die Erbse (Erbsen)",
+  "ru": "горох"
+ },
+ {
+  "de": "die Erdbeere (Erdbeeren)",
+  "ru": "клубника"
+ },
+ {
+  "de": "essen",
+  "ru": "есть"
+ },
+ {
+  "de": "etwas",
+  "ru": "что-то"
+ },
+ {
+  "de": "fertig",
+  "ru": "готово"
+ },
+ {
+  "de": "der Fisch (Fische)",
+  "ru": "рыба"
+ },
+ {
+  "de": "die Flasche (Flaschen)",
+  "ru": "бутылка"
+ },
+ {
+  "de": "das Fleisch",
+  "ru": "мясо"
+ },
+ {
+  "de": "frisch",
+  "ru": "свежий"
+ },
+ {
+  "de": "das Frühstück",
+  "ru": "завтрак"
+ },
+ {
+  "de": "frühstücken",
+  "ru": "завтракать"
+ },
+ {
+  "de": "gemeinsam",
+  "ru": "вместе"
+ },
+ {
+  "de": "das Gemüse",
+  "ru": "овощи"
+ },
+ {
+  "de": "gern",
+  "ru": "с удовольствием"
+ },
+ {
+  "de": "das Getränk (Getränke)",
+  "ru": "напиток"
+ },
+ {
+  "de": "das Glas (Gläser)",
+  "ru": "стакан"
+ },
+ {
+  "de": "gleich",
+  "ru": "равный"
+ },
+ {
+  "de": "das Gramm (Gramm)",
+  "ru": "грамм"
+ },
+ {
+  "de": "die Himbeere (Himbeeren)",
+  "ru": "малина"
+ },
+ {
+  "de": "der Honig",
+  "ru": "мед"
+ },
+ {
+  "de": "der Joghurt (Joghurts)",
+  "ru": "йогурт"
+ },
+ {
+  "de": "der Kaffee",
+  "ru": "кофе"
+ },
+ {
+  "de": "die Kartoffel (Kartoffeln)",
+  "ru": "картофель"
+ },
+ {
+  "de": "der Käse",
+  "ru": "сыр"
+ },
+ {
+  "de": "kaufen",
+  "ru": "купить"
+ },
+ {
+  "de": "der Keks (Kekse)",
+  "ru": "печенье"
+ },
+ {
+  "de": "die Kichererbse (Kichererbsen)",
+  "ru": "нут"
+ },
+ {
+  "de": "das Kilo (Kilos)",
+  "ru": "килограмм"
+ },
+ {
+  "de": "die Kirsche (Kirschen)",
+  "ru": "вишня"
+ },
+ {
+  "de": "die Kiwi (Kiwis)",
+  "ru": "киви"
+ },
+ {
+  "de": "die Kontrolle (Kontrollen)",
+  "ru": "контроль"
+ },
+ {
+  "de": "kosten",
+  "ru": "стоить"
+ },
+ {
+  "de": "der Kuchen",
+  "ru": "пирог"
+ },
+ {
+  "de": "der Kunde (Kunden)",
+  "ru": "клиент"
+ },
+ {
+  "de": "die Kundin (Kundinnen)",
+  "ru": "клиентка"
+ },
+ {
+  "de": "kurz",
+  "ru": "короткий"
+ },
+ {
+  "de": "das Lammfleisch",
+  "ru": "баранина"
+ },
+ {
+  "de": "das Lebensmittel (Lebensmittel)",
+  "ru": "продукт питания"
+ },
+ {
+  "de": "die Limonade (Limo) Limonaden (Limos)",
+  "ru": "лимонад"
+ },
+ {
+  "de": "der Liter (Liter)",
+  "ru": "литр"
+ },
+ {
+  "de": "man",
+  "ru": "не переводится; употребляется в роли подлежащего в неопределенно-личных и обобщенно-личных предложениях"
+ },
+ {
+  "de": "die Mandarine (Mandarinen)",
+  "ru": "мандарин"
+ },
+ {
+  "de": "die Mango (Mangos)",
+  "ru": "манго"
+ },
+ {
+  "de": "der Markt (Märkte)",
+  "ru": "рынок"
+ },
+ {
+  "de": "die Marmelade (Marmeladen)",
+  "ru": "мармелад"
+ },
+ {
+  "de": "das Mehl",
+  "ru": "мука"
+ },
+ {
+  "de": "meistens",
+  "ru": "в большинстве случаев"
+ },
+ {
+  "de": "die Mengenangabe",
+  "ru": "указание количества"
+ },
+ {
+  "de": "die Melone (Melonen)",
+  "ru": "дыня"
+ },
+ {
+  "de": "die Milch",
+  "ru": "молоко"
+ },
+ {
+  "de": "das Milchprodukt (Milchprodukte)",
+  "ru": "молочный продукт"
+ },
+ {
+  "de": "mögen",
+  "ru": "любить"
+ },
+ {
+  "de": "die Möhre (Möhren)",
+  "ru": "морковь"
+ },
+ {
+  "de": "müssen",
+  "ru": "быть должным"
+ },
+ {
+  "de": "nehmen",
+  "ru": "брать"
+ },
+ {
+  "de": "die Nudel (Nudeln)",
+  "ru": "лапша"
+ },
+ {
+  "de": "nur",
+  "ru": "только"
+ },
+ {
+  "de": "das Obst",
+  "ru": "фрукты"
+ },
+ {
+  "de": "der Obstsalat",
+  "ru": "салат из фруктов"
+ },
+ {
+  "de": "das Olivenöl",
+  "ru": "оливковое масло"
+ },
+ {
+  "de": "die Orange (Orangen)",
+  "ru": "апельсин"
+ },
+ {
+  "de": "ordnen",
+  "ru": "приводить в порядок"
+ },
+ {
+  "de": "die Packung (Packungen)",
+  "ru": "упаковка"
+ },
+ {
+  "de": "die Paprika (Paprikas)",
+  "ru": "перец"
+ },
+ {
+  "de": "der Partner (Partner)",
+  "ru": "партнер"
+ },
+ {
+  "de": "die Partnerin (Partnerinnen)",
+  "ru": "партнерша"
+ },
+ {
+  "de": "das Pfund",
+  "ru": "фунт"
+ },
+ {
+  "de": "der Pilz (Pilze)",
+  "ru": "гриб"
+ },
+ {
+  "de": "planen",
+  "ru": "планировать"
+ },
+ {
+  "de": "der Preis (Preise)",
+  "ru": "цена"
+ },
+ {
+  "de": "pro",
+  "ru": "за"
+ },
+ {
+  "de": "der Pudding",
+  "ru": "пудинг"
+ },
+ {
+  "de": "der Reis",
+  "ru": "рис"
+ },
+ {
+  "de": "das Rindfleisch",
+  "ru": "говядина"
+ },
+ {
+  "de": "der Saft (Säfte)",
+  "ru": "сок"
+ },
+ {
+  "de": "die Sahne",
+  "ru": "сливки"
+ },
+ {
+  "de": "der Salat (Salate)",
+  "ru": "салат"
+ },
+ {
+  "de": "das Salz",
+  "ru": "соль"
+ },
+ {
+  "de": "sich",
+  "ru": "себя"
+ },
+ {
+  "de": "schmecken",
+  "ru": "иметь (какой-либо) вкус"
+ },
+ {
+  "de": "die Schokolade",
+  "ru": "шоколад"
+ },
+ {
+  "de": "schön",
+  "ru": "красивый"
+ },
+ {
+  "de": "das Schweinefleisch",
+  "ru": "свинина"
+ },
+ {
+  "de": "sonst",
+  "ru": "в противном случае"
+ },
+ {
+  "de": "stehen",
+  "ru": "стоять"
+ },
+ {
+  "de": "streichen",
+  "ru": "наносить"
+ },
+ {
+  "de": "das Stück (Stücke)",
+  "ru": "штука"
+ },
+ {
+  "de": "die Tasse (Tassen)",
+  "ru": "чашка"
+ },
+ {
+  "de": "der Tee",
+  "ru": "чай"
+ },
+ {
+  "de": "teuer",
+  "ru": "дорогой"
+ },
+ {
+  "de": "der Tipp (Tipps)",
+  "ru": "совет"
+ },
+ {
+  "de": "die Tomate (Tomaten)",
+  "ru": "помидор"
+ },
+ {
+  "de": "die Traube (Trauben)",
+  "ru": "виноград"
+ },
+ {
+  "de": "trinken",
+  "ru": "пить"
+ },
+ {
+  "de": "unterstreichen",
+  "ru": "подчеркивать"
+ },
+ {
+  "de": "verbinden",
+  "ru": "соединять"
+ },
+ {
+  "de": "der Verkäufer (Verkäufer)",
+  "ru": "продавец"
+ },
+ {
+  "de": "die Verkäuferin (Verkäuferinnen)",
+  "ru": "продавщица"
+ },
+ {
+  "de": "von",
+  "ru": "от"
+ },
+ {
+  "de": "das Wasser",
+  "ru": "вода"
+ },
+ {
+  "de": "der Wein",
+  "ru": "вино"
+ },
+ {
+  "de": "die Zitrone (Zitronen)",
+  "ru": "лимон"
+ },
+ {
+  "de": "der Zucker",
+  "ru": "сахар"
+ },
+ {
+  "de": "die Zwiebel (Zwiebeln)",
+  "ru": "лук"
+ },
+ {
+  "de": "abends",
+  "ru": "вечером"
+ },
+ {
+  "de": "der Alltag",
+  "ru": "повседневная жизнь"
+ },
+ {
+  "de": "anrufen",
+  "ru": "звонить"
+ },
+ {
+  "de": "die Arbeit",
+  "ru": "работа"
+ },
+ {
+  "de": "aufstehen",
+  "ru": "вставать"
+ },
+ {
+  "de": "beginnen",
+  "ru": "начинать"
+ },
+ {
+  "de": "beide",
+  "ru": "обе/оба"
+ },
+ {
+  "de": "das Bett (Betten)",
+  "ru": "кровать"
+ },
+ {
+  "de": "bis",
+  "ru": "до"
+ },
+ {
+  "de": "das Büro (Büros)",
+  "ru": "офис"
+ },
+ {
+  "de": "der Computer (Computer)",
+  "ru": "компьютер"
+ },
+ {
+  "de": "das Computerspiel (Computerspiele)",
+  "ru": "компьютерная игра"
+ },
+ {
+  "de": "erst",
+  "ru": "сначала"
+ },
+ {
+  "de": "fernsehen",
+  "ru": "смотреть телевизор"
+ },
+ {
+  "de": "der Film (Filme)",
+  "ru": "фильм"
+ },
+ {
+  "de": "die Freundin (Freundinnen)",
+  "ru": "подруга"
+ },
+ {
+  "de": "früh",
+  "ru": "рано"
+ },
+ {
+  "de": "der Fußball",
+  "ru": "футбол"
+ },
+ {
+  "de": "gehen",
+  "ru": "идти"
+ },
+ {
+  "de": "geöffnet",
+  "ru": "открыто"
+ },
+ {
+  "de": "grillen",
+  "ru": "поджаривать (на решетке)"
+ },
+ {
+  "de": "halb",
+  "ru": "половина"
+ },
+ {
+  "de": "der Hunger",
+  "ru": "голод"
+ },
+ {
+  "de": "die Idee (Ideen)",
+  "ru": "идея"
+ },
+ {
+  "de": "das Interview (Interviews)",
+  "ru": "интервью"
+ },
+ {
+  "de": "kochen",
+  "ru": "готовить пищу"
+ },
+ {
+  "de": "können",
+  "ru": "мочь"
+ },
+ {
+  "de": "lecker",
+  "ru": "вкусный"
+ },
+ {
+  "de": "leider",
+  "ru": "к сожалению"
+ },
+ {
+  "de": "manchmal",
+  "ru": "иногда"
+ },
+ {
+  "de": "mehr",
+  "ru": "больше"
+ },
+ {
+  "de": "der Mittag",
+  "ru": "полдень"
+ },
+ {
+  "de": "mittags",
+  "ru": "в обеденное время"
+ },
+ {
+  "de": "die Mittagspause",
+  "ru": "обеденный перерыв"
+ },
+ {
+  "de": "der Morgen",
+  "ru": "утро"
+ },
+ {
+  "de": "morgens",
+  "ru": "утром"
+ },
+ {
+  "de": "müde",
+  "ru": "уставший"
+ },
+ {
+  "de": "die Musik",
+  "ru": "музыка"
+ },
+ {
+  "de": "der Nachmittag",
+  "ru": "вторая половина дня"
+ },
+ {
+  "de": "nachmittags",
+  "ru": "во второй половине дня"
+ },
+ {
+  "de": "nachts",
+  "ru": "ночью"
+ },
+ {
+  "de": "nie",
+  "ru": "никогда"
+ },
+ {
+  "de": "der Notizzettel",
+  "ru": "листок с заметками"
+ },
+ {
+  "de": "oft",
+  "ru": "часто"
+ },
+ {
+  "de": "die Pizza",
+  "ru": "пицца"
+ },
+ {
+  "de": "putzen",
+  "ru": "чистить"
+ },
+ {
+  "de": "schade",
+  "ru": "жалко"
+ },
+ {
+  "de": "schlafen",
+  "ru": "спать"
+ },
+ {
+  "de": "der Schluss",
+  "ru": "конец"
+ },
+ {
+  "de": "die Schule (Schulen)",
+  "ru": "школа"
+ },
+ {
+  "de": "spät",
+  "ru": "поздно"
+ },
+ {
+  "de": "spazieren",
+  "ru": "гулять"
+ },
+ {
+  "de": "das Spiel (Spiele)",
+  "ru": "игра"
+ },
+ {
+  "de": "der Sport",
+  "ru": "спорт"
+ },
+ {
+  "de": "die Stunde (Stunden)",
+  "ru": "урок"
+ },
+ {
+  "de": "der Stundenplan",
+  "ru": "расписание уроков"
+ },
+ {
+  "de": "der Supermarkt",
+  "ru": "супермаркет"
+ },
+ {
+  "de": "telefonieren",
+  "ru": "звонить по телефону"
+ },
+ {
+  "de": "tun",
+  "ru": "делать"
+ },
+ {
+  "de": "die Uhr",
+  "ru": "часы"
+ },
+ {
+  "de": "die Uhrzeit",
+  "ru": "время"
+ },
+ {
+  "de": "um",
+  "ru": "в"
+ },
+ {
+  "de": "der Unterricht",
+  "ru": "учебные занятия"
+ },
+ {
+  "de": "das Viertel",
+  "ru": "четверть"
+ },
+ {
+  "de": "vor",
+  "ru": "перед"
+ },
+ {
+  "de": "der Vormittag",
+  "ru": "первая половина дня"
+ },
+ {
+  "de": "vormittags",
+  "ru": "в первой половине дня"
+ },
+ {
+  "de": "wann",
+  "ru": "когда"
+ },
+ {
+  "de": "die Wohnung (Wohnungen)",
+  "ru": "квартира"
+ },
+ {
+  "de": "zeichnen",
+  "ru": "рисовать"
+ },
+ {
+  "de": "die Zeit",
+  "ru": "время"
+ },
+ {
+  "de": "zu Hause",
+  "ru": "дома"
+ },
+ {
+  "de": "ab",
+  "ru": "с"
+ },
+ {
+  "de": "der Altbau",
+  "ru": "старое здание"
+ },
+ {
+  "de": "die Angabe (Angaben)",
+  "ru": "данные"
+ },
+ {
+  "de": "die Anzeige (Anzeigen)",
+  "ru": "объявление"
+ },
+ {
+  "de": "das Arbeitszimmer",
+  "ru": "рабочая комната"
+ },
+ {
+  "de": "das Bad (Bäder)",
+  "ru": "ванная"
+ },
+ {
+  "de": "baden",
+  "ru": "купаться"
+ },
+ {
+  "de": "die Badewanne",
+  "ru": "ванна"
+ },
+ {
+  "de": "das Badezimmer",
+  "ru": "ванная"
+ },
+ {
+  "de": "der Balkon (Balkone)",
+  "ru": "балкон"
+ },
+ {
+  "de": "der Bauernhof (Bauernhöfe)",
+  "ru": "ферма"
+ },
+ {
+  "de": "bei",
+  "ru": "у"
+ },
+ {
+  "de": "bekommen",
+  "ru": "получать"
+ },
+ {
+  "de": "der Besichtigungstermin",
+  "ru": "дата осмотра"
+ },
+ {
+  "de": "besser",
+  "ru": "лучше"
+ },
+ {
+  "de": "billig",
+  "ru": "дешевый"
+ },
+ {
+  "de": "breit",
+  "ru": "широкий"
+ },
+ {
+  "de": "circa",
+  "ru": "приблизительно"
+ },
+ {
+  "de": "die Diele",
+  "ru": "прихожая"
+ },
+ {
+  "de": "direkt",
+  "ru": "прямой"
+ },
+ {
+  "de": "dort",
+  "ru": "там"
+ },
+ {
+  "de": "draußen",
+  "ru": "снаружи"
+ },
+ {
+  "de": "dringend",
+  "ru": "срочный"
+ },
+ {
+  "de": "dunkel",
+  "ru": "темный"
+ },
+ {
+  "de": "die Dusche",
+  "ru": "душ"
+ },
+ {
+  "de": "das Einfamilienhaus",
+  "ru": "одноквартирный дом"
+ },
+ {
+  "de": "einkaufen",
+  "ru": "покупать"
+ },
+ {
+  "de": "das Elektrogerät (Elektrogeräte)",
+  "ru": "электроприбор"
+ },
+ {
+  "de": "das Erdgeschoss",
+  "ru": "цокольный этаж"
+ },
+ {
+  "de": "ersetzen",
+  "ru": "замещать"
+ },
+ {
+  "de": "der Euro (Euros)",
+  "ru": "евро"
+ },
+ {
+  "de": "der Fernseher (Fernseher)",
+  "ru": "телевизор"
+ },
+ {
+  "de": "finden",
+  "ru": "находить"
+ },
+ {
+  "de": "die Firma (Firmen)",
+  "ru": "фирма"
+ },
+ {
+  "de": "der Flur (Flure)",
+  "ru": "коридор"
+ },
+ {
+  "de": "frei",
+  "ru": "бесплатный"
+ },
+ {
+  "de": "die Garage (Garagen)",
+  "ru": "гараж"
+ },
+ {
+  "de": "der Garten (Gärten)",
+  "ru": "сад"
+ },
+ {
+  "de": "der Gast (Gäste)",
+  "ru": "гость"
+ },
+ {
+  "de": "das Geld (Gelder)",
+  "ru": "деньги"
+ },
+ {
+  "de": "gemütlich",
+  "ru": "уютный"
+ },
+ {
+  "de": "gepflegt",
+  "ru": "ухоженный"
+ },
+ {
+  "de": "das Gerät (Geräte)",
+  "ru": "прибор"
+ },
+ {
+  "de": "das Geschäft (Geschäfte)",
+  "ru": "бизнес"
+ },
+ {
+  "de": "das Gespräch (Gespräche)",
+  "ru": "разговор"
+ },
+ {
+  "de": "die Größe",
+  "ru": "размер"
+ },
+ {
+  "de": "grün",
+  "ru": "зеленый"
+ },
+ {
+  "de": "hängen",
+  "ru": "висеть"
+ },
+ {
+  "de": "hässlich",
+  "ru": "уродливый"
+ },
+ {
+  "de": "die Hauptsache",
+  "ru": "главное (дело)"
+ },
+ {
+  "de": "das Haus (Häuser)",
+  "ru": "дом"
+ },
+ {
+  "de": "das Haustier (Haustiere)",
+  "ru": "домашнее животное"
+ },
+ {
+  "de": "die Heizung",
+  "ru": "отопление"
+ },
+ {
+  "de": "helfen",
+  "ru": "помогать"
+ },
+ {
+  "de": "hell",
+  "ru": "светлый"
+ },
+ {
+  "de": "der Herd",
+  "ru": "плита"
+ },
+ {
+  "de": "die Hilfe",
+  "ru": "помощь"
+ },
+ {
+  "de": "hinten",
+  "ru": "сзади"
+ },
+ {
+  "de": "das Hochhaus",
+  "ru": "многоэтажный дом"
+ },
+ {
+  "de": "ihr, ihre",
+  "ru": "ее"
+ },
+ {
+  "de": "die Immobilie (Immobilien)",
+  "ru": "недвижимость"
+ },
+ {
+  "de": "insgesamt",
+  "ru": "суммарно"
+ },
+ {
+  "de": "interessant",
+  "ru": "интересный"
+ },
+ {
+  "de": "jeder, jede, jedes",
+  "ru": "каждый, каждая, каждое"
+ },
+ {
+  "de": "der Juni",
+  "ru": "июнь"
+ },
+ {
+  "de": "die Kaffeemaschine",
+  "ru": "кофеварка"
+ },
+ {
+  "de": "kalt",
+  "ru": "холодный"
+ },
+ {
+  "de": "die Kaution",
+  "ru": "залог"
+ },
+ {
+  "de": "der Keller (Keller)",
+  "ru": "подвал"
+ },
+ {
+  "de": "das Kinderzimmer",
+  "ru": "детская комната"
+ },
+ {
+  "de": "der Kleiderschrank",
+  "ru": "платяной шкаф"
+ },
+ {
+  "de": "die Küche (Küchen)",
+  "ru": "кухня"
+ },
+ {
+  "de": "der Kühlschrank (Kühlschränke)",
+  "ru": "холодильник"
+ },
+ {
+  "de": "lang",
+  "ru": "длинный"
+ },
+ {
+  "de": "lassen",
+  "ru": "позволять"
+ },
+ {
+  "de": "laut",
+  "ru": "громкий"
+ },
+ {
+  "de": "liebsten (am liebsten)",
+  "ru": "более всего (я люблю)"
+ },
+ {
+  "de": "liegen",
+  "ru": "лежать"
+ },
+ {
+  "de": "maximal",
+  "ru": "максимальный"
+ },
+ {
+  "de": "das Mehrfamilienhaus",
+  "ru": "многоквартирный дом"
+ },
+ {
+  "de": "die Miete",
+  "ru": "арендная плата"
+ },
+ {
+  "de": "mindestens",
+  "ru": "не менее"
+ },
+ {
+  "de": "die Möbel (Pl.)",
+  "ru": "мебель"
+ },
+ {
+  "de": "möbliert",
+  "ru": "меблированный"
+ },
+ {
+  "de": "modern",
+  "ru": "современный"
+ },
+ {
+  "de": "der Monat (Monate)",
+  "ru": "месяц"
+ },
+ {
+  "de": "die Monatsmiete (Monatsmieten)",
+  "ru": "ежемесячная арендная плата"
+ },
+ {
+  "de": "der Müll",
+  "ru": "отходы"
+ },
+ {
+  "de": "neben",
+  "ru": "рядом с"
+ },
+ {
+  "de": "die Nebenkosten (Nebenkosten)",
+  "ru": "дополнительные расходы"
+ },
+ {
+  "de": "ohne",
+  "ru": "без"
+ },
+ {
+  "de": "das Obergeschoss",
+  "ru": "этаж"
+ },
+ {
+  "de": "der Ort (Orte)",
+  "ru": "место"
+ },
+ {
+  "de": "die Pflanze (Pflanzen)",
+  "ru": "растение"
+ },
+ {
+  "de": "der Plan (Pläne)",
+  "ru": "план"
+ },
+ {
+  "de": "der Platz (Plätze)",
+  "ru": "место"
+ },
+ {
+  "de": "der Quadratmeter (Quadratmeter)",
+  "ru": "квадратный метр"
+ },
+ {
+  "de": "das Regal (Regale)",
+  "ru": "полка"
+ },
+ {
+  "de": "das Reihenhaus",
+  "ru": "дом рядовой застройки"
+ },
+ {
+  "de": "ruhig",
+  "ru": "спокойный"
+ },
+ {
+  "de": "schauen",
+  "ru": "смотреть"
+ },
+ {
+  "de": "das Schlafzimmer",
+  "ru": "спальня"
+ },
+ {
+  "de": "schmal",
+  "ru": "узкий"
+ },
+ {
+  "de": "der Schrank (Schränke)",
+  "ru": "шкаф"
+ },
+ {
+  "de": "der Sessel (Sessel)",
+  "ru": "кресло"
+ },
+ {
+  "de": "singen",
+  "ru": "петь"
+ },
+ {
+  "de": "sitzen",
+  "ru": "сидеть"
+ },
+ {
+  "de": "das Sofa (Sofas)",
+  "ru": "диван"
+ },
+ {
+  "de": "sofort",
+  "ru": "немедленно"
+ },
+ {
+  "de": "sollen",
+  "ru": "быть обязанным"
+ },
+ {
+  "de": "das Sonderangebot (Sonderangebote)",
+  "ru": "специальное предложение"
+ },
+ {
+  "de": "die Sonne",
+  "ru": "солнце"
+ },
+ {
+  "de": "sonstiges",
+  "ru": "прочее"
+ },
+ {
+  "de": "die Sprachschule",
+  "ru": "Языковая школа"
+ },
+ {
+  "de": "spülen",
+  "ru": "мыть посуду"
+ },
+ {
+  "de": "die Spülmaschine (Spülmaschinen)",
+  "ru": "посудомоечная машина"
+ },
+ {
+  "de": "die Stadt (Städte)",
+  "ru": "город"
+ },
+ {
+  "de": "suchen",
+  "ru": "искать"
+ },
+ {
+  "de": "super",
+  "ru": "отлично"
+ },
+ {
+  "de": "der Teppich",
+  "ru": "ковер"
+ },
+ {
+  "de": "die Terrasse (Terrassen)",
+  "ru": "терраса"
+ },
+ {
+  "de": "die Toilette (Toiletten)",
+  "ru": "туалет"
+ },
+ {
+  "de": "toll",
+  "ru": "прекрасно"
+ },
+ {
+  "de": "die Traumwohnung",
+  "ru": "квартира мечты"
+ },
+ {
+  "de": "unbedingt",
+  "ru": "безусловно"
+ },
+ {
+  "de": "ungemütlich",
+  "ru": "неуютный"
+ },
+ {
+  "de": "unser, unsere",
+  "ru": "наш, наша"
+ },
+ {
+  "de": "warum",
+  "ru": "почему"
+ },
+ {
+  "de": "waschen",
+  "ru": "стирать"
+ },
+ {
+  "de": "die Waschmaschine",
+  "ru": "стиральная машина"
+ },
+ {
+  "de": "das WC",
+  "ru": "туалет"
+ },
+ {
+  "de": "wegziehen",
+  "ru": "уезжать"
+ },
+ {
+  "de": "weiter",
+  "ru": "далее"
+ },
+ {
+  "de": "wenn",
+  "ru": "когда"
+ },
+ {
+  "de": "wichtig",
+  "ru": "важный"
+ },
+ {
+  "de": "wohnen",
+  "ru": "проживать"
+ },
+ {
+  "de": "die Wohnungsanzeige",
+  "ru": "объявление о сдаче квартиры"
+ },
+ {
+  "de": "die Wohnungssuche",
+  "ru": "поиск квартиры"
+ },
+ {
+  "de": "das Wohnzimmer",
+  "ru": "гостиная"
+ },
+ {
+  "de": "wunderschön",
+  "ru": "замечательный"
+ },
+ {
+  "de": "wünschen",
+  "ru": "желать"
+ },
+ {
+  "de": "zahlen",
+  "ru": "платить"
+ },
+ {
+  "de": "die Zeitung (Zeitungen)",
+  "ru": "газета"
+ },
+ {
+  "de": "das Zentrum",
+  "ru": "центр"
+ },
+ {
+  "de": "die Zimmer (Zimmer)",
+  "ru": "комната"
+ },
+ {
+  "de": "zu Fuß",
+  "ru": "пешком"
+ },
+ {
+  "de": "die Ampel (Ampeln)",
+  "ru": "светофор"
+ },
+ {
+  "de": "die Ankunftszeit",
+  "ru": "время прибытия"
+ },
+ {
+  "de": "die Ansage (Ansagen)",
+  "ru": "объявление"
+ },
+ {
+  "de": "die Apotheke (Apotheken)",
+  "ru": "аптека"
+ },
+ {
+  "de": "der Arzt (Ärzte)",
+  "ru": "врач"
+ },
+ {
+  "de": "die Ärztin (Ärztinnen)",
+  "ru": "женщина-врач"
+ },
+ {
+  "de": "die Auskunft",
+  "ru": "информация"
+ },
+ {
+  "de": "außerdem",
+  "ru": "кроме того"
+ },
+ {
+  "de": "außerplanmäßig",
+  "ru": "внеплановый"
+ },
+ {
+  "de": "das Auto (Autos)",
+  "ru": "машина"
+ },
+ {
+  "de": "die Bahn",
+  "ru": "поезд"
+ },
+ {
+  "de": "der Bahnhof (Bahnhöfe)",
+  "ru": "вокзал"
+ },
+ {
+  "de": "der Ball (Bälle)",
+  "ru": "мяч"
+ },
+ {
+  "de": "die Bank",
+  "ru": "банк"
+ },
+ {
+  "de": "bezahlen",
+  "ru": "платить"
+ },
+ {
+  "de": "die Bibliothek",
+  "ru": "библиотека"
+ },
+ {
+  "de": "das Bürgerbüro",
+  "ru": "центр обслуживания населения"
+ },
+ {
+  "de": "der Bus (Busse)",
+  "ru": "автобус"
+ },
+ {
+  "de": "die Bushaltestelle (Bushaltestellen)",
+  "ru": "автобусная остановка"
+ },
+ {
+  "de": "das Café (Cafés)",
+  "ru": "кафе"
+ },
+ {
+  "de": "dafür",
+  "ru": "для этого"
+ },
+ {
+  "de": "dritte",
+  "ru": "третья"
+ },
+ {
+  "de": "die Durchsage",
+  "ru": "сообщение (по радио)"
+ },
+ {
+  "de": "einfach",
+  "ru": "просто"
+ },
+ {
+  "de": "die Einzelfahrkarte",
+  "ru": "разовый проездной билет"
+ },
+ {
+  "de": "erste",
+  "ru": "первая"
+ },
+ {
+  "de": "der Erwachsene (Erwachsenen)",
+  "ru": "взрослый"
+ },
+ {
+  "de": "fahren",
+  "ru": "ехать"
+ },
+ {
+  "de": "der Fahrgast (Fahrgäste)",
+  "ru": "пассажир"
+ },
+ {
+  "de": "die Fahrkarte",
+  "ru": "билет"
+ },
+ {
+  "de": "das Fahrrad (Fahrräder)",
+  "ru": "велосипед"
+ },
+ {
+  "de": "fallen",
+  "ru": "падать"
+ },
+ {
+  "de": "fast",
+  "ru": "почти"
+ },
+ {
+  "de": "der Flughafen (Flughäfen)",
+  "ru": "аэропорт"
+ },
+ {
+  "de": "das Gebäude (Gebäude)",
+  "ru": "здание"
+ },
+ {
+  "de": "geben",
+  "ru": "давать"
+ },
+ {
+  "de": "gegenüber",
+  "ru": "напротив"
+ },
+ {
+  "de": "geradeaus",
+  "ru": "прямо"
+ },
+ {
+  "de": "das Gleis (Gleise)",
+  "ru": "путь"
+ },
+ {
+  "de": "gültig",
+  "ru": "действительный"
+ },
+ {
+  "de": "halten",
+  "ru": "останавливаться"
+ },
+ {
+  "de": "die Haltestelle (Haltestellen)",
+  "ru": "автобусная остановка"
+ },
+ {
+  "de": "der Hauptbahnhof",
+  "ru": "центральный вокзал"
+ },
+ {
+  "de": "hinter",
+  "ru": "за"
+ },
+ {
+  "de": "das Hotel (Hotels)",
+  "ru": "отель"
+ },
+ {
+  "de": "der Informationsschalter",
+  "ru": "справочная"
+ },
+ {
+  "de": "der Intercity (IC)",
+  "ru": "поезд-экспресс"
+ },
+ {
+  "de": "das Jobcenter",
+  "ru": "центр занятости"
+ },
+ {
+  "de": "das Kino (Kinos)",
+  "ru": "кино"
+ },
+ {
+  "de": "die Kirche",
+  "ru": "церковь"
+ },
+ {
+  "de": "das Krankenhaus (Krankenhäuser)",
+  "ru": "больница"
+ },
+ {
+  "de": "die Krankenkasse",
+  "ru": "касса медицинского страхования"
+ },
+ {
+  "de": "die Kreuzung",
+  "ru": "перекресток"
+ },
+ {
+  "de": "die Kurzstrecke",
+  "ru": "короткая дистанция"
+ },
+ {
+  "de": "die Linie",
+  "ru": "линия"
+ },
+ {
+  "de": "links",
+  "ru": "слева"
+ },
+ {
+  "de": "die Lösung (Lösungen)",
+  "ru": "решение"
+ },
+ {
+  "de": "der Meter (Meter)",
+  "ru": "метр"
+ },
+ {
+  "de": "der Metzger",
+  "ru": "мясник"
+ },
+ {
+  "de": "die Minute (Minuten)",
+  "ru": "минута"
+ },
+ {
+  "de": "die Mobilität",
+  "ru": "мобильность"
+ },
+ {
+  "de": "das Motorrad (Motorräder)",
+  "ru": "мотоцикл"
+ },
+ {
+  "de": "nachfragen",
+  "ru": "переспрашивать"
+ },
+ {
+  "de": "nächster, nächste, nächstes",
+  "ru": "следующий, следующая, следующее"
+ },
+ {
+  "de": "nichts",
+  "ru": "ничто"
+ },
+ {
+  "de": "öffentlich",
+  "ru": "общественный"
+ },
+ {
+  "de": "die Orientierung",
+  "ru": "ориентация"
+ },
+ {
+  "de": "der Park (Parks)",
+  "ru": "парк"
+ },
+ {
+  "de": "die Parkgebühr (Parkgebühren)",
+  "ru": "плата за парковку"
+ },
+ {
+  "de": "der Parkplatz (Parkplätze)",
+  "ru": "парковка"
+ },
+ {
+  "de": "die Polizei",
+  "ru": "полиция"
+ },
+ {
+  "de": "die Position",
+  "ru": "позиция"
+ },
+ {
+  "de": "die Post",
+  "ru": "почта"
+ },
+ {
+  "de": "praktisch",
+  "ru": "практичный"
+ },
+ {
+  "de": "rechts",
+  "ru": "справа"
+ },
+ {
+  "de": "das Rathaus",
+  "ru": "ратуша"
+ },
+ {
+  "de": "die Regionalbahn",
+  "ru": "пригородный поезд"
+ },
+ {
+  "de": "das Restaurant (Restaurants)",
+  "ru": "ресторан"
+ },
+ {
+  "de": "die Ruhe",
+  "ru": "покой"
+ },
+ {
+  "de": "der Schienenersatzverkehr",
+  "ru": "перевозка нерельсовым способом"
+ },
+ {
+  "de": "das Schwimmbad (Schwimmbäder)",
+  "ru": "бассейн"
+ },
+ {
+  "de": "selten",
+  "ru": "редко"
+ },
+ {
+  "de": "sowieso",
+  "ru": "в любом случае"
+ },
+ {
+  "de": "später",
+  "ru": "позже"
+ },
+ {
+  "de": "der Stadtplan (Stadtpläne)",
+  "ru": "карта города"
+ },
+ {
+  "de": "der Stadtwald",
+  "ru": "лесопарк"
+ },
+ {
+  "de": "steigen",
+  "ru": "подниматься"
+ },
+ {
+  "de": "die Straßenbahn (Straßenbahnen)",
+  "ru": "трамвай"
+ },
+ {
+  "de": "die Tageskarte",
+  "ru": "однодневный проездной"
+ },
+ {
+  "de": "das Taxi (Taxis)",
+  "ru": "такси"
+ },
+ {
+  "de": "überall",
+  "ru": "везде"
+ },
+ {
+  "de": "umsteigen",
+  "ru": "пересаживаться"
+ },
+ {
+  "de": "ungefähr",
+  "ru": "приблизительно"
+ },
+ {
+  "de": "unter",
+  "ru": "под"
+ },
+ {
+  "de": "die Verfügung",
+  "ru": "распоряжение"
+ },
+ {
+  "de": "das Verkehrsmittel (Verkehrsmittel)",
+  "ru": "транспортное средство"
+ },
+ {
+  "de": "verstanden",
+  "ru": "понятно"
+ },
+ {
+  "de": "verzögern",
+  "ru": "задерживать"
+ },
+ {
+  "de": "die Volkshochschule (VHS)",
+  "ru": "(вечерние) общеобразовательные курсы"
+ },
+ {
+  "de": "voll",
+  "ru": "полный"
+ },
+ {
+  "de": "vorbei",
+  "ru": "мимо"
+ },
+ {
+  "de": "vorne",
+  "ru": "спереди"
+ },
+ {
+  "de": "warten",
+  "ru": "ждать"
+ },
+ {
+  "de": "der Weg",
+  "ru": "путь"
+ },
+ {
+  "de": "der Winter (Winter)",
+  "ru": "зима"
+ },
+ {
+  "de": "der Wochenmarkt",
+  "ru": "еженедельный рынок"
+ },
+ {
+  "de": "wohin",
+  "ru": "куда"
+ },
+ {
+  "de": "wollen",
+  "ru": "хотеть"
+ },
+ {
+  "de": "der Zug (Züge)",
+  "ru": "поезд"
+ },
+ {
+  "de": "zweimal",
+  "ru": "два раза"
+ },
+ {
+  "de": "zweite",
+  "ru": "вторая"
+ },
+ {
+  "de": "zwischen",
+  "ru": "между"
+ },
+ {
+  "de": "anfangen",
+  "ru": "начинать"
+ },
+ {
+  "de": "der Arbeitstag (Arbeitstage)",
+  "ru": "рабочий день"
+ },
+ {
+  "de": "die Ausbildung (Ausbildungen)",
+  "ru": "образование"
+ },
+ {
+  "de": "ausfüllen",
+  "ru": "заполнить"
+ },
+ {
+  "de": "die Aushilfe (Aushilfen)",
+  "ru": "помощь"
+ },
+ {
+  "de": "der Automechaniker",
+  "ru": "автомеханик"
+ },
+ {
+  "de": "die Automechanikerin",
+  "ru": "женщина-автомеханик"
+ },
+ {
+  "de": "backen",
+  "ru": "выпекать"
+ },
+ {
+  "de": "der Bäcker",
+  "ru": "пекарь"
+ },
+ {
+  "de": "die Bäckerin",
+  "ru": "женщина-пекарь"
+ },
+ {
+  "de": "bald",
+  "ru": "скоро"
+ },
+ {
+  "de": "berichten",
+  "ru": "сообщать"
+ },
+ {
+  "de": "der Beruf (Berufe)",
+  "ru": "профессия"
+ },
+ {
+  "de": "beruflich",
+  "ru": "профессиональный"
+ },
+ {
+  "de": "die Bürokauffrau",
+  "ru": "офисная работница"
+ },
+ {
+  "de": "der Bürokaufmann",
+  "ru": "офисный работник"
+ },
+ {
+  "de": "der Chef (Chefs)",
+  "ru": "начальник"
+ },
+ {
+  "de": "die Chefin (Chefinnen)",
+  "ru": "начальница"
+ },
+ {
+  "de": "das Computerprogramm (Computerprogramme)",
+  "ru": "компьютерная программа"
+ },
+ {
+  "de": "das Computersystem (Computersysteme)",
+  "ru": "компьютерная система"
+ },
+ {
+  "de": "dauern",
+  "ru": "длиться"
+ },
+ {
+  "de": "dreimal",
+  "ru": "три раза"
+ },
+ {
+  "de": "der Fahrer (Fahrer)",
+  "ru": "водитель"
+ },
+ {
+  "de": "der Feierabend",
+  "ru": "свободное время после работы"
+ },
+ {
+  "de": "flexibel",
+  "ru": "гибкий"
+ },
+ {
+  "de": "fotografieren",
+  "ru": "фотографировать"
+ },
+ {
+  "de": "freundlich",
+  "ru": "дружелюбный"
+ },
+ {
+  "de": "der Führerschein",
+  "ru": "водительские права"
+ },
+ {
+  "de": "der Fußballspieler",
+  "ru": "футболист"
+ },
+ {
+  "de": "die Gitarre (Gitarren)",
+  "ru": "гитара"
+ },
+ {
+  "de": "halbtags",
+  "ru": "по полдня"
+ },
+ {
+  "de": "die Hausfrau (Hausfrauen)",
+  "ru": "домохозяйка"
+ },
+ {
+  "de": "der Hausmann (Hausmänner)",
+  "ru": "домохозяин"
+ },
+ {
+  "de": "der Hund (Hunde)",
+  "ru": "собака"
+ },
+ {
+  "de": "installieren",
+  "ru": "устанавливать"
+ },
+ {
+  "de": "die Kantine (Kantinen)",
+  "ru": "столовая"
+ },
+ {
+  "de": "kaputt",
+  "ru": "сломанный"
+ },
+ {
+  "de": "die Kasse (Kassen)",
+  "ru": "касса"
+ },
+ {
+  "de": "der Kassierer",
+  "ru": "кассир"
+ },
+ {
+  "de": "die Kassiererin (Kassiererinnen)",
+  "ru": "женщина-кассир"
+ },
+ {
+  "de": "die Kauffrau",
+  "ru": "женщина-делопроизводитель"
+ },
+ {
+  "de": "der Kellner (Kellner)",
+  "ru": "официант"
+ },
+ {
+  "de": "die Kellnerin (Kellnerinnen)",
+  "ru": "официантка"
+ },
+ {
+  "de": "klingeln",
+  "ru": "звонить"
+ },
+ {
+  "de": "der Koch (Köche)",
+  "ru": "повар"
+ },
+ {
+  "de": "die Köchin (Köchinnen)",
+  "ru": "повариха"
+ },
+ {
+  "de": "der Kollege (Kollegen)",
+  "ru": "коллега"
+ },
+ {
+  "de": "die Kollegin (Kolleginnen)",
+  "ru": "женщина-коллега"
+ },
+ {
+  "de": "das Konzert (Konzerte)",
+  "ru": "концерт"
+ },
+ {
+  "de": "korrigieren",
+  "ru": "исправлять"
+ },
+ {
+  "de": "das Kraftfahrzeug (KFZ)",
+  "ru": "автомобиль"
+ },
+ {
+  "de": "der Krankenpfleger (Krankenpfleger)",
+  "ru": "санитар"
+ },
+ {
+  "de": "die Krankenschwester (Krankenschwestern)",
+  "ru": "медсестра"
+ },
+ {
+  "de": "kreativ",
+  "ru": "творческий"
+ },
+ {
+  "de": "langweilig",
+  "ru": "скучный"
+ },
+ {
+  "de": "die Leute (Pl.)",
+  "ru": "люди"
+ },
+ {
+  "de": "die Mathematik",
+  "ru": "математика"
+ },
+ {
+  "de": "der Mechaniker (Mechaniker)",
+  "ru": "механик"
+ },
+ {
+  "de": "der Mensch (Menschen)",
+  "ru": "человек"
+ },
+ {
+  "de": "das Mittagessen",
+  "ru": "обед"
+ },
+ {
+  "de": "der Moment (Momente)",
+  "ru": "момент"
+ },
+ {
+  "de": "der Musiklehrer",
+  "ru": "учитель музыки"
+ },
+ {
+  "de": "die Musiklehrerin",
+  "ru": "учительница музыки"
+ },
+ {
+  "de": "der Nachtdienst",
+  "ru": "ночное дежурство"
+ },
+ {
+  "de": "organisieren",
+  "ru": "организовывать"
+ },
+ {
+  "de": "der Pizzafahrer",
+  "ru": "доставщик пиццы"
+ },
+ {
+  "de": "die Pizzeria",
+  "ru": "пиццерия"
+ },
+ {
+  "de": "die Pflege",
+  "ru": "уход"
+ },
+ {
+  "de": "prüfen",
+  "ru": "проверять"
+ },
+ {
+  "de": "pünktlich",
+  "ru": "пунктуальный"
+ },
+ {
+  "de": "das Radio (Radios)",
+  "ru": "радио"
+ },
+ {
+  "de": "rechnen",
+  "ru": "считать"
+ },
+ {
+  "de": "der Rentner (Rentner)",
+  "ru": "пенсионер"
+ },
+ {
+  "de": "die Reparatur",
+  "ru": "ремонт"
+ },
+ {
+  "de": "reparieren",
+  "ru": "ремонтировать"
+ },
+ {
+  "de": "der Reporter",
+  "ru": "репортер"
+ },
+ {
+  "de": "der Roman (Romane)",
+  "ru": "роман"
+ },
+ {
+  "de": "schlimm",
+  "ru": "плохой"
+ },
+ {
+  "de": "der Schüler (Schüler)",
+  "ru": "школьник"
+ },
+ {
+  "de": "die Schülerin (Schülerinnen)",
+  "ru": "школьница"
+ },
+ {
+  "de": "servieren",
+  "ru": "подавать на стол"
+ },
+ {
+  "de": "der Stress",
+  "ru": "стресс"
+ },
+ {
+  "de": "der Student (Studenten)",
+  "ru": "студент"
+ },
+ {
+  "de": "die Studentin (Studentinnen)",
+  "ru": "студентка"
+ },
+ {
+  "de": "studieren",
+  "ru": "учиться в университете"
+ },
+ {
+  "de": "der Taxifahrer",
+  "ru": "таксист"
+ },
+ {
+  "de": "die Taxifahrerin",
+  "ru": "женщина-таксист"
+ },
+ {
+  "de": "der Techniker",
+  "ru": "технический специалист"
+ },
+ {
+  "de": "das Telefon (Telefone)",
+  "ru": "телефон"
+ },
+ {
+  "de": "der Traumberuf",
+  "ru": "профессия мечты"
+ },
+ {
+  "de": "treffen",
+  "ru": "встречать"
+ },
+ {
+  "de": "die Universität (Universitäten)",
+  "ru": "университет"
+ },
+ {
+  "de": "unterrichten",
+  "ru": "преподавать"
+ },
+ {
+  "de": "vielleicht",
+  "ru": "может быть"
+ },
+ {
+  "de": "wählen",
+  "ru": "выбирать"
+ },
+ {
+  "de": "die Werkstatt",
+  "ru": "мастерская"
+ },
+ {
+  "de": "das Wiederhören",
+  "ru": "до следующего раза"
+ },
+ {
+  "de": "zuerst",
+  "ru": "сначала"
+ },
+ {
+  "de": "das Altenpflegeheim",
+  "ru": "дом престарелых"
+ },
+ {
+  "de": "anbei",
+  "ru": "в приложении"
+ },
+ {
+  "de": "die Anrede",
+  "ru": "обращение"
+ },
+ {
+  "de": "der Arm (Arme)",
+  "ru": "рука"
+ },
+ {
+  "de": "atmen",
+  "ru": "дышать"
+ },
+ {
+  "de": "das Auge (Augen)",
+  "ru": "глаз"
+ },
+ {
+  "de": "der Bauch",
+  "ru": "живот"
+ },
+ {
+  "de": "das Bein (Beine)",
+  "ru": "нога"
+ },
+ {
+  "de": "die Bauchschmerzen (Pl.)",
+  "ru": "боли в животе"
+ },
+ {
+  "de": "der Bescheid",
+  "ru": "сообщение"
+ },
+ {
+  "de": "die Besserung",
+  "ru": "улучшение здоровья"
+ },
+ {
+  "de": "der Betreff",
+  "ru": "тема"
+ },
+ {
+  "de": "bevor",
+  "ru": "до"
+ },
+ {
+  "de": "bleiben",
+  "ru": "оставаться"
+ },
+ {
+  "de": "der Brief (Briefe)",
+  "ru": "письмо"
+ },
+ {
+  "de": "der Briefteil (Briefteile)",
+  "ru": "часть письма"
+ },
+ {
+  "de": "die Brust",
+  "ru": "грудь"
+ },
+ {
+  "de": "danach",
+  "ru": "после этого"
+ },
+ {
+  "de": "das Datum",
+  "ru": "дата"
+ },
+ {
+  "de": "dürfen",
+  "ru": "иметь разрешение"
+ },
+ {
+  "de": "der Ellbogen/Ellenbogen",
+  "ru": "локоть"
+ },
+ {
+  "de": "der Empfänger (Empfänger)",
+  "ru": "получатель"
+ },
+ {
+  "de": "das Entschuldigungsschreiben",
+  "ru": "извинительное письмо"
+ },
+ {
+  "de": "erkälten",
+  "ru": "простудиться"
+ },
+ {
+  "de": "die Erkältung",
+  "ru": "простуда"
+ },
+ {
+  "de": "euer, eure",
+  "ru": "ваш, ваша"
+ },
+ {
+  "de": "das Fieber",
+  "ru": "жар"
+ },
+ {
+  "de": "der Finger (Finger)",
+  "ru": "палец"
+ },
+ {
+  "de": "geehrter, geehrte",
+  "ru": "уважаемый, уважаемая"
+ },
+ {
+  "de": "das Gesicht",
+  "ru": "лицо"
+ },
+ {
+  "de": "die Gesundheit",
+  "ru": "здоровье"
+ },
+ {
+  "de": "die Gesundheitskarte",
+  "ru": "медицинская карта"
+ },
+ {
+  "de": "die Grippe",
+  "ru": "грипп"
+ },
+ {
+  "de": "die Gruppe (Gruppen)",
+  "ru": "группа"
+ },
+ {
+  "de": "das Haar (Haare)",
+  "ru": "волосы"
+ },
+ {
+  "de": "der Hals",
+  "ru": "шея"
+ },
+ {
+  "de": "der Hals-Nasen-Ohren-Arzt (HNO)",
+  "ru": "отоларинголог (ЛОР)"
+ },
+ {
+  "de": "das Halsweh",
+  "ru": "боль в горле"
+ },
+ {
+  "de": "die Hand (Hände)",
+  "ru": "рука"
+ },
+ {
+  "de": "der Hausarzt (Hausärzte)",
+  "ru": "терапевт"
+ },
+ {
+  "de": "heiß",
+  "ru": "горячий"
+ },
+ {
+  "de": "der Husten",
+  "ru": "кашель"
+ },
+ {
+  "de": "Hustensaft",
+  "ru": "сироп от кашля"
+ },
+ {
+  "de": "das Knie (Knie)",
+  "ru": "колено"
+ },
+ {
+  "de": "der Kopf (Köpfe)",
+  "ru": "голова"
+ },
+ {
+  "de": "die Kopfschmerzen (Pl.)",
+  "ru": "головная боль"
+ },
+ {
+  "de": "der Körper (Körper)",
+  "ru": "тело"
+ },
+ {
+  "de": "der Körperteil (Körperteile)",
+  "ru": "часть тела"
+ },
+ {
+  "de": "krank",
+  "ru": "больной"
+ },
+ {
+  "de": "die Krankheit",
+  "ru": "болезнь"
+ },
+ {
+  "de": "die Krankmeldung",
+  "ru": "сообщение о заболевании"
+ },
+ {
+  "de": "der März",
+  "ru": "март"
+ },
+ {
+  "de": "das Medikament (Medikamente)",
+  "ru": "медикамент"
+ },
+ {
+  "de": "der Mund",
+  "ru": "рот"
+ },
+ {
+  "de": "der Nacken",
+  "ru": "затылок"
+ },
+ {
+  "de": "die Nase",
+  "ru": "нос"
+ },
+ {
+  "de": "die Notfallsprechstunde",
+  "ru": "экстренные приемные часы"
+ },
+ {
+  "de": "das Ohr (Ohren)",
+  "ru": "ухо"
+ },
+ {
+  "de": "der Orthopäde",
+  "ru": "ортопед"
+ },
+ {
+  "de": "der Patient (Patienten)",
+  "ru": "пациент"
+ },
+ {
+  "de": "die Patientin (Patientinnen)",
+  "ru": "пациентка"
+ },
+ {
+  "de": "per",
+  "ru": "по"
+ },
+ {
+  "de": "das Pflaster (Pflaster)",
+  "ru": "пластырь"
+ },
+ {
+  "de": "das Praktikum (Praktika)",
+  "ru": "практика"
+ },
+ {
+  "de": "die Praktikumsbetreuerin",
+  "ru": "куратор по практике"
+ },
+ {
+  "de": "die Praxis (Praxen)",
+  "ru": "врачебная практика"
+ },
+ {
+  "de": "die Praxisgemeinschaft",
+  "ru": "общая врачебная практика"
+ },
+ {
+  "de": "rauchen",
+  "ru": "курить"
+ },
+ {
+  "de": "regelmäßig",
+  "ru": "регулярный"
+ },
+ {
+  "de": "das Rezept (Rezepte)",
+  "ru": "рецепт"
+ },
+ {
+  "de": "rot",
+  "ru": "красный"
+ },
+ {
+  "de": "der Rücken",
+  "ru": "спина"
+ },
+ {
+  "de": "rund",
+  "ru": "круглый"
+ },
+ {
+  "de": "die Salbe (Salben)",
+  "ru": "мазь"
+ },
+ {
+  "de": "schicken",
+  "ru": "отправлять"
+ },
+ {
+  "de": "der Schmerz (Schmerzen)",
+  "ru": "боль"
+ },
+ {
+  "de": "der Schnupfen",
+  "ru": "насморк"
+ },
+ {
+  "de": "die Schulter (Schultern)",
+  "ru": "плечо"
+ },
+ {
+  "de": "schwanger",
+  "ru": "беременная"
+ },
+ {
+  "de": "sein, seine",
+  "ru": "его"
+ },
+ {
+  "de": "die Sprechstunde",
+  "ru": "приемные часы"
+ },
+ {
+  "de": "die Sprechstundenhilfe",
+  "ru": "ассистент врача"
+ },
+ {
+  "de": "das Sprechzimmer",
+  "ru": "врачебный кабинет"
+ },
+ {
+  "de": "stark",
+  "ru": "сильный"
+ },
+ {
+  "de": "die Stirn",
+  "ru": "лоб"
+ },
+ {
+  "de": "die Tablette (Tabletten)",
+  "ru": "таблетка"
+ },
+ {
+  "de": "der Termin (Termine)",
+  "ru": "прием"
+ },
+ {
+  "de": "der Tropfen (Tropfen)",
+  "ru": "капля"
+ },
+ {
+  "de": "die Unterschrift",
+  "ru": "подпись"
+ },
+ {
+  "de": "die Untersuchung",
+  "ru": "обследование"
+ },
+ {
+  "de": "der Verband",
+  "ru": "перевязка"
+ },
+ {
+  "de": "verschieden",
+  "ru": "разный"
+ },
+ {
+  "de": "die Vorsorge",
+  "ru": "профилактика"
+ },
+ {
+  "de": "das Wartezimmer",
+  "ru": "комната ожидания"
+ },
+ {
+  "de": "der Wechsel",
+  "ru": "замена"
+ },
+ {
+  "de": "wechseln",
+  "ru": "менять"
+ },
+ {
+  "de": "wehtun",
+  "ru": "причинять боль"
+ },
+ {
+  "de": "wieder",
+  "ru": "снова"
+ },
+ {
+  "de": "wiederkommen",
+  "ru": "приходить снова"
+ },
+ {
+  "de": "der Zahn (Zähne)",
+  "ru": "зуб"
+ },
+ {
+  "de": "der Zeh (Zehen)",
+  "ru": "пальцы на ногах"
+ },
+ {
+  "de": "zurzeit",
+  "ru": "в настоящее время"
+ },
+ {
+  "de": "aufwachsen",
+  "ru": "вырастать"
+ },
+ {
+  "de": "beantworten",
+  "ru": "отвечать"
+ },
+ {
+  "de": "der Besuch",
+  "ru": "визит"
+ },
+ {
+  "de": "die Bewegung (Bewegungen)",
+  "ru": "движение"
+ },
+ {
+  "de": "bilden",
+  "ru": "формировать"
+ },
+ {
+  "de": "die Blume (Blumen)",
+  "ru": "цветок"
+ },
+ {
+  "de": "der Dienst",
+  "ru": "служба"
+ },
+ {
+  "de": "extra",
+  "ru": "дополнительно"
+ },
+ {
+  "de": "das Ferienhaus (Ferienhäuser)",
+  "ru": "загородный дом"
+ },
+ {
+  "de": "früher",
+  "ru": "раньше"
+ },
+ {
+  "de": "geboren sein",
+  "ru": "быть рожденным"
+ },
+ {
+  "de": "gerade",
+  "ru": "прямо"
+ },
+ {
+  "de": "gucken",
+  "ru": "смотреть"
+ },
+ {
+  "de": "der Hausflur",
+  "ru": "домашний коридор"
+ },
+ {
+  "de": "heiraten",
+  "ru": "жениться/выходить замуж"
+ },
+ {
+  "de": "das Hobby (Hobbys)",
+  "ru": "хобби"
+ },
+ {
+  "de": "der Ingenieur",
+  "ru": "инженер"
+ },
+ {
+  "de": "die Insel (Inseln)",
+  "ru": "остров"
+ },
+ {
+  "de": "die Inselrundfahrt",
+  "ru": "обзорная экскурсия по острову"
+ },
+ {
+  "de": "kennen",
+  "ru": "знать"
+ },
+ {
+  "de": "der Koffer (Koffer)",
+  "ru": "чемодан"
+ },
+ {
+  "de": "letzte",
+  "ru": "последний"
+ },
+ {
+  "de": "das Meer",
+  "ru": "море"
+ },
+ {
+  "de": "der Mond",
+  "ru": "луна"
+ },
+ {
+  "de": "der Nachbar (Nachbarn)",
+  "ru": "сосед"
+ },
+ {
+  "de": "die Nachbarin (Nachbarinnen)",
+  "ru": "соседка"
+ },
+ {
+  "de": "die Natur",
+  "ru": "природа"
+ },
+ {
+  "de": "packen",
+  "ru": "упаковывать"
+ },
+ {
+  "de": "die Postkarte (Postkarten)",
+  "ru": "открытка"
+ },
+ {
+  "de": "die Reise (Reisen)",
+  "ru": "путешествие"
+ },
+ {
+  "de": "das Schiff (Schiffe)",
+  "ru": "корабль"
+ },
+ {
+  "de": "der Seehund (Seehunde)",
+  "ru": "тюлень"
+ },
+ {
+  "de": "der Ski",
+  "ru": "лыжи"
+ },
+ {
+  "de": "der Strand (Strände)",
+  "ru": "пляж"
+ },
+ {
+  "de": "stressig",
+  "ru": "вызывающий стресс"
+ },
+ {
+  "de": "das Studium",
+  "ru": "обучение в университете"
+ },
+ {
+  "de": "stundenlang",
+  "ru": "часами"
+ },
+ {
+  "de": "die Suppe (Suppen)",
+  "ru": "суп"
+ },
+ {
+  "de": "süß",
+  "ru": "сладкий"
+ },
+ {
+  "de": "das Tennis",
+  "ru": "теннис"
+ },
+ {
+  "de": "der Tourist (Touristen)",
+  "ru": "турист"
+ },
+ {
+  "de": "unregelmäßig",
+  "ru": "нерегулярный"
+ },
+ {
+  "de": "der Urlaub",
+  "ru": "отпуск"
+ },
+ {
+  "de": "verdienen",
+  "ru": "заработать"
+ },
+ {
+  "de": "das Wetter",
+  "ru": "погода"
+ },
+ {
+  "de": "anziehen",
+  "ru": "надевать"
+ },
+ {
+  "de": "der Anzug (Anzüge)",
+  "ru": "костюм"
+ },
+ {
+  "de": "beige",
+  "ru": "бежевый"
+ },
+ {
+  "de": "bequem",
+  "ru": "удобный"
+ },
+ {
+  "de": "besten (am besten)",
+  "ru": "лучше всего"
+ },
+ {
+  "de": "bestimmt",
+  "ru": "определенно"
+ },
+ {
+  "de": "blau",
+  "ru": "синий"
+ },
+ {
+  "de": "blöd",
+  "ru": "глупый"
+ },
+ {
+  "de": "die Bluse (Blusen)",
+  "ru": "блузка"
+ },
+ {
+  "de": "braun",
+  "ru": "коричневый"
+ },
+ {
+  "de": "bringen",
+  "ru": "приносить"
+ },
+ {
+  "de": "denken",
+  "ru": "думать"
+ },
+ {
+  "de": "der Einkaufsbummel",
+  "ru": "поход за покупками"
+ },
+ {
+  "de": "eng",
+  "ru": "тесный"
+ },
+ {
+  "de": "euch",
+  "ru": "вам"
+ },
+ {
+  "de": "die Farbe (Farben)",
+  "ru": "цвет"
+ },
+ {
+  "de": "furchtbar",
+  "ru": "ужасный"
+ },
+ {
+  "de": "gefallen",
+  "ru": "нравиться"
+ },
+ {
+  "de": "gegenseitig",
+  "ru": "обоюдно"
+ },
+ {
+  "de": "gelb",
+  "ru": "желтый"
+ },
+ {
+  "de": "genauso",
+  "ru": "именно так"
+ },
+ {
+  "de": "glauben",
+  "ru": "верить"
+ },
+ {
+  "de": "grau",
+  "ru": "серый"
+ },
+ {
+  "de": "günstig",
+  "ru": "благоприятный"
+ },
+ {
+  "de": "das Hemd (Hemden)",
+  "ru": "рубашка"
+ },
+ {
+  "de": "die Hose (Hosen)",
+  "ru": "брюки"
+ },
+ {
+  "de": "ihm",
+  "ru": "ему"
+ },
+ {
+  "de": "die Jacke (Jacken)",
+  "ru": "куртка"
+ },
+ {
+  "de": "die Jeans (Jeans)",
+  "ru": "джинсы"
+ },
+ {
+  "de": "der Jogginganzug",
+  "ru": "спортивный костюм"
+ },
+ {
+  "de": "der Kassenbon",
+  "ru": "чек"
+ },
+ {
+  "de": "das Kaufhaus (Kaufhäuser)",
+  "ru": "универмаг"
+ },
+ {
+  "de": "die Klamotten (Pl.)",
+  "ru": "шмотки"
+ },
+ {
+  "de": "klasse",
+  "ru": "класс"
+ },
+ {
+  "de": "das Kleid (Kleider)",
+  "ru": "платье"
+ },
+ {
+  "de": "die Kleidung (Kleidung)",
+  "ru": "одежда"
+ },
+ {
+  "de": "das Kleidungsstück (Kleidungsstücke)",
+  "ru": "предмет одежды"
+ },
+ {
+  "de": "lila",
+  "ru": "фиолетовый"
+ },
+ {
+  "de": "der Mantel (Mäntel)",
+  "ru": "пальто"
+ },
+ {
+  "de": "meisten (am meisten)",
+  "ru": "больше всего"
+ },
+ {
+  "de": "die Mode",
+  "ru": "мода"
+ },
+ {
+  "de": "das Modell",
+  "ru": "модель"
+ },
+ {
+  "de": "die Mütze",
+  "ru": "шапка"
+ },
+ {
+  "de": "online",
+  "ru": "онлайн"
+ },
+ {
+  "de": "die Ordnung",
+  "ru": "порядок"
+ },
+ {
+  "de": "das Paar (Paare)",
+  "ru": "пара"
+ },
+ {
+  "de": "passen",
+  "ru": "подходить"
+ },
+ {
+  "de": "positiv",
+  "ru": "позитивный"
+ },
+ {
+  "de": "probieren",
+  "ru": "пробовать"
+ },
+ {
+  "de": "der Prospekt (Prospekte)",
+  "ru": "проспект"
+ },
+ {
+  "de": "der Pullover",
+  "ru": "свитер"
+ },
+ {
+  "de": "raten",
+  "ru": "советовать"
+ },
+ {
+  "de": "der Rock",
+  "ru": "юбка"
+ },
+ {
+  "de": "der Schal",
+  "ru": "шарф"
+ },
+ {
+  "de": "der Schuh (Schuhe)",
+  "ru": "ботинок"
+ },
+ {
+  "de": "schwarz",
+  "ru": "черный"
+ },
+ {
+  "de": "sicher",
+  "ru": "наверняка"
+ },
+ {
+  "de": "die Socke (Socken)",
+  "ru": "носок"
+ },
+ {
+  "de": "der Sportschuh",
+  "ru": "спортивная обувь"
+ },
+ {
+  "de": "die Strickjacke",
+  "ru": "кардиган"
+ },
+ {
+  "de": "der Strumpf (Strümpfe)",
+  "ru": "чулок"
+ },
+ {
+  "de": "tragen",
+  "ru": "носить"
+ },
+ {
+  "de": "das T-Shirt (T-Shirts)",
+  "ru": "футболка"
+ },
+ {
+  "de": "typisch",
+  "ru": "типичный"
+ },
+ {
+  "de": "überhaupt",
+  "ru": "вообще"
+ },
+ {
+  "de": "umtauschen",
+  "ru": "поменять"
+ },
+ {
+  "de": "uns",
+  "ru": "нам"
+ },
+ {
+  "de": "vergessen",
+  "ru": "забыть"
+ },
+ {
+  "de": "der Wintermantel",
+  "ru": "зимнее пальто"
+ },
+ {
+  "de": "zurück",
+  "ru": "назад"
+ },
+ {
+  "de": "die Achtung",
+  "ru": "внимание"
+ },
+ {
+  "de": "der April",
+  "ru": "апрель"
+ },
+ {
+  "de": "aufräumen",
+  "ru": "убирать"
+ },
+ {
+  "de": "aufregen",
+  "ru": "волновать"
+ },
+ {
+  "de": "der August",
+  "ru": "август"
+ },
+ {
+  "de": "bauen",
+  "ru": "строить"
+ },
+ {
+  "de": "der Baum (Bäume)",
+  "ru": "дерево"
+ },
+ {
+  "de": "besuchen",
+  "ru": "посещать"
+ },
+ {
+  "de": "bewölkt",
+  "ru": "облачный"
+ },
+ {
+  "de": "die Braut (Bräute)",
+  "ru": "невеста"
+ },
+ {
+  "de": "der Dank",
+  "ru": "спасибо"
+ },
+ {
+  "de": "darüber",
+  "ru": "об этом"
+ },
+ {
+  "de": "die Deutschlandkarte",
+  "ru": "карта Германии"
+ },
+ {
+  "de": "der Dezember",
+  "ru": "декабрь"
+ },
+ {
+  "de": "eben",
+  "ru": "именно"
+ },
+ {
+  "de": "einladen",
+  "ru": "приглашать"
+ },
+ {
+  "de": "die Einladung",
+  "ru": "приглашение"
+ },
+ {
+  "de": "einverstanden",
+  "ru": "согласен"
+ },
+ {
+  "de": "das Eis",
+  "ru": "лед/мороженое"
+ },
+ {
+  "de": "der Februar",
+  "ru": "февраль"
+ },
+ {
+  "de": "die Feier (Feiern)",
+  "ru": "празднование"
+ },
+ {
+  "de": "feiern",
+  "ru": "праздновать"
+ },
+ {
+  "de": "das Fest (Feste)",
+  "ru": "праздник"
+ },
+ {
+  "de": "freuen",
+  "ru": "радовать"
+ },
+ {
+  "de": "froh",
+  "ru": "радостный"
+ },
+ {
+  "de": "der Frühling",
+  "ru": "весна"
+ },
+ {
+  "de": "fühlen",
+  "ru": "чувствовать"
+ },
+ {
+  "de": "die Gartenparty (Gartenpartys)",
+  "ru": "вечеринка в саду"
+ },
+ {
+  "de": "der Geburtstag",
+  "ru": "день рождения"
+ },
+ {
+  "de": "die Geburtstagstorte",
+  "ru": "именинный пирог"
+ },
+ {
+  "de": "das Geschenk (Geschenke)",
+  "ru": "подарок"
+ },
+ {
+  "de": "glücklich",
+  "ru": "счастливый"
+ },
+ {
+  "de": "der Glückstag",
+  "ru": "счастливый день"
+ },
+ {
+  "de": "der Grad",
+  "ru": "градус"
+ },
+ {
+  "de": "hageln",
+  "ru": "идет град"
+ },
+ {
+  "de": "der Handschuh (Handschuhe)",
+  "ru": "перчатка"
+ },
+ {
+  "de": "der Hase",
+  "ru": "заяц"
+ },
+ {
+  "de": "der Herbst",
+  "ru": "осень"
+ },
+ {
+  "de": "die Himmelsrichtung (Himmelsrichtungen)",
+  "ru": "направление по компасу"
+ },
+ {
+  "de": "die Hochzeit (Hochzeiten)",
+  "ru": "свадьба"
+ },
+ {
+  "de": "die Hochzeitsfeier",
+  "ru": "свадебный праздник"
+ },
+ {
+  "de": "die Jahreszahl",
+  "ru": "указание года"
+ },
+ {
+  "de": "die Jahreszeit (Jahreszeiten)",
+  "ru": "время года"
+ },
+ {
+  "de": "der Januar",
+  "ru": "январь"
+ },
+ {
+  "de": "der Juli",
+  "ru": "июль"
+ },
+ {
+  "de": "der Kalender (Kalender)",
+  "ru": "календарь"
+ },
+ {
+  "de": "lieben",
+  "ru": "любить"
+ },
+ {
+  "de": "der Luftballon (Luftballons)",
+  "ru": "воздушный шар"
+ },
+ {
+  "de": "lustig",
+  "ru": "смешной"
+ },
+ {
+  "de": "der Mai",
+  "ru": "май"
+ },
+ {
+  "de": "die Mama",
+  "ru": "мама"
+ },
+ {
+  "de": "minus",
+  "ru": "минус"
+ },
+ {
+  "de": "mitbringen",
+  "ru": "приносить с собой"
+ },
+ {
+  "de": "nass",
+  "ru": "мокрый"
+ },
+ {
+  "de": "nebelig",
+  "ru": "туманный"
+ },
+ {
+  "de": "der Norden",
+  "ru": "север"
+ },
+ {
+  "de": "der November",
+  "ru": "ноябрь"
+ },
+ {
+  "de": "nun",
+  "ru": "теперь"
+ },
+ {
+  "de": "der Oktober",
+  "ru": "октябрь"
+ },
+ {
+  "de": "das Oktoberfest",
+  "ru": "праздник пива"
+ },
+ {
+  "de": "die Oma",
+  "ru": "бабушка"
+ },
+ {
+  "de": "der Osten",
+  "ru": "восток"
+ },
+ {
+  "de": "das Osterei (Ostereier)",
+  "ru": "пасхальное яйцо"
+ },
+ {
+  "de": "das Osterfest",
+  "ru": "праздник Пасхи"
+ },
+ {
+  "de": "der Osterhase",
+  "ru": "пасхальный заяц"
+ },
+ {
+  "de": "das Ostern",
+  "ru": "Пасха"
+ },
+ {
+  "de": "der Papa",
+  "ru": "папа"
+ },
+ {
+  "de": "reden",
+  "ru": "говорить"
+ },
+ {
+  "de": "regnen",
+  "ru": "идет дождь"
+ },
+ {
+  "de": "samstags",
+  "ru": "по субботам"
+ },
+ {
+  "de": "der Schatz",
+  "ru": "сокровище"
+ },
+ {
+  "de": "scheinen",
+  "ru": "светить"
+ },
+ {
+  "de": "schenken",
+  "ru": "дарить"
+ },
+ {
+  "de": "schlecht",
+  "ru": "плохо"
+ },
+ {
+  "de": "der Schnee",
+  "ru": "снег"
+ },
+ {
+  "de": "der Schneemann",
+  "ru": "снеговик"
+ },
+ {
+  "de": "schneien",
+  "ru": "идет снег"
+ },
+ {
+  "de": "der Schokoladenkuchen",
+  "ru": "шоколадный пирог"
+ },
+ {
+  "de": "der Sekt",
+  "ru": "шампанское"
+ },
+ {
+  "de": "der September",
+  "ru": "сентябрь"
+ },
+ {
+  "de": "der Sommer",
+  "ru": "лето"
+ },
+ {
+  "de": "sonnig",
+  "ru": "солнечный"
+ },
+ {
+  "de": "die Spezialität (Spezialitäten)",
+  "ru": "деликатес"
+ },
+ {
+  "de": "das Standesamt",
+  "ru": "ЗАГС"
+ },
+ {
+  "de": "stellen",
+  "ru": "ставить"
+ },
+ {
+  "de": "der Süden",
+  "ru": "юг"
+ },
+ {
+  "de": "tanzen",
+  "ru": "танцевать"
+ },
+ {
+  "de": "der Teller (Teller)",
+  "ru": "тарелка"
+ },
+ {
+  "de": "die Torte (Torten)",
+  "ru": "торт"
+ },
+ {
+  "de": "trocken",
+  "ru": "сухой"
+ },
+ {
+  "de": "unglücklich",
+  "ru": "несчастный"
+ },
+ {
+  "de": "der Unglückstag",
+  "ru": "неудачный день"
+ },
+ {
+  "de": "warm",
+  "ru": "теплый"
+ },
+ {
+  "de": "das Weihnachten",
+  "ru": "Рождество"
+ },
+ {
+  "de": "der Weihnachtsbaum (Weihnachtsbäume)",
+  "ru": "рождественская елка"
+ },
+ {
+  "de": "die Weihnachtsfeier",
+  "ru": "рождественский праздник"
+ },
+ {
+  "de": "das Weihnachtsgeschenk",
+  "ru": "рождественский подарок"
+ },
+ {
+  "de": "der Weihnachtsmann",
+  "ru": "дед Мороз"
+ },
+ {
+  "de": "das Westdeutschland",
+  "ru": "Западная Германия"
+ },
+ {
+  "de": "der Westen",
+  "ru": "запад"
+ },
+ {
+  "de": "der Wetterbericht",
+  "ru": "прогноз погоды"
+ },
+ {
+  "de": "wieso",
+  "ru": "почему"
+ }
+]

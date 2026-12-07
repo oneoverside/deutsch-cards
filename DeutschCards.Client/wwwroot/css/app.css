@@ -293,6 +293,95 @@ h1:focus {
     border-color: #929292;
 }
 
+/* ---------- Top nav ---------- */
+.lid-nav a {
+    padding: 0.45rem 1.1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--lid-muted);
+    text-decoration: none;
+    background: #fff;
+    border: 1px solid var(--lid-line);
+}
+
+.lid-nav a:hover:not(.active) {
+    border-color: #94a3b8;
+    color: var(--lid-ink);
+}
+
+.lid-nav a.active {
+    background: linear-gradient(135deg, var(--lid-brand-1), var(--lid-brand-2));
+    color: #fff;
+    border: 0;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+/* ---------- telc cards ---------- */
+.telc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.75rem;
+}
+
+.telc-card {
+    perspective: 800px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.telc-inner {
+    position: relative;
+    width: 100%;
+    min-height: 110px;
+    transform-style: preserve-3d;
+    transition: transform 0.45s ease;
+}
+
+.telc-card.flipped .telc-inner {
+    transform: rotateY(180deg);
+}
+
+.telc-face {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0.8rem;
+    border-radius: 16px;
+    border: 2px solid var(--lid-line);
+    background: #fff;
+    min-height: 110px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.telc-face.telc-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    background: #eef2ff;
+    border-color: var(--lid-brand-2);
+}
+
+.telc-card.telc-big .telc-inner,
+.telc-card.telc-big .telc-face {
+    min-height: 220px;
+}
+
+.telc-card.telc-big .telc-face {
+    flex-direction: column;
+    cursor: pointer;
+}
+
+.telc-big-text {
+    font-size: 1.5rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
 /* ---------- Mobile ---------- */
 @media (max-width: 576px) {
     .card-body.p-4 {
@@ -306,5 +395,13 @@ h1:focus {
 
     .display-5 {
         font-size: 2.2rem;
+    }
+
+    .telc-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+
+    .telc-big-text {
+        font-size: 1.25rem;
     }
 }

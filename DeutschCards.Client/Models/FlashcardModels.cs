@@ -79,3 +79,10 @@ public class LidTranslation
     public string D { get; set; } = string.Empty;
     public string Context { get; set; } = string.Empty;
 }
+
+/// <summary>Карточка telc A1: немецкое слово/выражение и русский перевод.</summary>
+public class TelcCard
+{
+    public string De { get; set; } = string.Empty;
+    public string Ru { get; set; } = string.Empty;
+}

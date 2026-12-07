@@ -16,6 +16,7 @@ public class ClientFlashcardService
     private readonly Lock _lock = new();
     private FlashcardDataStore _store = new();
     private List<LidQuestion> _lidQuestions = new();
+    private List<TelcCard> _telcCards = new();
     private bool _initialized;
 
     private const string StoreKey = "deutschcards_store_v1";
@@ -73,6 +74,14 @@ public class ClientFlashcardService
                 _lidQuestions = lid
                     .Where(q => !q.Num.Contains('-') || q.Num.StartsWith("HE-", StringComparison.OrdinalIgnoreCase))
                     .ToList();
+        }
+        catch { }
+
+        try
+        {
+            var telc = await _http.GetFromJsonAsync<List<TelcCard>>("data/telc_a1.json", JsonOptions);
+            if (telc != null && telc.Count > 0)
+                _telcCards = telc.Where(c => !string.IsNullOrWhiteSpace(c.De) && !string.IsNullOrWhiteSpace(c.Ru)).ToList();
         }
         catch { }
 
@@ -347,6 +356,25 @@ public class ClientFlashcardService
             return pool.OrderBy(_ => Random.Shared.Next())
                 .Take(Math.Clamp(count, 1, pool.Count))
                 .Select(CloneLidQuestion).ToList();
+        }
+    }
+
+    public List<TelcCard> GetTelcCards()
+    {
+        lock (_lock)
+        {
+            return _telcCards.Select(c => new TelcCard { De = c.De, Ru = c.Ru }).ToList();
+        }
+    }
+
+    public List<TelcCard> GetRandomTelcCards(int count)
+    {
+        lock (_lock)
+        {
+            if (_telcCards.Count == 0) return new();
+            return _telcCards.OrderBy(_ => Random.Shared.Next())
+                .Take(Math.Clamp(count, 1, _telcCards.Count))
+                .Select(c => new TelcCard { De = c.De, Ru = c.Ru }).ToList();
         }
     }
 
