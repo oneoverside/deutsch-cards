@@ -21,6 +21,8 @@ public class FlashcardDataStore
     public List<FlashcardList> Lists { get; set; } = new();
     public List<Flashcard> Cards { get; set; } = new();
     public List<StudySession> Sessions { get; set; } = new();
+    public List<string> TelcKnownDeRu { get; set; } = new();
+    public List<string> TelcKnownRuDe { get; set; } = new();
 }
 
 /// <summary>Незаконченное повторение: карточки или LiD-тест. По завершении удаляется.</summary>

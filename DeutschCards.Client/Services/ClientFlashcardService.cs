@@ -151,7 +151,9 @@ public class ClientFlashcardService
             {
                 Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
                 Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
-                Sessions = _store.Sessions.Select(CloneSession).ToList()
+                Sessions = _store.Sessions.Select(CloneSession).ToList(),
+                TelcKnownDeRu = [.._store.TelcKnownDeRu],
+                TelcKnownRuDe = [.._store.TelcKnownRuDe]
             };
             snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
@@ -207,7 +209,9 @@ public class ClientFlashcardService
             {
                 Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
                 Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
-                Sessions = _store.Sessions.Select(CloneSession).ToList()
+                Sessions = _store.Sessions.Select(CloneSession).ToList(),
+                TelcKnownDeRu = [.._store.TelcKnownDeRu],
+                TelcKnownRuDe = [.._store.TelcKnownRuDe]
             };
             snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
@@ -312,7 +316,9 @@ public class ClientFlashcardService
                         {
                             Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
                             Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
-                            Sessions = _store.Sessions.Select(CloneSession).ToList()
+                            Sessions = _store.Sessions.Select(CloneSession).ToList(),
+                            TelcKnownDeRu = [.._store.TelcKnownDeRu],
+                            TelcKnownRuDe = [.._store.TelcKnownRuDe]
                         };
                         snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
                     }
@@ -376,6 +382,34 @@ public class ClientFlashcardService
                 .Take(Math.Clamp(count, 1, _telcCards.Count))
                 .Select(c => new TelcCard { De = c.De, Ru = c.Ru }).ToList();
         }
+    }
+
+    // ---------- метки «знаю» для telc, отдельно по направлениям ----------
+
+    public static string TelcKey(TelcCard c) => c.De + "\n" + c.Ru;
+    public static string TelcKey(string de, string ru) => de + "\n" + ru;
+
+    public List<string> GetTelcKnown(string dir)
+    {
+        lock (_lock)
+        {
+            var list = dir == "rude" ? _store.TelcKnownRuDe : _store.TelcKnownDeRu;
+            return [..list];
+        }
+    }
+
+    public void SetTelcKnown(string key, string dir, bool known)
+    {
+        lock (_lock)
+        {
+            var list = dir == "rude" ? _store.TelcKnownRuDe : _store.TelcKnownDeRu;
+            if (known)
+            {
+                if (!list.Contains(key)) list.Add(key);
+            }
+            else list.Remove(key);
+        }
+        PersistFireAndForget();
     }
 
     public void SetLidQuestionHidden(string num, bool isHidden)

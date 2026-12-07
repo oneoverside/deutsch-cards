@@ -30,9 +30,16 @@ else
 
     @if (Mode == TelcMode.Browse)
     {
-        <div class="mb-3" style="max-width: 420px;">
-            <input type="text" class="form-control" placeholder="Поиск слова…"
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <input type="text" class="form-control" style="max-width: 300px;" placeholder="Поиск слова…"
                    @bind="SearchQuery" @bind:event="oninput" />
+            <select class="form-select" style="width: auto;" @bind="TelcFilter">
+                <option value="all">Все (@AllCards.Count)</option>
+                <option value="unknown-deru">Учу DE→RU (@(AllCards.Count - KnownDeRu.Count))</option>
+                <option value="known-deru">Знаю DE→RU (@KnownDeRu.Count)</option>
+                <option value="unknown-rude">Учу RU→DE (@(AllCards.Count - KnownRuDe.Count))</option>
+                <option value="known-rude">Знаю RU→DE (@KnownRuDe.Count)</option>
+            </select>
         </div>
         @if (FilteredCards.Count == 0)
         {
@@ -48,7 +55,21 @@ else
                          @onclick="() => ToggleFlip(key)">
                         <div class="telc-inner">
                             <div class="telc-face telc-front"><span>@card.De</span></div>
-                            <div class="telc-face telc-back"><span>@card.Ru</span></div>
+                            <div class="telc-face telc-back telc-back-marks">
+                                <span>@card.Ru</span>
+                                <div class="telc-marks" @onclick:stopPropagation="true">
+                                    <button class="telc-mark @(IsKnown(key, "deru") ? "on" : "")"
+                                            title="Знаю с немецкого на русский"
+                                            @onclick='() => ToggleKnown(key, "deru")'>
+                                        DE→RU @(IsKnown(key, "deru") ? "✓" : "·")
+                                    </button>
+                                    <button class="telc-mark @(IsKnown(key, "rude") ? "on" : "")"
+                                            title="Знаю с русского на немецкий"
+                                            @onclick='() => ToggleKnown(key, "rude")'>
+                                        RU→DE @(IsKnown(key, "rude") ? "✓" : "·")
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 }
@@ -60,7 +81,21 @@ else
     {
         <div class="card shadow-sm border-0 mx-auto" style="max-width: 650px;">
             <div class="card-body p-4">
-                <h4 class="card-title mb-3">Проверка знаний</h4>
+                <h4 class="card-title mb-2">Проверка знаний</h4>
+                <p class="text-muted small mb-3">
+                    Выучено: DE→RU <strong>@KnownDeRu.Count</strong> из @AllCards.Count ·
+                    RU→DE <strong>@KnownRuDe.Count</strong> из @AllCards.Count
+                </p>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="onlyUnknown" @bind="OnlyUnknown" />
+                    <label class="form-check-label" for="onlyUnknown">
+                        Только невыученные в выбранном направлении
+                    </label>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(QuizError))
+                {
+                    <div class="alert alert-warning py-2 small mb-3">@QuizError</div>
+                }
                 <div class="row g-3 mb-4">
                     <div class="col-sm-6">
                         <label class="form-label fw-semibold">Сколько слов показать:</label>
@@ -170,6 +205,11 @@ else
     private List<TelcCard> AllCards { get; set; } = new();
     private string SearchQuery { get; set; } = string.Empty;
     private HashSet<string> FlippedKeys { get; set; } = new();
+    private string TelcFilter { get; set; } = "all";
+    private bool OnlyUnknown { get; set; }
+    private string? QuizError { get; set; }
+    private HashSet<string> KnownDeRu { get; set; } = new();
+    private HashSet<string> KnownRuDe { get; set; } = new();
 
     private int QuizCount { get; set; } = 20;
     private string QuizDirection { get; set; } = "deru";
@@ -184,20 +224,45 @@ else
     {
         await Flashcards.InitAsync();
         AllCards = Flashcards.GetTelcCards();
+        RefreshMarks();
         _loaded = true;
+    }
+
+    private void RefreshMarks()
+    {
+        KnownDeRu = Flashcards.GetTelcKnown("deru").ToHashSet();
+        KnownRuDe = Flashcards.GetTelcKnown("rude").ToHashSet();
+    }
+
+    private bool IsKnown(string key, string dir) =>
+        dir == "rude" ? KnownRuDe.Contains(key) : KnownDeRu.Contains(key);
+
+    private void ToggleKnown(string key, string dir)
+    {
+        Flashcards.SetTelcKnown(key, dir, !IsKnown(key, dir));
+        RefreshMarks();
     }
 
     private List<TelcCard> FilteredCards
     {
         get
         {
-            if (string.IsNullOrWhiteSpace(SearchQuery))
-                return AllCards;
-            var q = SearchQuery.Trim();
-            return AllCards
-                .Where(c => c.De.Contains(q, StringComparison.OrdinalIgnoreCase)
-                         || c.Ru.Contains(q, StringComparison.OrdinalIgnoreCase))
-                .ToList();
+            IEnumerable<TelcCard> query = AllCards;
+            if (!string.IsNullOrWhiteSpace(SearchQuery))
+            {
+                var q = SearchQuery.Trim();
+                query = query.Where(c => c.De.Contains(q, StringComparison.OrdinalIgnoreCase)
+                                      || c.Ru.Contains(q, StringComparison.OrdinalIgnoreCase));
+            }
+            query = TelcFilter switch
+            {
+                "unknown-deru" => query.Where(c => !KnownDeRu.Contains(ClientFlashcardService.TelcKey(c))),
+                "known-deru" => query.Where(c => KnownDeRu.Contains(ClientFlashcardService.TelcKey(c))),
+                "unknown-rude" => query.Where(c => !KnownRuDe.Contains(ClientFlashcardService.TelcKey(c))),
+                "known-rude" => query.Where(c => KnownRuDe.Contains(ClientFlashcardService.TelcKey(c))),
+                _ => query
+            };
+            return query.ToList();
         }
     }
 
@@ -209,8 +274,22 @@ else
 
     private void StartQuiz()
     {
-        if (AllCards.Count == 0) return;
-        QuizCards = Flashcards.GetRandomTelcCards(QuizCount);
+        QuizError = null;
+        List<TelcCard> pool = AllCards;
+        if (OnlyUnknown)
+        {
+            var known = QuizDirection == "rude" ? KnownRuDe : KnownDeRu;
+            pool = AllCards.Where(c => !known.Contains(ClientFlashcardService.TelcKey(c))).ToList();
+            if (pool.Count == 0)
+            {
+                QuizError = "В этом направлении всё выучено! Уберите галочку «только невыученные».";
+                return;
+            }
+        }
+        if (pool.Count == 0) return;
+        QuizCards = pool.OrderBy(_ => Random.Shared.Next())
+            .Take(Math.Clamp(QuizCount, 1, pool.Count))
+            .Select(c => new TelcCard { De = c.De, Ru = c.Ru }).ToList();
         QuizIndex = 0;
         QuizFlipped = false;
         QuizAnswers.Clear();
@@ -226,6 +305,9 @@ else
     private void AnswerQuiz(bool known)
     {
         QuizAnswers[QuizIndex] = known;
+        var card = QuizCards[QuizIndex];
+        Flashcards.SetTelcKnown(ClientFlashcardService.TelcKey(card), QuizDirection, known);
+        RefreshMarks();
         QuizIndex++;
         QuizFlipped = false;
         if (QuizIndex >= QuizCards.Count)

@@ -382,6 +382,38 @@ h1:focus {
     overflow-wrap: anywhere;
 }
 
+.telc-face.telc-back {
+    overflow-y: auto;
+}
+
+.telc-back-marks {
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.telc-marks {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.telc-mark {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid #93c5fd;
+    background: rgba(255, 255, 255, 0.7);
+    color: #1d4ed8;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.telc-mark.on {
+    background: var(--lid-ok);
+    border-color: var(--lid-ok);
+    color: #fff;
+}
+
 /* ---------- Mobile ---------- */
 @media (max-width: 576px) {
     .card-body.p-4 {
