@@ -20,11 +20,11 @@ else
     <div class="d-flex flex-wrap gap-2 mb-3">
         <button class="btn @(Mode == TelcMode.Browse ? "btn-primary" : "btn-outline-secondary")"
                 @onclick="() => Mode = TelcMode.Browse">
-            Карточки
+            Список
         </button>
         <button class="btn @(Mode == TelcMode.Quiz ? "btn-primary" : "btn-outline-secondary")"
                 @onclick="() => Mode = TelcMode.Quiz">
-            Проверка
+            Тренировка
         </button>
     </div>
 
@@ -53,41 +53,24 @@ else
         }
         else
         {
-            <div class="telc-grid">
-                @foreach (var card in FilteredCards)
-                {
-                    var key = "sent:\n" + card.De + "\n" + card.Ru;
-                    <div class="telc-card @(FlippedKeys.Contains(key) ? "flipped" : "")"
-                         @onclick="() => ToggleFlip(key)">
-                        <div class="telc-inner">
-                            <div class="telc-face telc-front">
-                                <button class="telc-star @(IsPriority(key) ? "on" : "")"
-                                        title="Приоритет для повторения"
-                                        @onclick:stopPropagation="true"
-                                        @onclick="() => TogglePriority(key)">
-                                    @(IsPriority(key) ? "★" : "☆")
-                                </button>
-                                <span>@card.Ru</span>
-                            </div>
-                            <div class="telc-face telc-back telc-back-marks">
-                                <span>@card.De</span>
-                                <div class="telc-grades" @onclick:stopPropagation="true">
-                                    <div class="telc-grade-row">
-                                        <span class="telc-grade-label">Оценка</span>
-                                        @for (var g = 0; g <= 3; g++)
-                                        {
-                                            var gg = g;
-                                            <button class="telc-seg g@(gg) @(LastGradeOf(key, "rude") == gg + 1 ? "on" : "")"
-                                                    title="@GradeName(gg)"
-                                                    @onclick='() => SetGrade(key, "rude", gg)'>@GradeGlyph(gg)</button>
-                                        }
-                                    </div>
+            <div class="card shadow-sm border-0">
+                <div class="list-group list-group-flush">
+                    @foreach (var card in FilteredCards)
+                    {
+                        var key = QuizKey(card);
+                        <div class="list-group-item px-3 py-2">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div class="min-w-0">
+                                    <div class="fw-semibold">@card.Ru</div>
+                                    <div class="text-muted">@card.De</div>
                                     <div class="telc-memory">@MemoryLine(key, "rude")</div>
                                 </div>
+                                <button class="btn btn-sm flex-shrink-0 @(IsPriority(key) ? "btn-warning" : "btn-outline-secondary")"
+                                        title="Приоритет для повторения" @onclick="() => TogglePriority(key)">★</button>
                             </div>
                         </div>
-                    </div>
-                }
+                    }
+                </div>
             </div>
             <div class="text-muted small mt-2">Показано: @FilteredCards.Count из @AllCards.Count</div>
         }
@@ -149,10 +132,6 @@ else
     else if (IsQuizActive && QuizIndex < QuizCards.Count)
     {
         var card = QuizCards[QuizIndex];
-        var front = card.Ru;
-        var back = card.De;
-        var frontLabel = "Русский";
-        var backLabel = "Немецкий";
 
         <div class="mx-auto" style="max-width: 620px;">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -173,33 +152,62 @@ else
                      style="width: @(((QuizIndex + 1) * 100) / QuizCards.Count)%"></div>
             </div>
 
-            <div class="telc-card telc-big @(QuizFlipped ? "flipped" : "")" @onclick="FlipQuiz">
-                <div class="telc-inner">
-                    <div class="telc-face telc-front flex-column">
-                        <div class="small text-muted mb-2">@frontLabel</div>
-                        <span class="telc-big-text">@front</span>
-                        <div class="small text-muted mt-3">Нажмите, чтобы @(QuizFlipped ? "скрыть" : "показать") перевод</div>
-                    </div>
-                    <div class="telc-face telc-back flex-column">
-                        <div class="small mb-2 opacity-75">@backLabel</div>
-                        <span class="telc-big-text">@back</span>
-                    </div>
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-4">
+                    <div class="small text-muted mb-2">Переведите на немецкий:</div>
+                    <div class="telc-big-text mb-3">@card.Ru</div>
+
+                    @if (!QuizChecked)
+                    {
+                        <textarea class="form-control" rows="3" placeholder="Напишите перевод на немецком…"
+                                  @bind="QuizInput" @bind:event="oninput"></textarea>
+                        <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-primary flex-grow-1" disabled="@string.IsNullOrWhiteSpace(QuizInput)"
+                                    @onclick="CheckQuizAnswer">Проверить</button>
+                            <button class="btn btn-outline-secondary" @onclick="GiveUpQuiz">Не знаю</button>
+                        </div>
+                    }
+                    else
+                    {
+                        @if (QuizExact)
+                        {
+                            <div class="alert alert-success py-2 mb-3">Точно! Так и есть: <strong>@card.De</strong></div>
+                            <button class="btn btn-success w-100" @onclick="() => GradeAnswer(3)">Дальше →</button>
+                        }
+                        else
+                        {
+                            <div class="mb-2">
+                                <div class="small text-muted mb-1">Правильно:</div>
+                                <div class="fs-6">
+                                    @foreach (var (w, ok) in CorrectParts)
+                                    {
+                                        <span class="@(ok ? "text-success" : "text-danger text-decoration-line-through")">@w</span>@(" ")
+                                    }
+                                </div>
+                            </div>
+                            @if (UserParts.Count > 0)
+                            {
+                                <div class="mb-3">
+                                    <div class="small text-muted mb-1">Ваш вариант:</div>
+                                    <div class="fs-6">
+                                        @foreach (var (w, ok) in UserParts)
+                                        {
+                                            <span class="@(ok ? "text-success" : "text-danger")">@w</span>@(" ")
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            <div class="small text-muted mb-2">Зелёное — совпало, красное — ошибка или лишнее. Оцените себя:</div>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-danger" @onclick="() => GradeAnswer(0)">✕ Не знаю</button>
+                                <button class="btn btn-warning" @onclick="() => GradeAnswer(1)">~ С трудом вспоминаю</button>
+                                <button class="btn btn-info" @onclick="() => GradeAnswer(2)">✓ Почти уверенно</button>
+                                <button class="btn btn-success" @onclick="() => GradeAnswer(3)">✓✓ Знаю уверенно</button>
+                            </div>
+                        }
+                    }
                 </div>
             </div>
-
-            @if (!QuizFlipped)
-            {
-                <button class="btn btn-outline-primary w-100 mt-3" @onclick="FlipQuiz">Показать ответ</button>
-            }
-            else
-            {
-                <div class="d-grid gap-2 mt-3">
-                    <button class="btn btn-danger" @onclick="() => AnswerQuiz(0)">✕ Не знаю</button>
-                    <button class="btn btn-warning" @onclick="() => AnswerQuiz(1)">~ С трудом вспоминаю</button>
-                    <button class="btn btn-info" @onclick="() => AnswerQuiz(2)">✓ Почти уверенно</button>
-                    <button class="btn btn-success" @onclick="() => AnswerQuiz(3)">✓✓ Знаю уверенно</button>
-                </div>
-            }
         </div>
     }
     else
@@ -209,7 +217,7 @@ else
         var g2 = QuizAnswers.Values.Count(v => v == 2);
         var g1 = QuizAnswers.Values.Count(v => v == 1);
         var g0 = QuizAnswers.Values.Count(v => v == 0);
-        var wrong = QuizCards.Where((c, i) => QuizAnswers.GetValueOrDefault(i) <= 1).ToList();
+        var wrong = QuizCards.Select((c, i) => (c, i)).Where(t => QuizAnswers.GetValueOrDefault(t.i) <= 1).ToList();
 
         <div class="card shadow-sm border-0 mx-auto text-center p-5" style="max-width: 620px;">
             <h3 class="mb-2">Результат проверки</h3>
@@ -219,11 +227,15 @@ else
             {
                 <div class="text-start mt-2 mb-4">
                     <div class="fw-semibold small text-muted mb-2">Стоит повторить (@wrong.Count):</div>
-                    @foreach (var c in wrong)
+                    @foreach (var (c, i) in wrong)
                     {
                         <div class="border rounded p-2 mb-1 small">
-                            <span class="fw-semibold">@c.Ru</span>
-                            <span class="text-muted"> — @c.De</span>
+                            <div><span class="fw-semibold">@c.Ru</span></div>
+                            <div class="text-muted">@c.De</div>
+                            @if (QuizTexts.TryGetValue(i, out var typed) && !string.IsNullOrWhiteSpace(typed))
+                            {
+                                <div class="text-danger">ваш вариант: @typed.Trim()</div>
+                            }
                         </div>
                     }
                 </div>
@@ -243,7 +255,6 @@ else
     private bool _loaded;
     private List<TelcCard> AllCards { get; set; } = new();
     private string SearchQuery { get; set; } = string.Empty;
-    private HashSet<string> FlippedKeys { get; set; } = new();
     private string TelcFilter { get; set; } = "all";
     private string TelcTopic { get; set; } = string.Empty;
     private bool OnlyUnknown { get; set; }
@@ -260,8 +271,13 @@ else
     private bool QuizFinished { get; set; }
     private List<TelcCard> QuizCards { get; set; } = new();
     private int QuizIndex { get; set; }
-    private bool QuizFlipped { get; set; }
+    private string QuizInput { get; set; } = string.Empty;
+    private bool QuizChecked { get; set; }
+    private bool QuizExact { get; set; }
+    private List<(string Word, bool Ok)> CorrectParts { get; set; } = new();
+    private List<(string Word, bool Ok)> UserParts { get; set; } = new();
     private Dictionary<int, int> QuizAnswers { get; set; } = new();
+    private Dictionary<int, string> QuizTexts { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -392,12 +408,6 @@ else
         }
     }
 
-    private void ToggleFlip(string key)
-    {
-        if (!FlippedKeys.Remove(key))
-            FlippedKeys.Add(key);
-    }
-
     private void StartQuiz()
     {
         QuizError = null;
@@ -434,15 +444,12 @@ else
             .Take(Math.Clamp(QuizCount, 1, pool.Count))
             .Select(x => new TelcCard { De = x.Card.De, Ru = x.Card.Ru, Topics = [..x.Card.Topics] }).ToList();
         QuizIndex = 0;
-        QuizFlipped = false;
+        QuizInput = string.Empty;
+        QuizChecked = false;
         QuizAnswers.Clear();
+        QuizTexts.Clear();
         QuizFinished = false;
         IsQuizActive = true;
-    }
-
-    private void FlipQuiz()
-    {
-        QuizFlipped = !QuizFlipped;
     }
 
     private void PrevQuiz()
@@ -450,18 +457,86 @@ else
         if (QuizIndex > 0)
         {
             QuizIndex--;
-            QuizFlipped = false;
+            QuizInput = QuizTexts.GetValueOrDefault(QuizIndex, string.Empty);
+            QuizChecked = false;
         }
     }
 
-    private void AnswerQuiz(int grade)
+    private static string NormWord(string w)
+    {
+        var sb = new System.Text.StringBuilder(w.Length);
+        foreach (var ch in w.ToLowerInvariant())
+        {
+            if (char.IsLetterOrDigit(ch) || ch == 'ß' || ch == 'ä' || ch == 'ö' || ch == 'ü')
+                sb.Append(ch);
+        }
+        return sb.ToString();
+    }
+
+    private static string NormSentence(string s) =>
+        string.Join(" ", s.Split([' ', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(NormWord).Where(w => w.Length > 0));
+
+    private static (List<(string Word, bool Ok)> correct, List<(string Word, bool Ok)> user, bool exact)
+        DiffSentences(string correctRaw, string userRaw)
+    {
+        var cDisp = correctRaw.Split([' '], StringSplitOptions.RemoveEmptyEntries);
+        var uDisp = userRaw.Split([' '], StringSplitOptions.RemoveEmptyEntries);
+        var cKey = cDisp.Select(NormWord).ToArray();
+        var uKey = uDisp.Select(NormWord).ToArray();
+        if (string.Join(" ", cKey) == string.Join(" ", uKey))
+        {
+            return (cDisp.Select(w => (w, true)).ToList(),
+                    uDisp.Select(w => (w, true)).ToList(), true);
+        }
+        // LCS по нормализованным словам
+        var n = cKey.Length; var m = uKey.Length;
+        var dp = new int[n + 1, m + 1];
+        for (var i = n - 1; i >= 0; i--)
+            for (var j = m - 1; j >= 0; j--)
+                dp[i, j] = cKey[i] == uKey[j] && cKey[i].Length > 0
+                    ? dp[i + 1, j + 1] + 1
+                    : Math.Max(dp[i + 1, j], dp[i, j + 1]);
+        var cOk = new bool[n]; var uOk = new bool[m];
+        int a = 0, b = 0;
+        while (a < n && b < m)
+        {
+            if (cKey[a].Length > 0 && cKey[a] == uKey[b]) { cOk[a] = true; uOk[b] = true; a++; b++; }
+            else if (dp[a + 1, b] >= dp[a, b + 1]) a++;
+            else b++;
+        }
+        return (cDisp.Select((w, i) => (w, cOk[i])).ToList(),
+                uDisp.Select((w, i) => (w, uOk[i])).ToList(), false);
+    }
+
+    private void CheckQuizAnswer()
+    {
+        var card = QuizCards[QuizIndex];
+        QuizTexts[QuizIndex] = QuizInput;
+        (CorrectParts, UserParts, QuizExact) = DiffSentences(card.De, QuizInput);
+        QuizChecked = true;
+    }
+
+    private void GiveUpQuiz()
+    {
+        var card = QuizCards[QuizIndex];
+        QuizTexts[QuizIndex] = QuizInput;
+        CorrectParts = card.De.Split([' '], StringSplitOptions.RemoveEmptyEntries)
+            .Select(w => (w, false)).ToList();
+        UserParts = QuizInput.Split([' '], StringSplitOptions.RemoveEmptyEntries)
+            .Select(w => (w, false)).ToList();
+        QuizExact = false;
+        QuizChecked = true;
+    }
+
+    private void GradeAnswer(int grade)
     {
         QuizAnswers[QuizIndex] = grade;
-        var card = QuizCards[QuizIndex];
-        Flashcards.SetTelcGrade(QuizKey(card), QuizDirection, grade + 1);
+        Flashcards.SetTelcGrade(QuizKey(QuizCards[QuizIndex]), QuizDirection, grade + 1);
         RefreshMarks();
         QuizIndex++;
-        QuizFlipped = false;
+        QuizInput = string.Empty;
+        QuizChecked = false;
         if (QuizIndex >= QuizCards.Count)
         {
             IsQuizActive = false;

@@ -214,3 +214,9 @@ Error: connect ECONNREFUSED 127.0.0.1:11434
 Error: connect ECONNREFUSED 127.0.0.1:11434
     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1636:16)
 
+[2026-12-08T22:08:01.065Z] [embedder.ollama] OllamaProvider requesting 1 embedding vector
+
+[2026-12-08T22:08:01.077Z] [embedder.ollama] OllamaProvider embedding request failed
+Error: connect ECONNREFUSED 127.0.0.1:11434
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1636:16)
+
