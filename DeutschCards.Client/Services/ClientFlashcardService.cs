@@ -17,6 +17,7 @@ public class ClientFlashcardService
     private FlashcardDataStore _store = new();
     private List<LidQuestion> _lidQuestions = new();
     private List<TelcCard> _telcCards = new();
+    private List<TelcCard> _sentenceCards = new();
     private bool _initialized;
 
     private const string StoreKey = "deutschcards_store_v1";
@@ -24,7 +25,7 @@ public class ClientFlashcardService
 
     // Версия статичных данных: менять при обновлении JSON в wwwroot/data,
     // иначе браузер отдаст закэшированный старый файл.
-    private const string DataVersion = "v3";
+    private const string DataVersion = "v2";
 
     // Общее облако (Supabase, бесплатный тариф).
     // Publishable-ключ публичный по дизайну — его можно вшивать в клиентский код.
@@ -86,6 +87,14 @@ public class ClientFlashcardService
             var telc = await _http.GetFromJsonAsync<List<TelcCard>>($"data/telc_a1.json?v={DataVersion}", JsonOptions);
             if (telc != null && telc.Count > 0)
                 _telcCards = telc.Where(c => !string.IsNullOrWhiteSpace(c.De) && !string.IsNullOrWhiteSpace(c.Ru)).ToList();
+        }
+        catch { }
+
+        try
+        {
+            var sent = await _http.GetFromJsonAsync<List<TelcCard>>($"data/sentences_250.json?v={DataVersion}", JsonOptions);
+            if (sent != null && sent.Count > 0)
+                _sentenceCards = sent.Where(c => !string.IsNullOrWhiteSpace(c.De) && !string.IsNullOrWhiteSpace(c.Ru)).ToList();
         }
         catch { }
 
@@ -382,6 +391,14 @@ public class ClientFlashcardService
             return _telcCards.OrderBy(_ => Random.Shared.Next())
                 .Take(Math.Clamp(count, 1, _telcCards.Count))
                 .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] }).ToList();
+        }
+    }
+
+    public List<TelcCard> GetSentenceCards()
+    {
+        lock (_lock)
+        {
+            return _sentenceCards.Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] }).ToList();
         }
     }
 
