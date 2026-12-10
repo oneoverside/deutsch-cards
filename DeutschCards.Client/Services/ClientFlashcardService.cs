@@ -165,7 +165,14 @@ public class ClientFlashcardService
                 Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
                 Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
                 Sessions = _store.Sessions.Select(CloneSession).ToList(),
-                TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value))
+                TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value)),
+                TelcTiming = new TelcTiming
+                {
+                    ConfBase = _store.TelcTiming.ConfBase,
+                    UnsureBase = _store.TelcTiming.UnsureBase,
+                    PerRu = _store.TelcTiming.PerRu,
+                    PerDe = _store.TelcTiming.PerDe
+                }
             };
             snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
@@ -222,7 +229,14 @@ public class ClientFlashcardService
                 Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
                 Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
                 Sessions = _store.Sessions.Select(CloneSession).ToList(),
-                TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value))
+                TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value)),
+                TelcTiming = new TelcTiming
+                {
+                    ConfBase = _store.TelcTiming.ConfBase,
+                    UnsureBase = _store.TelcTiming.UnsureBase,
+                    PerRu = _store.TelcTiming.PerRu,
+                    PerDe = _store.TelcTiming.PerDe
+                }
             };
             snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
@@ -328,7 +342,14 @@ public class ClientFlashcardService
                             Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
                             Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
                             Sessions = _store.Sessions.Select(CloneSession).ToList(),
-                            TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value))
+                            TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value)),
+                            TelcTiming = new TelcTiming
+                            {
+                                ConfBase = _store.TelcTiming.ConfBase,
+                                UnsureBase = _store.TelcTiming.UnsureBase,
+                                PerRu = _store.TelcTiming.PerRu,
+                                PerDe = _store.TelcTiming.PerDe
+                            }
                         };
                         snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
                     }
@@ -413,6 +434,27 @@ public class ClientFlashcardService
         {
             return _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value));
         }
+    }
+
+    public TelcTiming GetTelcTiming()
+    {
+        lock (_lock)
+        {
+            var t = _store.TelcTiming;
+            return new TelcTiming { ConfBase = t.ConfBase, UnsureBase = t.UnsureBase, PerRu = t.PerRu, PerDe = t.PerDe };
+        }
+    }
+
+    public void SaveTelcTiming(double confBase, double unsureBase, double perRu, double perDe)
+    {
+        lock (_lock)
+        {
+            _store.TelcTiming.ConfBase = Math.Max(0, confBase);
+            _store.TelcTiming.UnsureBase = Math.Max(_store.TelcTiming.ConfBase, unsureBase);
+            _store.TelcTiming.PerRu = Math.Max(0, perRu);
+            _store.TelcTiming.PerDe = Math.Max(0, perDe);
+        }
+        PersistFireAndForget();
     }
 
     /// <summary>FSRS-повторение: grade 1=Again … 4=Easy. Пересчитывает D/S/LastUtc.</summary>

@@ -22,6 +22,7 @@ public class FlashcardDataStore
     public List<Flashcard> Cards { get; set; } = new();
     public List<StudySession> Sessions { get; set; } = new();
     public Dictionary<string, TelcMark> TelcMarks { get; set; } = new();
+    public TelcTiming TelcTiming { get; set; } = new();
 }
 
 /// <summary>Незаконченное повторение: карточки или LiD-тест. По завершении удаляется.</summary>
@@ -79,6 +80,15 @@ public class LidTranslation
     public string C { get; set; } = string.Empty;
     public string D { get; set; } = string.Empty;
     public string Context { get; set; } = string.Empty;
+}
+
+/// <summary>Пороги времени ответа для предложений (секунды, настраиваются в UI).</summary>
+public class TelcTiming
+{
+    public double ConfBase { get; set; } = 0.5;
+    public double UnsureBase { get; set; } = 2.0;
+    public double PerRu { get; set; } = 0.2;
+    public double PerDe { get; set; } = 0.2;
 }
 
 /// <summary>Карточка telc A1: немецкое слово/выражение и русский перевод.</summary>

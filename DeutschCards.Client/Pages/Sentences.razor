@@ -125,6 +125,30 @@ else
                         }
                     </select>
                 </div>
+                <div class="card bg-light border-0 mb-4">
+                    <div class="card-body p-3">
+                        <div class="fw-semibold small mb-1">Лимиты времени на ответ</div>
+                        <div class="text-muted small mb-2">Лимит = база + @(TPerRu.ToString("0.##")) × символов вопроса + @(TPerDe.ToString("0.##")) × символов ответа</div>
+                        <div class="row g-2">
+                            <div class="col-6 col-sm-3">
+                                <label class="form-label small mb-1" title="База для уверенного знания">Уверенно, база (с)</label>
+                                <input type="number" class="form-control form-control-sm" step="0.1" min="0" @bind="TConfBase" @bind:after="SaveTiming" />
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <label class="form-label small mb-1" title="База для границы медленно/неуверенно">Норма, база (с)</label>
+                                <input type="number" class="form-control form-control-sm" step="0.1" min="0" @bind="TUnsureBase" @bind:after="SaveTiming" />
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <label class="form-label small mb-1" title="Секунд за символ русского вопроса">За символ вопроса</label>
+                                <input type="number" class="form-control form-control-sm" step="0.05" min="0" @bind="TPerRu" @bind:after="SaveTiming" />
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <label class="form-label small mb-1" title="Секунд за символ немецкого ответа">За символ ответа</label>
+                                <input type="number" class="form-control form-control-sm" step="0.05" min="0" @bind="TPerDe" @bind:after="SaveTiming" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <button class="btn btn-primary btn-lg w-100" @onclick="StartQuiz">
                     Начать (@Math.Min(Math.Max(1, QuizCount), AllCards.Count) пр.)
                 </button>
@@ -165,7 +189,8 @@ else
                         <textarea class="form-control" rows="3" placeholder="Напишите перевод на немецком… (Enter — проверить)"
                                   @bind="QuizInput" @bind:event="oninput"
                                   @onkeydown="OnQuizKeyDown" @onkeydown:preventDefault="BlockEnter"></textarea>
-                        <div class="form-text">Умлауты можно не вводить: a = ä, o = ö, u = ü, ss = ß</div>
+                        <div class="form-text">Умлауты можно не вводить: a = ä, o = ö, u = ü, ss = ß ·
+                            уверенно — до @FmtSecs(LimitsFor(card).conf), норма — до @FmtSecs(LimitsFor(card).unsure)</div>
                         <div class="mt-3">
                             <button class="btn btn-primary w-100" disabled="@string.IsNullOrWhiteSpace(QuizInput)"
                                     @onclick="CheckQuizAnswer">Проверить</button>
@@ -175,7 +200,7 @@ else
                     {
                         @if (QuizExact)
                         {
-                            <div class="alert alert-success py-2 mb-3">Точно! Так и есть: <strong>@card.De</strong></div>
+                            <div class="alert alert-success py-2 mb-3">@LastTierText<br />Так и есть: <strong>@card.De</strong></div>
                             <button class="btn btn-success w-100" @onclick="CompleteCurrent">Дальше →</button>
                         }
                         else
@@ -289,6 +314,12 @@ else
     private List<int> GradeEvents { get; set; } = new();
     private int MistakeCount { get; set; }
     private DateTime CardShownAt { get; set; }
+    // Пороги времени ответа (сек): лимит = база + PerRu × символов вопроса + PerDe × символов ответа.
+    private double TConfBase { get; set; } = 0.5;
+    private double TUnsureBase { get; set; } = 2.0;
+    private double TPerRu { get; set; } = 0.2;
+    private double TPerDe { get; set; } = 0.2;
+    private string LastTierText { get; set; } = string.Empty;
     private double SessionAnswerSeconds { get; set; }
     private int AnswerCount { get; set; }
     private double LastAnswerSecs { get; set; }
@@ -299,7 +330,25 @@ else
         await Flashcards.InitAsync();
         AllCards = Flashcards.GetSentenceCards();
         RefreshMarks();
+        var tt = Flashcards.GetTelcTiming();
+        TConfBase = tt.ConfBase;
+        TUnsureBase = tt.UnsureBase;
+        TPerRu = tt.PerRu;
+        TPerDe = tt.PerDe;
         _loaded = true;
+    }
+
+    private void SaveTiming()
+    {
+        Flashcards.SaveTelcTiming(TConfBase, TUnsureBase, TPerRu, TPerDe);
+    }
+
+    /// <summary>Лимиты времени для карточки: (уверенно, норма) в секундах.</summary>
+    private (double conf, double unsure) LimitsFor(TelcCard card)
+    {
+        var conf = TConfBase + TPerRu * card.Ru.Length + TPerDe * card.De.Length;
+        var unsure = Math.Max(conf, TUnsureBase + TPerRu * card.Ru.Length + TPerDe * card.De.Length);
+        return (conf, unsure);
     }
 
     private void RefreshMarks()
@@ -588,9 +637,15 @@ else
         AnswerCount++;
         if (QuizExact)
         {
-            // Точный ответ: засчитываем сразу как ✓✓ (FSRS-оценка 4).
-            GradeEvents.Add(3);
-            Flashcards.SetTelcGrade(QuizKey(card), QuizDirection, 4);
+            // Точный ответ: грейд по времени. Быстро = ✓✓, в норму = ✓, долго = ~ (но засчитано).
+            var (confL, unsureL) = LimitsFor(card);
+            var secs = LastAnswerSecs;
+            int uiGrade;
+            if (secs <= confL) { uiGrade = 3; LastTierText = $"Точно за {FmtSecs(secs)} — уверенно ✓✓"; }
+            else if (secs <= unsureL) { uiGrade = 2; LastTierText = $"Верно за {FmtSecs(secs)} — почти уверенно ✓"; }
+            else { uiGrade = 1; LastTierText = $"Верно, но долго ({FmtSecs(secs)}) — засчитано как «с трудом» ~"; }
+            GradeEvents.Add(uiGrade);
+            Flashcards.SetTelcGrade(QuizKey(card), QuizDirection, uiGrade + 1);
             RefreshMarks();
         }
         else
