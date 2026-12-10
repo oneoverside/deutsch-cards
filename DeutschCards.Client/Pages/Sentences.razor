@@ -162,12 +162,12 @@ else
 
                     @if (!QuizChecked)
                     {
-                        <textarea class="form-control" rows="3" placeholder="Напишите перевод на немецком…"
-                                  @bind="QuizInput" @bind:event="oninput"></textarea>
-                        <div class="d-flex gap-2 mt-3">
-                            <button class="btn btn-primary flex-grow-1" disabled="@string.IsNullOrWhiteSpace(QuizInput)"
+                        <textarea class="form-control" rows="3" placeholder="Напишите перевод на немецком… (Enter — проверить)"
+                                  @bind="QuizInput" @bind:event="oninput"
+                                  @onkeydown="OnQuizKeyDown" @onkeydown:preventDefault="BlockEnter"></textarea>
+                        <div class="mt-3">
+                            <button class="btn btn-primary w-100" disabled="@string.IsNullOrWhiteSpace(QuizInput)"
                                     @onclick="CheckQuizAnswer">Проверить</button>
-                            <button class="btn btn-outline-secondary" @onclick="GiveUpQuiz">Не знаю</button>
                         </div>
                     }
                     else
@@ -589,20 +589,22 @@ else
         }
     }
 
-    private void GiveUpQuiz()
+    private bool BlockEnter { get; set; }
+
+    private void OnQuizKeyDown(KeyboardEventArgs e)
     {
-        var card = QuizCards[Hist[hip]];
-        QuizTexts[Hist[hip]] = QuizInput;
-        CorrectParts = card.De.Split([' '], StringSplitOptions.RemoveEmptyEntries)
-            .Select(w => (w, false)).ToList();
-        UserParts = QuizInput.Split([' '], StringSplitOptions.RemoveEmptyEntries)
-            .Select(w => (w, false)).ToList();
-        QuizExact = false;
-        QuizChecked = true;
-        LastAnswerSecs = Math.Max(0, (DateTime.UtcNow - CardShownAt).TotalSeconds);
-        SessionAnswerSeconds += LastAnswerSecs;
-        AnswerCount++;
-        RecordMistake(Hist[hip]);
+        // Enter без Shift — проверить (как кнопка «Проверить»).
+        // Shift+Enter оставлен для переноса строки.
+        if (e.Key == "Enter" && !e.ShiftKey)
+        {
+            BlockEnter = true;
+            if (!QuizChecked && !string.IsNullOrWhiteSpace(QuizInput))
+                CheckQuizAnswer();
+        }
+        else
+        {
+            BlockEnter = false;
+        }
     }
 
     private void RecordMistake(int idx)
