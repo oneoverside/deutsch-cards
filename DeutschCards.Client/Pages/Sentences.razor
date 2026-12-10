@@ -2,6 +2,7 @@
 @using DeutschCards.Client.Models
 @using DeutschCards.Client.Services
 @inject ClientFlashcardService Flashcards
+@implements IDisposable
 
 <PageTitle>Предложения A1 — карточки</PageTitle>
 
@@ -137,6 +138,7 @@ else
         <div class="mx-auto" style="max-width: 620px;">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="fw-semibold text-secondary">Готово @DoneSet.Count из @QuizCards.Count</span>
+                <span class="text-muted small">время: @ElapsedText()</span>
                 <div class="d-flex gap-1">
                     <button class="btn btn-sm btn-outline-secondary" disabled="@(hip == 0)"
                             title="Вернуться и изменить ответ" @onclick="PrevQuiz">← Назад</button>
@@ -221,6 +223,7 @@ else
                 @(MistakeCount == 0 ? "без ошибок" : $"ошибок: {MistakeCount}")
             </div>
             <div class="small text-muted mb-3">✓✓ @g3 · ✓ @g2 · ~ @g1 · ✕ @g0</div>
+            <div class="small text-muted mb-3">время: всего @FmtSecs(SessionAnswerSeconds) · в среднем @FmtSecs(AnswerCount > 0 ? SessionAnswerSeconds / AnswerCount : 0) на ответ</div>
             @if (wrong.Count > 0)
             {
                 <div class="text-start mt-2 mb-4">
@@ -284,6 +287,11 @@ else
     private Dictionary<int, string> FirstWrong { get; set; } = new();
     private List<int> GradeEvents { get; set; } = new();
     private int MistakeCount { get; set; }
+    private DateTime CardShownAt { get; set; }
+    private double SessionAnswerSeconds { get; set; }
+    private int AnswerCount { get; set; }
+    private double LastAnswerSecs { get; set; }
+    private System.Threading.Timer? QuizTimer { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -297,6 +305,34 @@ else
     {
         Marks = Flashcards.GetTelcMarks();
     }
+
+    private static string FmtSecs(double s)
+    {
+        var t = TimeSpan.FromSeconds(Math.Max(0, s));
+        return t.TotalHours >= 1
+            ? $"{(int)t.TotalHours}:{(int)t.Minutes:00}:{(int)t.Seconds:00}"
+            : $"{(int)t.TotalMinutes}:{(int)t.Seconds:00}";
+    }
+
+    private string ElapsedText()
+    {
+        var s = QuizChecked ? LastAnswerSecs : Math.Max(0, (DateTime.UtcNow - CardShownAt).TotalSeconds);
+        return FmtSecs(s);
+    }
+
+    private void StartQuizTimer()
+    {
+        StopQuizTimer();
+        QuizTimer = new System.Threading.Timer(_ => InvokeAsync(StateHasChanged), null, 1000, 1000);
+    }
+
+    private void StopQuizTimer()
+    {
+        try { QuizTimer?.Dispose(); } catch { }
+        QuizTimer = null;
+    }
+
+    public void Dispose() => StopQuizTimer();
 
     private static readonly List<string> TelcTopics = new()
     {
@@ -463,6 +499,9 @@ else
         QuizTexts.Clear();
         QuizFinished = false;
         IsQuizActive = true;
+        SessionAnswerSeconds = 0;
+        AnswerCount = 0;
+        StartQuizTimer();
     }
 
     private int CurIdx => Hist[hip];
@@ -471,6 +510,8 @@ else
     {
         QuizInput = QuizTexts.GetValueOrDefault(CurIdx, string.Empty);
         QuizChecked = false;
+        LastAnswerSecs = 0;
+        CardShownAt = DateTime.UtcNow;
     }
 
     private void PrevQuiz()
@@ -531,6 +572,9 @@ else
         QuizTexts[Hist[hip]] = QuizInput;
         (CorrectParts, UserParts, QuizExact) = DiffSentences(card.De, QuizInput);
         QuizChecked = true;
+        LastAnswerSecs = Math.Max(0, (DateTime.UtcNow - CardShownAt).TotalSeconds);
+        SessionAnswerSeconds += LastAnswerSecs;
+        AnswerCount++;
         if (QuizExact)
         {
             // Точный ответ: засчитываем сразу как ✓✓ (FSRS-оценка 4).
@@ -555,6 +599,9 @@ else
             .Select(w => (w, false)).ToList();
         QuizExact = false;
         QuizChecked = true;
+        LastAnswerSecs = Math.Max(0, (DateTime.UtcNow - CardShownAt).TotalSeconds);
+        SessionAnswerSeconds += LastAnswerSecs;
+        AnswerCount++;
         RecordMistake(Hist[hip]);
     }
 
@@ -604,6 +651,7 @@ else
         {
             IsQuizActive = false;
             QuizFinished = true;
+            StopQuizTimer();
             return;
         }
         var next = QuizQueue[0];
@@ -615,12 +663,14 @@ else
 
     private void EndQuiz()
     {
+        StopQuizTimer();
         IsQuizActive = false;
         QuizFinished = false;
     }
 
     private void BackToSetup()
     {
+        StopQuizTimer();
         QuizFinished = false;
         IsQuizActive = false;
     }
