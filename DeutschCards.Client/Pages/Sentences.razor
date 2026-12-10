@@ -165,6 +165,7 @@ else
                         <textarea class="form-control" rows="3" placeholder="Напишите перевод на немецком… (Enter — проверить)"
                                   @bind="QuizInput" @bind:event="oninput"
                                   @onkeydown="OnQuizKeyDown" @onkeydown:preventDefault="BlockEnter"></textarea>
+                        <div class="form-text">Умлауты можно не вводить: a = ä, o = ö, u = ü, ss = ß</div>
                         <div class="mt-3">
                             <button class="btn btn-primary w-100" disabled="@string.IsNullOrWhiteSpace(QuizInput)"
                                     @onclick="CheckQuizAnswer">Проверить</button>
@@ -525,11 +526,21 @@ else
 
     private static string NormWord(string w)
     {
+        // Для сверки умлауты приравниваем к обычным буквам (их нет на клавиатуре):
+        // ä→a, ö→o, ü→u, ß→ss. На отображение не влияет — там оригинальный текст.
         var sb = new System.Text.StringBuilder(w.Length);
         foreach (var ch in w.ToLowerInvariant())
         {
-            if (char.IsLetterOrDigit(ch) || ch == 'ß' || ch == 'ä' || ch == 'ö' || ch == 'ü')
-                sb.Append(ch);
+            switch (ch)
+            {
+                case 'ä': sb.Append('a'); break;
+                case 'ö': sb.Append('o'); break;
+                case 'ü': sb.Append('u'); break;
+                case 'ß': sb.Append("ss"); break;
+                default:
+                    if (char.IsLetterOrDigit(ch)) sb.Append(ch);
+                    break;
+            }
         }
         return sb.ToString();
     }
