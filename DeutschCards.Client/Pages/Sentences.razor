@@ -83,7 +83,8 @@ else
                 <p class="text-muted small mb-3">
                     Направление одно: русский → немецкий. К повторению:
                     <strong>@DueCount("rude")</strong> из @AllCards.Count ·
-                    зрелых: <strong>@MatureCount</strong> · ★ <strong>@PriorityCount</strong>
+                    зрелых: <strong>@MatureCount</strong> · ★ <strong>@PriorityCount</strong><br />
+                    Карточки крутятся, пока не ответишь точно: ошибся — вернётся позже в этой же сессии.
                 </p>
                 <div class="form-check mb-2">
                     <input class="form-check-input" type="checkbox" id="onlyUnknown" @bind="OnlyUnknown" />
@@ -129,19 +130,19 @@ else
             </div>
         </div>
     }
-    else if (IsQuizActive && QuizIndex < QuizCards.Count)
+    else if (IsQuizActive && Hist.Count > 0)
     {
-        var card = QuizCards[QuizIndex];
+        var card = QuizCards[Hist[hip]];
 
         <div class="mx-auto" style="max-width: 620px;">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="fw-semibold text-secondary">Предложение @(QuizIndex + 1) из @QuizCards.Count</span>
+                <span class="fw-semibold text-secondary">Готово @DoneSet.Count из @QuizCards.Count</span>
                 <div class="d-flex gap-1">
-                    <button class="btn btn-sm btn-outline-secondary" disabled="@(QuizIndex == 0)"
+                    <button class="btn btn-sm btn-outline-secondary" disabled="@(hip == 0)"
                             title="Вернуться и изменить ответ" @onclick="PrevQuiz">← Назад</button>
-                    <button class="btn btn-sm @(IsPriority(QuizKey(QuizCards[QuizIndex])) ? "btn-warning" : "btn-outline-secondary")"
+                    <button class="btn btn-sm @(IsPriority(QuizKey(QuizCards[Hist[hip]])) ? "btn-warning" : "btn-outline-secondary")"
                             title="Приоритет для повторения" @onclick="ToggleQuizPriority">
-                        @(IsPriority(QuizKey(QuizCards[QuizIndex])) ? "★" : "☆")
+                        @(IsPriority(QuizKey(QuizCards[Hist[hip]])) ? "★" : "☆")
                     </button>
                     <button class="btn btn-sm btn-outline-secondary" @onclick="EndQuiz">Выйти</button>
                 </div>
@@ -149,7 +150,7 @@ else
 
             <div class="progress mb-4" style="height: 6px;">
                 <div class="progress-bar" role="progressbar"
-                     style="width: @(((QuizIndex + 1) * 100) / QuizCards.Count)%"></div>
+                     style="width: @((DoneSet.Count * 100) / Math.Max(1, QuizCards.Count))%"></div>
             </div>
 
             <div class="card shadow-sm border-0 mb-3">
@@ -172,7 +173,7 @@ else
                         @if (QuizExact)
                         {
                             <div class="alert alert-success py-2 mb-3">Точно! Так и есть: <strong>@card.De</strong></div>
-                            <button class="btn btn-success w-100" @onclick="() => GradeAnswer(3)">Дальше →</button>
+                            <button class="btn btn-success w-100" @onclick="CompleteCurrent">Дальше →</button>
                         }
                         else
                         {
@@ -197,13 +198,8 @@ else
                                     </div>
                                 </div>
                             }
-                            <div class="small text-muted mb-2">Зелёное — совпало, красное — ошибка или лишнее. Оцените себя:</div>
-                            <div class="d-grid gap-2">
-                                <button class="btn btn-danger" @onclick="() => GradeAnswer(0)">✕ Не знаю</button>
-                                <button class="btn btn-warning" @onclick="() => GradeAnswer(1)">~ С трудом вспоминаю</button>
-                                <button class="btn btn-info" @onclick="() => GradeAnswer(2)">✓ Почти уверенно</button>
-                                <button class="btn btn-success" @onclick="() => GradeAnswer(3)">✓✓ Знаю уверенно</button>
-                            </div>
+                            <div class="small text-muted mb-2">Зелёное — совпало, красное — ошибка или лишнее. Карточка вернётся на повторение:</div>
+                            <button class="btn btn-primary w-100" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
                         }
                     }
                 </div>
@@ -213,15 +209,17 @@ else
     else
     {
         var total = QuizCards.Count;
-        var g3 = QuizAnswers.Values.Count(v => v == 3);
-        var g2 = QuizAnswers.Values.Count(v => v == 2);
-        var g1 = QuizAnswers.Values.Count(v => v == 1);
-        var g0 = QuizAnswers.Values.Count(v => v == 0);
-        var wrong = QuizCards.Select((c, i) => (c, i)).Where(t => QuizAnswers.GetValueOrDefault(t.i) <= 1).ToList();
+        var g3 = GradeEvents.Count(v => v == 3);
+        var g2 = GradeEvents.Count(v => v == 2);
+        var g1 = GradeEvents.Count(v => v == 1);
+        var g0 = GradeEvents.Count(v => v == 0);
+        var wrong = HadMistake.OrderBy(i => i).Select(i => (c: QuizCards[i], i)).ToList();
 
         <div class="card shadow-sm border-0 mx-auto text-center p-5" style="max-width: 620px;">
-            <h3 class="mb-2">Результат проверки</h3>
-            <div class="display-5 my-3 @((g3 + g2) * 2 >= total ? "text-success" : "text-danger")">@(g3 + g2) / @total</div>
+            <h3 class="mb-2">Всё точно! Сессия пройдена</h3>
+            <div class="display-5 my-3 @(MistakeCount == 0 ? "text-success" : "text-primary")">
+                @(MistakeCount == 0 ? "без ошибок" : $"ошибок: {MistakeCount}")
+            </div>
             <div class="small text-muted mb-3">✓✓ @g3 · ✓ @g2 · ~ @g1 · ✕ @g0</div>
             @if (wrong.Count > 0)
             {
@@ -232,7 +230,7 @@ else
                         <div class="border rounded p-2 mb-1 small">
                             <div><span class="fw-semibold">@c.Ru</span></div>
                             <div class="text-muted">@c.De</div>
-                            @if (QuizTexts.TryGetValue(i, out var typed) && !string.IsNullOrWhiteSpace(typed))
+                            @if (FirstWrong.TryGetValue(i, out var typed) && !string.IsNullOrWhiteSpace(typed))
                             {
                                 <div class="text-danger">ваш вариант: @typed.Trim()</div>
                             }
@@ -270,14 +268,22 @@ else
     private bool IsQuizActive { get; set; }
     private bool QuizFinished { get; set; }
     private List<TelcCard> QuizCards { get; set; } = new();
-    private int QuizIndex { get; set; }
+    // Очередь «до точного ответа»: индексы карточек, оставшиеся в сессии.
+    private List<int> QuizQueue { get; set; } = new();
+    private HashSet<int> DoneSet { get; set; } = new();
+    // История показа для кнопки «Назад»: индексы карточек по порядку.
+    private List<int> Hist { get; set; } = new();
+    private int hip;
     private string QuizInput { get; set; } = string.Empty;
     private bool QuizChecked { get; set; }
     private bool QuizExact { get; set; }
     private List<(string Word, bool Ok)> CorrectParts { get; set; } = new();
     private List<(string Word, bool Ok)> UserParts { get; set; } = new();
-    private Dictionary<int, int> QuizAnswers { get; set; } = new();
     private Dictionary<int, string> QuizTexts { get; set; } = new();
+    private HashSet<int> HadMistake { get; set; } = new();
+    private Dictionary<int, string> FirstWrong { get; set; } = new();
+    private List<int> GradeEvents { get; set; } = new();
+    private int MistakeCount { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -325,9 +331,9 @@ else
 
     private void ToggleQuizPriority()
     {
-        if (QuizIndex >= 0 && QuizIndex < QuizCards.Count)
+        if (Hist.Count > 0)
         {
-            TogglePriority(QuizKey(QuizCards[QuizIndex]));
+            TogglePriority(QuizKey(QuizCards[Hist[hip]]));
         }
     }
 
@@ -443,22 +449,36 @@ else
             .ThenBy(x => x.R)
             .Take(Math.Clamp(QuizCount, 1, pool.Count))
             .Select(x => new TelcCard { De = x.Card.De, Ru = x.Card.Ru, Topics = [..x.Card.Topics] }).ToList();
-        QuizIndex = 0;
-        QuizInput = string.Empty;
-        QuizChecked = false;
-        QuizAnswers.Clear();
+        QuizQueue = Enumerable.Range(0, QuizCards.Count).ToList();
+        DoneSet.Clear();
+        HadMistake.Clear();
+        FirstWrong.Clear();
+        GradeEvents.Clear();
+        MistakeCount = 0;
+        Hist.Clear();
+        Hist.Add(QuizQueue[0]);
+        QuizQueue.RemoveAt(0);
+        hip = 0;
+        ShowCurrent();
         QuizTexts.Clear();
         QuizFinished = false;
         IsQuizActive = true;
     }
 
+    private int CurIdx => Hist[hip];
+
+    private void ShowCurrent()
+    {
+        QuizInput = QuizTexts.GetValueOrDefault(CurIdx, string.Empty);
+        QuizChecked = false;
+    }
+
     private void PrevQuiz()
     {
-        if (QuizIndex > 0)
+        if (hip > 0)
         {
-            QuizIndex--;
-            QuizInput = QuizTexts.GetValueOrDefault(QuizIndex, string.Empty);
-            QuizChecked = false;
+            hip--;
+            ShowCurrent();
         }
     }
 
@@ -472,10 +492,6 @@ else
         }
         return sb.ToString();
     }
-
-    private static string NormSentence(string s) =>
-        string.Join(" ", s.Split([' ', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries)
-            .Select(NormWord).Where(w => w.Length > 0));
 
     private static (List<(string Word, bool Ok)> correct, List<(string Word, bool Ok)> user, bool exact)
         DiffSentences(string correctRaw, string userRaw)
@@ -511,37 +527,90 @@ else
 
     private void CheckQuizAnswer()
     {
-        var card = QuizCards[QuizIndex];
-        QuizTexts[QuizIndex] = QuizInput;
+        var card = QuizCards[Hist[hip]];
+        QuizTexts[Hist[hip]] = QuizInput;
         (CorrectParts, UserParts, QuizExact) = DiffSentences(card.De, QuizInput);
         QuizChecked = true;
+        if (QuizExact)
+        {
+            // Точный ответ: засчитываем сразу как ✓✓ (FSRS-оценка 4).
+            GradeEvents.Add(3);
+            Flashcards.SetTelcGrade(QuizKey(card), QuizDirection, 4);
+            RefreshMarks();
+        }
+        else
+        {
+            // Промах: фиксируем ✕ (FSRS-оценка 1), карточка вернётся позже.
+            RecordMistake(Hist[hip]);
+        }
     }
 
     private void GiveUpQuiz()
     {
-        var card = QuizCards[QuizIndex];
-        QuizTexts[QuizIndex] = QuizInput;
+        var card = QuizCards[Hist[hip]];
+        QuizTexts[Hist[hip]] = QuizInput;
         CorrectParts = card.De.Split([' '], StringSplitOptions.RemoveEmptyEntries)
             .Select(w => (w, false)).ToList();
         UserParts = QuizInput.Split([' '], StringSplitOptions.RemoveEmptyEntries)
             .Select(w => (w, false)).ToList();
         QuizExact = false;
         QuizChecked = true;
+        RecordMistake(Hist[hip]);
     }
 
-    private void GradeAnswer(int grade)
+    private void RecordMistake(int idx)
     {
-        QuizAnswers[QuizIndex] = grade;
-        Flashcards.SetTelcGrade(QuizKey(QuizCards[QuizIndex]), QuizDirection, grade + 1);
+        RecordMistake(idx, QuizTexts.GetValueOrDefault(idx, string.Empty));
+    }
+
+    private void RecordMistake(int idx, string typed)
+    {
+        GradeEvents.Add(0);
+        MistakeCount++;
+        HadMistake.Add(idx);
+        FirstWrong.TryAdd(idx, typed);
+        Flashcards.SetTelcGrade(QuizKey(QuizCards[idx]), QuizDirection, 1);
         RefreshMarks();
-        QuizIndex++;
-        QuizInput = string.Empty;
-        QuizChecked = false;
-        if (QuizIndex >= QuizCards.Count)
+    }
+
+    private void AdvanceFromChecked()
+    {
+        if (QuizExact) CompleteCurrent();
+        else DeferCurrent();
+    }
+
+    private void CompleteCurrent()
+    {
+        // Точный ответ: карточка засчитана и из очереди убирается.
+        var cur = Hist[hip];
+        DoneSet.Add(cur);
+        QuizQueue.Remove(cur);
+        MoveToNext();
+    }
+
+    private void DeferCurrent()
+    {
+        // Промах: карточка уходит в конец очереди и вернётся позже в этой же сессии.
+        var cur = Hist[hip];
+        DoneSet.Remove(cur);
+        QuizQueue.Remove(cur);
+        QuizQueue.Add(cur);
+        MoveToNext();
+    }
+
+    private void MoveToNext()
+    {
+        if (QuizQueue.Count == 0)
         {
             IsQuizActive = false;
             QuizFinished = true;
+            return;
         }
+        var next = QuizQueue[0];
+        QuizQueue.RemoveAt(0);
+        Hist.Add(next);
+        hip = Hist.Count - 1;
+        ShowCurrent();
     }
 
     private void EndQuiz()
