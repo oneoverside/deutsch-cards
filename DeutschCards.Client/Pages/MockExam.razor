@@ -236,7 +236,7 @@ else if (Step >= 1 && Step <= 3)
                                        @bind="S1Inputs[f.Id]" @bind:event="oninput" disabled="@S1Checked" />
                                 @if (S1Checked && !IsS1Correct(f))
                                 {
-                                    <div class="form-text">Правильно: @string.Join(" / ", f.Antwort)</div>
+                                    <div class="form-text">Правильно: @string.Join(" / ", f.Antworten)</div>
                                 }
                             </div>
                         </div>
@@ -544,7 +544,7 @@ else if (Step == 5)
     private bool IsS1Correct(MockField f)
     {
         var v = NormAnswer(S1Inputs.TryGetValue(f.Id, out var x) ? x : string.Empty);
-        return f.Antwort.Any(a => v == NormAnswer(a));
+        return f.Antworten.Any(a => v == NormAnswer(a));
     }
 
     private int Schreiben1Score() => Exam!.SchreibenTeil1?.Felder.Count(IsS1Correct) ?? 0;

@@ -65,7 +65,7 @@ public class MockField
 {
     public string Id { get; set; } = string.Empty;
     public string Label { get; set; } = string.Empty;
-    public List<string> Antwort { get; set; } = new();
+    public List<string> Antworten { get; set; } = new();
 }
 
 public class MockWrite2
