@@ -48,31 +48,17 @@ else if (Step == 0)
                 <div class="card-body p-3">
                     <h6 class="card-title mb-1">Проверка с помощью ИИ <span class="text-muted fw-normal small">(необязательно)</span></h6>
                     <p class="text-muted small mb-2">
-                        Кнопки «Проверить с ИИ» отправляют текст напрямую из вашего браузера в OpenAI-совместимый API
-                        (например, OpenRouter — там есть бесплатные модели). Ключ хранится только в этом браузере.
+                        Просто вставьте ключ OpenCode — адрес API (opencode-go) и модель (Muse Ember 1.1) уже настроены.
+                        Ключ создаётся в <a href="https://opencode.ai/console" target="_blank" rel="noopener">Console → Personal API keys</a>
+                        и хранится только в этом браузере (сохраняется автоматически).
                         Для диктовки используется встроенное распознавание речи браузера (работает в Chrome и Edge).
                     </p>
-                    <div class="row g-2">
-                        <div class="col-12">
-                            <label class="form-label small mb-1">API-адрес (OpenAI-совместимый)</label>
-                            <input class="form-control form-control-sm" @bind="AiBaseUrl" @bind:event="oninput" placeholder="https://openrouter.ai/api/v1" />
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small mb-1">API-ключ</label>
-                            <input type="password" class="form-control form-control-sm" @bind="AiKey" @bind:event="oninput" placeholder="sk-or-…" autocomplete="off" />
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small mb-1">Модель</label>
-                            <input class="form-control form-control-sm" @bind="AiModel" @bind:event="oninput" placeholder="openai/gpt-4o-mini" />
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center gap-2 mt-2">
-                        <button class="btn btn-sm btn-outline-primary" @onclick="SaveAiSettings">Сохранить</button>
-                        @if (!string.IsNullOrWhiteSpace(AiSaveMsg))
-                        {
-                            <span class="small text-muted">@AiSaveMsg</span>
-                        }
-                    </div>
+                    <label class="form-label small mb-1">API-ключ OpenCode Go</label>
+                    <input type="password" class="form-control form-control-sm" @bind="AiKey" @bind:event="oninput" @bind:after="SaveAiSettings" placeholder="oc_sk_…" autocomplete="off" />
+                    @if (!string.IsNullOrWhiteSpace(AiSaveMsg))
+                    {
+                        <div class="small text-muted mt-1">@AiSaveMsg</div>
+                    }
                 </div>
             </div>
         </div>
@@ -638,10 +624,12 @@ else if (Step == 5)
     private string T2Text = string.Empty;
     private HashSet<string> ShowTranscript = new();
 
-    // --- Проверка с помощью ИИ (OpenAI-совместимый API, ключ только в этом браузере) ---
-    private string AiBaseUrl = "https://openrouter.ai/api/v1";
+    // --- Проверка с помощью ИИ (opencode-go, ключ только в этом браузере) ---
+    // Настройки прошиты: пользователю нужно вставить только ключ.
+    private const string AiApiBase = "https://opencode.ai/inference/go/openai/v1";
+    private const string AiModelId = "muse-ember-1.1-free";
+    private readonly string AiSessionId = "ses_" + Guid.NewGuid().ToString("N");
     private string AiKey = string.Empty;
-    private string AiModel = "openai/gpt-4o-mini";
     private string AiSaveMsg = string.Empty;
     private bool AiConfigured => !string.IsNullOrWhiteSpace(AiKey);
     private bool T2AiLoading = false;
@@ -674,10 +662,9 @@ else if (Step == 5)
             if (!string.IsNullOrWhiteSpace(s))
             {
                 using var doc = JsonDocument.Parse(s);
-                if (doc.RootElement.TryGetProperty("baseUrl", out var u)) AiBaseUrl = u.GetString() ?? AiBaseUrl;
+                // Старые настройки с адресом/моделью игнорируем: API и модель прошиты, нужен только ключ.
                 if (doc.RootElement.TryGetProperty("key", out var k)) AiKey = k.GetString() ?? string.Empty;
-                if (doc.RootElement.TryGetProperty("model", out var m)) AiModel = m.GetString() ?? AiModel;
-                if (AiConfigured) AiSaveMsg = "Настройки загружены.";
+                if (AiConfigured) AiSaveMsg = "Ключ загружен.";
             }
         }
         catch { }
@@ -804,9 +791,9 @@ else if (Step == 5)
     {
         try
         {
-            var json = JsonSerializer.Serialize(new { baseUrl = AiBaseUrl?.Trim(), key = AiKey?.Trim(), model = (AiModel ?? string.Empty).Trim() });
+            var json = JsonSerializer.Serialize(new { key = AiKey?.Trim() });
             await JS.InvokeVoidAsync("localStorage.setItem", "mock_ai_settings", json);
-            AiSaveMsg = "Сохранено в этом браузере.";
+            AiSaveMsg = string.IsNullOrWhiteSpace(AiKey) ? string.Empty : "Ключ сохранён в этом браузере.";
         }
         catch { AiSaveMsg = "Не удалось сохранить."; }
     }
@@ -884,7 +871,7 @@ else if (Step == 5)
     {
         var payload = new
         {
-            model = (AiModel ?? string.Empty).Trim(),
+            model = AiModelId,
             messages = new object[]
             {
                 new { role = "system", content = systemPrompt },
@@ -893,8 +880,9 @@ else if (Step == 5)
             temperature = 0.2,
             max_tokens = maxTokens
         };
-        using var req = new HttpRequestMessage(HttpMethod.Post, AiBaseUrl.TrimEnd('/') + "/chat/completions");
+        using var req = new HttpRequestMessage(HttpMethod.Post, AiApiBase + "/chat/completions");
         req.Headers.Add("Authorization", "Bearer " + (AiKey ?? string.Empty).Trim());
+        req.Headers.Add("x-opencode-session", AiSessionId);
         req.Headers.Add("Accept", "application/json");
         req.Content = JsonContent.Create(payload);
         using var resp = await Http.SendAsync(req);
