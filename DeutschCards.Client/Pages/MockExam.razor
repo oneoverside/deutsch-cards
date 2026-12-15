@@ -1,7 +1,10 @@
 @page "/mock"
 @using DeutschCards.Client.Models
 @using DeutschCards.Client.Services
+@using System.Text.Json
 @inject ClientFlashcardService Flashcards
+@inject IJSRuntime JS
+@inject HttpClient Http
 @implements IDisposable
 
 <PageTitle>Пробный экзамен telc A1</PageTitle>
@@ -40,6 +43,37 @@ else if (Step == 0)
             <div class="d-flex flex-wrap gap-2">
                 <button class="btn btn-primary btn-lg flex-grow-1" @onclick="StartWritten">Начать экзамен: Hören → Lesen → Schreiben</button>
                 <button class="btn btn-outline-secondary btn-lg" @onclick="() => Step = 4">Только Sprechen</button>
+            </div>
+            <div class="card mt-3 border">
+                <div class="card-body p-3">
+                    <h6 class="card-title mb-1">Проверка с помощью ИИ <span class="text-muted fw-normal small">(необязательно)</span></h6>
+                    <p class="text-muted small mb-2">
+                        Кнопки «Проверить с ИИ» отправляют текст напрямую из вашего браузера в OpenAI-совместимый API
+                        (например, OpenRouter — там есть бесплатные модели). Ключ хранится только в этом браузере.
+                        Для диктовки используется встроенное распознавание речи браузера (работает в Chrome и Edge).
+                    </p>
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label class="form-label small mb-1">API-адрес (OpenAI-совместимый)</label>
+                            <input class="form-control form-control-sm" @bind="AiBaseUrl" @bind:event="oninput" placeholder="https://openrouter.ai/api/v1" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small mb-1">API-ключ</label>
+                            <input type="password" class="form-control form-control-sm" @bind="AiKey" @bind:event="oninput" placeholder="sk-or-…" autocomplete="off" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small mb-1">Модель</label>
+                            <input class="form-control form-control-sm" @bind="AiModel" @bind:event="oninput" placeholder="openai/gpt-4o-mini" />
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mt-2">
+                        <button class="btn btn-sm btn-outline-primary" @onclick="SaveAiSettings">Сохранить</button>
+                        @if (!string.IsNullOrWhiteSpace(AiSaveMsg))
+                        {
+                            <span class="small text-muted">@AiSaveMsg</span>
+                        }
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -276,6 +310,37 @@ else if (Step >= 1 && Step <= 3)
                         Самооценка Teil 2: <strong>@T2Score() / 10</strong>
                         <span class="text-muted">(в реальном экзамене ставит Prüfer; орфография обычно не снижает балл, если ответ понятен)</span>
                     </div>
+                    <div class="d-grid gap-2 mt-3">
+                        <button class="btn btn-outline-primary" disabled="@(string.IsNullOrWhiteSpace(T2Text) || T2AiLoading || !AiConfigured)"
+                                @onclick="CheckSchreibenMitAi">
+                            @(T2AiLoading ? "ИИ проверяет…" : "Проверить письмо с помощью ИИ")
+                        </button>
+                        @if (!AiConfigured)
+                        {
+                            <div class="form-text">Укажите API-ключ в настройках ИИ на стартовом экране.</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(T2AiError))
+                        {
+                            <div class="alert alert-danger py-2 small mb-0">Ошибка ИИ: @T2AiError</div>
+                        }
+                        @if (T2AiResult != null)
+                        {
+                            <div class="alert alert-info text-start mb-0">
+                                <div class="fw-bold mb-1">Оценка ИИ: @T2AiResult.Score из @T2AiResult.Max</div>
+                                @if (T2AiResult.Corrections.Count > 0)
+                                {
+                                    <div class="small fw-semibold">Что поправить:</div>
+                                    <ul class="small mb-2 ps-3">
+                                        @foreach (var c in T2AiResult.Corrections)
+                                        {
+                                            <li><span class="text-danger text-decoration-line-through">@c.Original</span> → <strong>@c.Fixed</strong> <span class="text-muted">(@c.Why)</span></li>
+                                        }
+                                    </ul>
+                                }
+                                <div class="small mb-0">@T2AiResult.Comment</div>
+                            </div>
+                        }
+                    </div>
                 }
             </div>
         </div>
@@ -317,6 +382,45 @@ else if (Step == 4)
                     <button class="btn btn-primary" @onclick="() => StartSprech(sk1, 180)">Старт (3:00)</button>
                     <button class="btn btn-outline-secondary" @onclick="() => StopSprech(sk1)">Стоп</button>
                 </div>
+                <div class="text-start mt-2">
+                    <label class="form-label small fw-semibold">Что вы сказали (надиктуйте или впишите):</label>
+                    <textarea class="form-control" rows="3" placeholder="Ich heiße… Ich komme aus…"
+                              value="@(SprechText("sp1"))" @oninput='(e) => SetSprechText("sp1", e.Value?.ToString() ?? "")'></textarea>
+                    @if (!MicSupported)
+                    {
+                        <div class="form-text">Диктовка работает в Chrome и Edge. В других браузерах впишите текст вручную.</div>
+                    }
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <button class="btn btn-outline-secondary" disabled="@(!MicSupported || SprechAiLoading.Contains("sp1"))"
+                                @onclick='() => ToggleDictation("sp1")'>
+                            @(MicActiveKey == "sp1" ? "■ Стоп (идёт запись…)" : "Надиктовать")
+                        </button>
+                        <button class="btn btn-outline-primary" disabled="@(string.IsNullOrWhiteSpace(SprechText("sp1")) || SprechAiLoading.Contains("sp1") || !AiConfigured)"
+                                @onclick='() => CheckSprechenMitAi("sp1", "Teil 1: sich vorstellen (Name, Alter, Land, Wohnort, Sprachen, Beruf, Hobby; buchstabieren; Zahlen nennen)")'>
+                            @(SprechAiLoading.Contains("sp1") ? "ИИ проверяет…" : "Проверить с ИИ")
+                        </button>
+                    </div>
+                    @if (SprechAiErrors.TryGetValue("sp1", out var spErr1) && !string.IsNullOrWhiteSpace(spErr1))
+                    {
+                        <div class="alert alert-danger py-2 small mt-2 mb-0">Ошибка ИИ: @spErr1</div>
+                    }
+                    @if (SprechAiResults.TryGetValue("sp1", out var spRes1) && spRes1 != null)
+                    {
+                        <div class="alert alert-info text-start mt-2 mb-0">
+                            @if (spRes1.Corrections.Count > 0)
+                            {
+                                <div class="small fw-semibold">Что поправить:</div>
+                                <ul class="small mb-2 ps-3">
+                                    @foreach (var c in spRes1.Corrections)
+                                    {
+                                        <li><span class="text-danger text-decoration-line-through">@c.Original</span> → <strong>@c.Fixed</strong> <span class="text-muted">(@c.Why)</span></li>
+                                    }
+                                </ul>
+                            }
+                            <div class="small mb-0">@spRes1.Comment</div>
+                        </div>
+                    }
+                </div>
             </div>
         </div>
     }
@@ -334,6 +438,49 @@ else if (Step == 4)
                 <div class="d-flex justify-content-center gap-2 mb-3">
                     <button class="btn btn-primary" @onclick="() => StartSprech(sk2, 240)">Старт (4:00)</button>
                     <button class="btn btn-outline-secondary" @onclick="() => StopSprech(sk2)">Стоп</button>
+                </div>
+                <div class="text-start mt-2">
+                    <label class="form-label small fw-semibold">Что вы сказали партнёру (надиктуйте или впишите по-немецки):</label>
+                    <textarea class="form-control" rows="3" placeholder="Fragen und Antworten…"
+                              value="@(SprechText("sp2"))" @oninput='(e) => SetSprechText("sp2", e.Value?.ToString() ?? "")'></textarea>
+                    @if (!MicSupported)
+                    {
+                        <div class="form-text">Диктовка работает в Chrome и Edge. В других браузерах впишите текст вручную.</div>
+                    }
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <button class="btn btn-outline-secondary" disabled="@(!MicSupported || SprechAiLoading.Contains("sp2"))"
+                                @onclick='() => ToggleDictation("sp2")'>
+                            @(MicActiveKey == "sp2" ? "■ Стоп (идёт запись…)" : "Надиктовать")
+                        </button>
+                        <button class="btn btn-outline-primary" disabled="@(string.IsNullOrWhiteSpace(SprechText("sp2")) || SprechAiLoading.Contains("sp2") || !AiConfigured)"
+                                @onclick='() => CheckSprechenMitAi("sp2", "Teil 2: um Informationen bitten und Informationen geben (Fragen stellen und beantworten)")'>
+                            @(SprechAiLoading.Contains("sp2") ? "ИИ проверяет…" : "Проверить с ИИ")
+                        </button>
+                    </div>
+                    @if (!AiConfigured)
+                    {
+                        <div class="form-text">Укажите API-ключ в настройках ИИ на стартовом экране.</div>
+                    }
+                    @if (SprechAiErrors.TryGetValue("sp2", out var spErr2) && !string.IsNullOrWhiteSpace(spErr2))
+                    {
+                        <div class="alert alert-danger py-2 small mt-2 mb-0">Ошибка ИИ: @spErr2</div>
+                    }
+                    @if (SprechAiResults.TryGetValue("sp2", out var spRes2) && spRes2 != null)
+                    {
+                        <div class="alert alert-info text-start mt-2 mb-0">
+                            @if (spRes2.Corrections.Count > 0)
+                            {
+                                <div class="small fw-semibold">Что поправить:</div>
+                                <ul class="small mb-2 ps-3">
+                                    @foreach (var c in spRes2.Corrections)
+                                    {
+                                        <li><span class="text-danger text-decoration-line-through">@c.Original</span> → <strong>@c.Fixed</strong> <span class="text-muted">(@c.Why)</span></li>
+                                    }
+                                </ul>
+                            }
+                            <div class="small mb-0">@spRes2.Comment</div>
+                        </div>
+                    }
                 </div>
                 <div class="row g-3 mt-1 text-start">
                     @foreach (var k in Exam.SprechenTeil2.Karten)
@@ -364,6 +511,49 @@ else if (Step == 4)
                 <div class="d-flex justify-content-center gap-2 mb-3">
                     <button class="btn btn-primary" @onclick="() => StartSprech(sk3, 240)">Старт (4:00)</button>
                     <button class="btn btn-outline-secondary" @onclick="() => StopSprech(sk3)">Стоп</button>
+                </div>
+                <div class="text-start mt-2">
+                    <label class="form-label small fw-semibold">Ваши просьбы и ответы (надиктуйте или впишите по-немецки):</label>
+                    <textarea class="form-control" rows="3" placeholder="Geben Sie mir bitte… — Ja, gern…"
+                              value="@(SprechText("sp3"))" @oninput='(e) => SetSprechText("sp3", e.Value?.ToString() ?? "")'></textarea>
+                    @if (!MicSupported)
+                    {
+                        <div class="form-text">Диктовка работает в Chrome и Edge. В других браузерах впишите текст вручную.</div>
+                    }
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <button class="btn btn-outline-secondary" disabled="@(!MicSupported || SprechAiLoading.Contains("sp3"))"
+                                @onclick='() => ToggleDictation("sp3")'>
+                            @(MicActiveKey == "sp3" ? "■ Стоп (идёт запись…)" : "Надиктовать")
+                        </button>
+                        <button class="btn btn-outline-primary" disabled="@(string.IsNullOrWhiteSpace(SprechText("sp3")) || SprechAiLoading.Contains("sp3") || !AiConfigured)"
+                                @onclick='() => CheckSprechenMitAi("sp3", "Teil 3: Bitten formulieren und auf Bitten reagieren (сформулируйте 2-3 просьбы по картинкам и ответы на них)")'>
+                            @(SprechAiLoading.Contains("sp3") ? "ИИ проверяет…" : "Проверить с ИИ")
+                        </button>
+                    </div>
+                    @if (!AiConfigured)
+                    {
+                        <div class="form-text">Укажите API-ключ в настройках ИИ на стартовом экране.</div>
+                    }
+                    @if (SprechAiErrors.TryGetValue("sp3", out var spErr3) && !string.IsNullOrWhiteSpace(spErr3))
+                    {
+                        <div class="alert alert-danger py-2 small mt-2 mb-0">Ошибка ИИ: @spErr3</div>
+                    }
+                    @if (SprechAiResults.TryGetValue("sp3", out var spRes3) && spRes3 != null)
+                    {
+                        <div class="alert alert-info text-start mt-2 mb-0">
+                            @if (spRes3.Corrections.Count > 0)
+                            {
+                                <div class="small fw-semibold">Что поправить:</div>
+                                <ul class="small mb-2 ps-3">
+                                    @foreach (var c in spRes3.Corrections)
+                                    {
+                                        <li><span class="text-danger text-decoration-line-through">@c.Original</span> → <strong>@c.Fixed</strong> <span class="text-muted">(@c.Why)</span></li>
+                                    }
+                                </ul>
+                            }
+                            <div class="small mb-0">@spRes3.Comment</div>
+                        </div>
+                    }
                 </div>
                 <div class="row g-3 mt-1">
                     @foreach (var k in Exam.SprechenTeil3.Karten)
@@ -448,6 +638,23 @@ else if (Step == 5)
     private string T2Text = string.Empty;
     private HashSet<string> ShowTranscript = new();
 
+    // --- Проверка с помощью ИИ (OpenAI-совместимый API, ключ только в этом браузере) ---
+    private string AiBaseUrl = "https://openrouter.ai/api/v1";
+    private string AiKey = string.Empty;
+    private string AiModel = "openai/gpt-4o-mini";
+    private string AiSaveMsg = string.Empty;
+    private bool AiConfigured => !string.IsNullOrWhiteSpace(AiKey);
+    private bool T2AiLoading = false;
+    private string T2AiError = string.Empty;
+    private AiCheckResult? T2AiResult;
+    private Dictionary<string, string> SprechTexts = new();
+    private Dictionary<string, AiCheckResult?> SprechAiResults = new();
+    private Dictionary<string, string> SprechAiErrors = new();
+    private HashSet<string> SprechAiLoading = new();
+    private string? MicActiveKey;
+    private bool MicSupported = false;
+    private DotNetObjectReference<MockExam>? DotNetRef;
+
     private int ExamSecondsLeft = 45 * 60;
     private bool ExamStarted = false;
     private System.Threading.Timer? TickTimer;
@@ -460,6 +667,22 @@ else if (Step == 5)
         if (Exam?.SchreibenTeil1 != null)
             foreach (var f in Exam.SchreibenTeil1.Felder)
                 S1Inputs.TryAdd(f.Id, string.Empty);
+        DotNetRef = DotNetObjectReference.Create(this);
+        try
+        {
+            var s = await JS.InvokeAsync<string?>("localStorage.getItem", "mock_ai_settings");
+            if (!string.IsNullOrWhiteSpace(s))
+            {
+                using var doc = JsonDocument.Parse(s);
+                if (doc.RootElement.TryGetProperty("baseUrl", out var u)) AiBaseUrl = u.GetString() ?? AiBaseUrl;
+                if (doc.RootElement.TryGetProperty("key", out var k)) AiKey = k.GetString() ?? string.Empty;
+                if (doc.RootElement.TryGetProperty("model", out var m)) AiModel = m.GetString() ?? AiModel;
+                if (AiConfigured) AiSaveMsg = "Настройки загружены.";
+            }
+        }
+        catch { }
+        try { MicSupported = await JS.InvokeAsync<bool>("telcSpeech.isSupported"); }
+        catch { MicSupported = false; }
     }
 
     private string FmtTime(int totalSeconds)
@@ -493,7 +716,11 @@ else if (Step == 5)
         TickTimer = null;
     }
 
-    public void Dispose() => StopTick();
+    public void Dispose()
+    {
+        StopTick();
+        try { DotNetRef?.Dispose(); } catch { }
+    }
 
     private void StartWritten()
     {
@@ -573,12 +800,193 @@ else if (Step == 5)
         if (SprechRunning == key) SprechRunning = null;
     }
 
+    private async Task SaveAiSettings()
+    {
+        try
+        {
+            var json = JsonSerializer.Serialize(new { baseUrl = AiBaseUrl?.Trim(), key = AiKey?.Trim(), model = (AiModel ?? string.Empty).Trim() });
+            await JS.InvokeVoidAsync("localStorage.setItem", "mock_ai_settings", json);
+            AiSaveMsg = "Сохранено в этом браузере.";
+        }
+        catch { AiSaveMsg = "Не удалось сохранить."; }
+    }
+
+    private string SprechText(string key) => SprechTexts.TryGetValue(key, out var v) ? v : string.Empty;
+    private void SetSprechText(string key, string value) => SprechTexts[key] = value ?? string.Empty;
+
+    private async Task ToggleDictation(string key)
+    {
+        if (DotNetRef == null) return;
+        if (MicActiveKey == key)
+        {
+            await JS.InvokeVoidAsync("telcSpeech.stop");
+            return;
+        }
+        try
+        {
+            await JS.InvokeVoidAsync("telcSpeech.toggle", DotNetRef, key, "de-DE");
+        }
+        catch { MicActiveKey = null; }
+    }
+
+    [JSInvokable]
+    public Task OnSpeechResult(string key, string finalText, string interimText)
+    {
+        MicActiveKey = key;
+        if (!string.IsNullOrWhiteSpace(finalText))
+        {
+            var cur = SprechText(key);
+            SprechTexts[key] = (string.IsNullOrWhiteSpace(cur) ? "" : cur.TrimEnd() + " ") + finalText.Trim();
+        }
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    [JSInvokable]
+    public Task OnSpeechError(string key, string error)
+    {
+        MicActiveKey = null;
+        SprechAiErrors[key] = error switch
+        {
+            "not-allowed" or "service-not-allowed" => "Нет доступа к микрофону. Разрешите доступ в браузере.",
+            "no-speech" => "Ничего не услышано — попробуйте ещё раз, говорите чётко.",
+            "audio-capture" => "Микрофон не найден.",
+            _ => "Распознавание остановлено (" + error + "). Можно вписать текст вручную."
+        };
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    [JSInvokable]
+    public Task OnSpeechEnd(string key)
+    {
+        if (MicActiveKey == key) MicActiveKey = null;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private sealed class AiCorrection
+    {
+        public string Original { get; set; } = string.Empty;
+        public string Fixed { get; set; } = string.Empty;
+        public string Why { get; set; } = string.Empty;
+    }
+
+    private sealed class AiCheckResult
+    {
+        public double Score { get; set; }
+        public double Max { get; set; }
+        public List<AiCorrection> Corrections { get; set; } = new();
+        public string Comment { get; set; } = string.Empty;
+    }
+
+    private async Task<AiCheckResult?> AskAiAsync(string systemPrompt, string userPrompt, int maxTokens = 800)
+    {
+        var payload = new
+        {
+            model = (AiModel ?? string.Empty).Trim(),
+            messages = new object[]
+            {
+                new { role = "system", content = systemPrompt },
+                new { role = "user", content = userPrompt }
+            },
+            temperature = 0.2,
+            max_tokens = maxTokens
+        };
+        using var req = new HttpRequestMessage(HttpMethod.Post, AiBaseUrl.TrimEnd('/') + "/chat/completions");
+        req.Headers.Add("Authorization", "Bearer " + (AiKey ?? string.Empty).Trim());
+        req.Headers.Add("Accept", "application/json");
+        req.Content = JsonContent.Create(payload);
+        using var resp = await Http.SendAsync(req);
+        var body = await resp.Content.ReadAsStringAsync();
+        if (!resp.IsSuccessStatusCode)
+            throw new InvalidOperationException($"API {(int)resp.StatusCode}: {body.Trim().Substring(0, Math.Min(200, body.Trim().Length))}");
+        using var doc = JsonDocument.Parse(body);
+        var content = doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? string.Empty;
+        return ParseAiJson(content);
+    }
+
+    private static AiCheckResult ParseAiJson(string content)
+    {
+        var start = content.IndexOf('{');
+        var end = content.LastIndexOf('}');
+        if (start < 0 || end <= start)
+            return new AiCheckResult { Comment = content.Trim() };
+        try
+        {
+            using var doc = JsonDocument.Parse(content.Substring(start, end - start + 1));
+            var root = doc.RootElement;
+            var res = new AiCheckResult();
+            if (root.TryGetProperty("score", out var s)) res.Score = s.GetDouble();
+            if (root.TryGetProperty("max", out var m)) res.Max = m.GetDouble();
+            if (root.TryGetProperty("comment", out var c)) res.Comment = c.GetString() ?? string.Empty;
+            if (root.TryGetProperty("corrections", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var el in arr.EnumerateArray())
+                {
+                    var corr = new AiCorrection();
+                    if (el.TryGetProperty("original", out var o)) corr.Original = o.GetString() ?? string.Empty;
+                    if (el.TryGetProperty("fixed", out var fx)) corr.Fixed = fx.GetString() ?? string.Empty;
+                    if (el.TryGetProperty("why", out var w)) corr.Why = w.GetString() ?? string.Empty;
+                    res.Corrections.Add(corr);
+                }
+            }
+            if (string.IsNullOrWhiteSpace(res.Comment)) res.Comment = content.Trim();
+            return res;
+        }
+        catch
+        {
+            return new AiCheckResult { Comment = content.Trim() };
+        }
+    }
+
+    private async Task CheckSchreibenMitAi()
+    {
+        T2AiError = string.Empty;
+        T2AiResult = null;
+        if (!AiConfigured) { T2AiError = "Укажите API-ключ в настройках ИИ."; return; }
+        if (string.IsNullOrWhiteSpace(T2Text)) return;
+        T2AiLoading = true;
+        try
+        {
+            var aufgabe = Exam?.SchreibenTeil2?.Anweisung ?? "Brief an die Touristeninformation in Dresden schreiben.";
+            T2AiResult = await AskAiAsync(
+                "Du bist Prüfer für die telc Deutsch A1 Prüfung (Start Deutsch 1), Teil Schreiben. Antworte AUSSCHLIESSLICH mit gültigem JSON, ohne Markdown, ohne Erklärungen außerhalb des JSON. Format: {\"score\": Zahl 0-10, \"max\": 10, \"corrections\": [{\"original\": \"Fehlerstelle\", \"fixed\": \"Korrektur\", \"why\": \"kurze Erklärung auf Russisch\"}], \"comment\": \"kurzes freundliches Fazit auf Russisch (2-3 Sätze): was gut ist, woran arbeiten\"}. Bewerte wie ein telc-Prüfer: Inhalt (Aufgabe erfüllt?), kommunikative Gestaltung (Anrede, Gruß, Formeln). Rechtschreibung ist zweitrangig, solange der Text verständlich ist.",
+                $"Aufgabe: {aufgabe}\n\nText des Teilnehmers (Niveau A1, circa 30 Wörter erwartet):\n{T2Text.Trim()}");
+            if (T2AiResult != null && T2AiResult.Max <= 0) T2AiResult.Max = 10;
+        }
+        catch (Exception ex) { T2AiError = ex.Message; }
+        finally { T2AiLoading = false; }
+    }
+
+    private async Task CheckSprechenMitAi(string key, string aufgabe)
+    {
+        if (!AiConfigured) { SprechAiErrors[key] = "Укажите API-ключ в настройках ИИ."; return; }
+        var text = SprechText(key);
+        if (string.IsNullOrWhiteSpace(text)) return;
+        SprechAiErrors.Remove(key);
+        SprechAiLoading.Add(key);
+        try
+        {
+            var res = await AskAiAsync(
+                "Du bist Prüfer für die telc Deutsch A1 Prüfung (Start Deutsch 1), Teil Sprechen. Der Text ist eine (möglicherweise fehlerhafte) Transkription gesprochener Sprache auf A1-Niveau. Antworte AUSSCHLIESSLICH mit gültigem JSON, ohne Markdown, ohne Erklärungen außerhalb des JSON. Format: {\"score\": 0, \"max\": 0, \"corrections\": [{\"original\": \"Fehlerstelle\", \"fixed\": \"Korrektur\", \"why\": \"kurze Erklärung auf Russisch\"}], \"comment\": \"kurzes freundliches Fazit auf Russisch (2-3 Sätze): Aufgabe erfüllt? Was gut ist, woran arbeiten (Wortschatz, einfache Sätze, Höflichkeitsformen)\"}. Hinweis: Aussprache kannst du aus Text NICHT beurteilen — schreibe dazu nichts, bewerte nur Inhalt, Wortschatz und Grammatik. Transkriptionsfehler durch Spracherkennung (falsche Wortgrenzen) nicht als Fehler des Lerners werten, wenn der Sinn stimmt.",
+                $"Aufgabe: {aufgabe}\n\nGesagter Text des Teilnehmers (Transkript):\n{text.Trim()}",
+                600);
+            SprechAiResults[key] = res;
+        }
+        catch (Exception ex) { SprechAiErrors[key] = ex.Message; }
+        finally { SprechAiLoading.Remove(key); }
+    }
+
     private void RestartExam()
     {
         HAns.Clear(); LAns.Clear();
         HoerenChecked.Clear(); LesenChecked.Clear();
         S1Inputs.Clear(); S1Checked = false;
         T2Scores.Clear(); T2Text = string.Empty;
+        T2AiResult = null; T2AiError = string.Empty;
+        SprechTexts.Clear(); SprechAiResults.Clear(); SprechAiErrors.Clear(); SprechAiLoading.Clear();
+        MicActiveKey = null;
         ShowTranscript.Clear();
         SprechLeft.Clear(); SprechRunning = null;
         ExamStarted = false;
