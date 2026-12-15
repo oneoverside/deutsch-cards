@@ -457,6 +457,9 @@ else if (Step == 5)
     protected override async Task OnInitializedAsync()
     {
         Exam = await Flashcards.GetMockExamAsync();
+        if (Exam?.SchreibenTeil1 != null)
+            foreach (var f in Exam.SchreibenTeil1.Felder)
+                S1Inputs.TryAdd(f.Id, string.Empty);
     }
 
     private string FmtTime(int totalSeconds)
