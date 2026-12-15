@@ -1,0 +1,553 @@
+{
+ "info": {
+  "title": "telc Deutsch A1 (Start Deutsch 1) — Übungstest 1",
+  "source": "Offizieller kostenloser Modelltest der telc gGmbH (Übungstest 1). Fragen, Texte und Hördateien: © telc gGmbH.",
+  "totalPoints": 60,
+  "passPoints": 36,
+  "schriftlich": {
+   "hoeren": 15,
+   "lesen": 15,
+   "schreiben": 15
+  },
+  "muendlich": 15,
+  "grades": [
+   {
+    "min": 54,
+    "label": "sehr gut"
+   },
+   {
+    "min": 48,
+    "label": "gut"
+   },
+   {
+    "min": 42,
+    "label": "befriedigend"
+   },
+   {
+    "min": 36,
+    "label": "ausreichend"
+   },
+   {
+    "min": 0,
+    "label": "teilgenommen (nicht bestanden)"
+   }
+  ]
+ },
+ "hoeren": [
+  {
+   "id": "H1",
+   "teil": 1,
+   "plays": 2,
+   "frage": "Was kostet der Pullover?",
+   "options": [
+    "30,00 €",
+    "95,00 €",
+    "19,95 €"
+   ],
+   "answer": "c",
+   "audio": "audio/mock-a1/h01.mp3",
+   "transcript": "Kunde: Entschuldigung, was kostet dieser Pullover jetzt? Da steht 30 Prozent billiger. / Verkäuferin: Einen Moment bitte … neunzehn fünfundneunzig. / Kunde: 19,95 Euro? / Verkäuferin: Ja. Euro natürlich. / Kunde: Hm … ok, den nehme ich."
+  },
+  {
+   "id": "H2",
+   "teil": 1,
+   "plays": 2,
+   "frage": "Wie spät ist es?",
+   "options": [
+    "15.00 Uhr",
+    "Gleich 17.00 Uhr",
+    "16.30 Uhr"
+   ],
+   "answer": "b",
+   "audio": "audio/mock-a1/h02.mp3",
+   "transcript": "Passant: Entschuldigen Sie bitte. / Passantin: Ja bitte. / Passant: Haben Sie eine Uhr? Wie spät ist es bitte? / Passantin: Ja – jetzt ist es gleich 5. / Passant: Was, schon 5? Vielen Dank. Wiedersehen."
+  },
+  {
+   "id": "H3",
+   "teil": 1,
+   "plays": 2,
+   "frage": "Was isst die Frau im Restaurant?",
+   "options": [
+    "Pommes",
+    "Fisch",
+    "Wurst"
+   ],
+   "answer": "a",
+   "audio": "audio/mock-a1/h03.mp3",
+   "transcript": "Ober: Was wünschen Sie bitte? / Gast: Ich hätte gern die Salatplatte und ein … / Ober: Entschuldigung, die Salatplatte ist leider aus, aber die Bratwurst kann ich Ihnen empfehlen … ganz frisch heute. / Gast: Nein danke … ich esse kein Fleisch. Gibt es etwas ohne Fleisch? / Ober: Ja … nicht mehr viel: Fisch oder … Pommes. / Gast: Fisch … hm … Tja, dann wohl Pommes."
+  },
+  {
+   "id": "H4",
+   "teil": 1,
+   "plays": 2,
+   "frage": "In welche Klasse geht Frau Hegers Sohn?",
+   "options": [
+    "9b",
+    "3a",
+    "4a"
+   ],
+   "answer": "b",
+   "audio": "audio/mock-a1/h04.mp3",
+   "transcript": "Kollege: Haben Sie Kinder, Frau Heger? / Kollegin: Ja, einen Sohn. / Kollege: Und wie alt ist er? / Kollegin: Neun Jahre … seit gestern. / Kollege: Ah, dann geht er ja schon zur Schule? / Kollegin: Ja klar, schon in die dritte Klasse."
+  },
+  {
+   "id": "H5",
+   "teil": 1,
+   "plays": 2,
+   "frage": "Wie kommt die Frau in den 2. Stock?",
+   "options": [
+    "Mit dem Aufzug",
+    "Auf der Treppe um die Ecke",
+    "Mit der Rolltreppe"
+   ],
+   "answer": "a",
+   "audio": "audio/mock-a1/h05.mp3",
+   "transcript": "Kundin: Entschuldigen Sie, wie komme ich denn hier in den zweiten Stock? Die Rolltreppe da vorn ist kaputt. / Verkäuferin: Da gehen Sie hier rechts um die Ecke und nehmen den Aufzug. / Kundin: Um die Ecke rechts. Danke."
+  },
+  {
+   "id": "H6",
+   "teil": 1,
+   "plays": 2,
+   "frage": "Wohin fährt Herr Albers?",
+   "options": [
+    "In Urlaub ans Meer",
+    "Zur Arbeit",
+    "Zur Familie"
+   ],
+   "answer": "c",
+   "audio": "audio/mock-a1/h06.mp3",
+   "transcript": "Kollegin: Guten Morgen, Herr Albers. So früh schon bei der Arbeit? / Kollege: Ja, ich habe noch viel zu tun. Morgen fahre ich doch für 3 Wochen weg. / Kollegin: Ach ja, das hab’ ich vergessen. Wohin fahren Sie denn? / Kollege: Zu meinen Verwandten nach Polen. / Kollegin: Na dann … schöne Zeit."
+  },
+  {
+   "id": "H7",
+   "teil": 2,
+   "plays": 1,
+   "frage": "Die Kunden sollen die Weihnachtsfeier besuchen.",
+   "options": null,
+   "answer": false,
+   "audio": "audio/mock-a1/h07.mp3",
+   "transcript": "Liebe Kunden, zu Weihnachten bieten wir Ihnen Superpreise an … z. B. erstklassiger italienischer Weißwein für 12 Euro 78 die Flasche oder exklusiver argentinischer Rotwein für 9 Euro 68. Besuchen Sie uns im 3. Stock. Frohe Weihnachten."
+  },
+  {
+   "id": "H8",
+   "teil": 2,
+   "plays": 1,
+   "frage": "Die Fahrgäste sollen sich im Restaurant treffen.",
+   "options": null,
+   "answer": false,
+   "audio": "audio/mock-a1/h08.mp3",
+   "transcript": "Liebe Fahrgäste. Wir sind kurz vor Würzburg. Sicherlich haben Sie schon Hunger. An der nächsten Raststätte halten wir für eine Stunde. Wir treffen uns wieder um halb eins Uhr am Bus, aber bitte pünktlich sein."
+  },
+  {
+   "id": "H9",
+   "teil": 2,
+   "plays": 1,
+   "frage": "Die Fahrgäste sollen im Bus bleiben.",
+   "options": null,
+   "answer": true,
+   "audio": "audio/mock-a1/h09.mp3",
+   "transcript": "Liebe Fahrgäste! Bitte beachten Sie: Das ist ein außerplanmäßiger Halt. Bitte hier nicht aussteigen. In ein paar Minuten erreichen wir den Bahnhof Bonn – Bad Godesberg."
+  },
+  {
+   "id": "H10",
+   "teil": 2,
+   "plays": 1,
+   "frage": "Der Herr soll sofort zum Schalter kommen.",
+   "options": null,
+   "answer": true,
+   "audio": "audio/mock-a1/h10.mp3",
+   "transcript": "Herr Stefan Janda gebucht auf dem Flug LH 737 nach Warschau wird zum Schalter F 7 gebeten. Der Flug wird in ein paar Minuten geschlossen. Herr Janda gebucht nach Warschau bitte nach F 7."
+  },
+  {
+   "id": "H11",
+   "teil": 3,
+   "plays": 2,
+   "frage": "Die Nummer ist:",
+   "options": [
+    "118 33",
+    "118 83",
+    "128 33"
+   ],
+   "answer": "c",
+   "audio": "audio/mock-a1/h11.mp3",
+   "transcript": "Telefonansagedienst der deutschen Telekom. Die Rufnummer des Teilnehmers hat sich geändert. Bitte rufen Sie die Telefonauskunft an unter 1 2 8 33."
+  },
+  {
+   "id": "H12",
+   "teil": 3,
+   "plays": 2,
+   "frage": "Wo genau treffen sich die Männer?",
+   "options": [
+    "Am Zug",
+    "Am Bahnhof",
+    "An der Information"
+   ],
+   "answer": "c",
+   "audio": "audio/mock-a1/h12.mp3",
+   "transcript": "Hallo Jan, hier ist Boris. Du, ich bin noch im Zug. Du holst mich doch vom Bahnhof ab? Ich warte an der Information auf dich."
+  },
+  {
+   "id": "H13",
+   "teil": 3,
+   "plays": 2,
+   "frage": "Wie lange will der Mann noch warten?",
+   "options": [
+    "20 Minuten",
+    "2 Minuten",
+    "10 Minuten"
+   ],
+   "answer": "c",
+   "audio": "audio/mock-a1/h13.mp3",
+   "transcript": "Mensch Jan, du Penner, hier noch mal Boris. Ich bin jetzt am Bahnhof. Und du? Wo bist du denn? Ich warte schon über 20 Minuten auf dich. Zehn Minuten Zeit hast du noch – bis 2, dann nehme ich ein Taxi."
+  },
+  {
+   "id": "H14",
+   "teil": 3,
+   "plays": 2,
+   "frage": "An welchem Tag will die Frau kommen?",
+   "options": [
+    "Am Montag",
+    "Am Sonntag",
+    "Am Samstag"
+   ],
+   "answer": "b",
+   "audio": "audio/mock-a1/h14.mp3",
+   "transcript": "Guten Tag, hier Rogalla. Wir können am Samstag leider nicht zu Ihnen kommen. Am Sonntag haben wir aber Zeit. Rufen Sie uns doch bitte zurück, ob Ihnen das passt."
+  },
+  {
+   "id": "H15",
+   "teil": 3,
+   "plays": 2,
+   "frage": "Was ist kaputt?",
+   "options": [
+    "Der Fernseher",
+    "Der Computer",
+    "Das Handy"
+   ],
+   "answer": "b",
+   "audio": "audio/mock-a1/h15.mp3",
+   "transcript": "Hallo Alex! Hier ist Walter. Kannst du mal rüberkommen? Mein Computer hat einen Fehler. Ich kann nichts drucken. Melde dich doch bitte gleich, wenn du nach Hause kommst."
+  }
+ ],
+ "lesen": [
+  {
+   "id": "L1",
+   "teil": 1,
+   "text": "Hallo Li, danke für deine Mail. Dein Zug kommt hier in Hannover um 12.36 Uhr an. Ich bin ab 12.15 Uhr im Hauptbahnhof und warte auf dich vor der Auskunft. Du kannst mich den ganzen Vormittag auf meinem Handy (+49 173 62 205 59) erreichen. Deine Karin",
+   "frage": "Lis Zug kommt nach halb eins an.",
+   "answer": true
+  },
+  {
+   "id": "L2",
+   "teil": 1,
+   "text": "Hallo Li, danke für deine Mail. Dein Zug kommt hier in Hannover um 12.36 Uhr an. Ich bin ab 12.15 Uhr im Hauptbahnhof und warte auf dich vor der Auskunft. Du kannst mich den ganzen Vormittag auf meinem Handy (+49 173 62 205 59) erreichen. Deine Karin",
+   "frage": "Karin wartet den ganzen Vormittag vor der Auskunft.",
+   "answer": false
+  },
+  {
+   "id": "L3",
+   "teil": 1,
+   "text": "Liebe Carmen, lieber José, am kommenden Sonntag habe ich Geburtstag. Ich möchte gerne mit euch feiern und lade euch herzlich zu meiner Party am Samstagabend ein. Wir fangen um 21 Uhr an. Ist das okay für euch? Es werden eine ganze Menge Leute da sein, die ihr auch kennt. Könntet ihr vielleicht einen Salat mitbringen? Vergesst bitte nicht einen Pullover oder eine Jacke! Wir wollen nämlich draußen im Garten feiern. Ich freue mich sehr auf euch. Bis zum Wochenende, Ralf",
+   "frage": "Ralf hatte am letzten Wochenende Geburtstag.",
+   "answer": false
+  },
+  {
+   "id": "L4",
+   "teil": 1,
+   "text": "Liebe Carmen, lieber José, am kommenden Sonntag habe ich Geburtstag. Ich möchte gerne mit euch feiern und lade euch herzlich zu meiner Party am Samstagabend ein. Wir fangen um 21 Uhr an. Ist das okay für euch? Es werden eine ganze Menge Leute da sein, die ihr auch kennt. Könntet ihr vielleicht einen Salat mitbringen? Vergesst bitte nicht einen Pullover oder eine Jacke! Wir wollen nämlich draußen im Garten feiern. Ich freue mich sehr auf euch. Bis zum Wochenende, Ralf",
+   "frage": "Ralf hat nur zwei oder drei Leute eingeladen.",
+   "answer": false
+  },
+  {
+   "id": "L5",
+   "teil": 1,
+   "text": "(derselbe Brief wie oben)",
+   "frage": "Die Party findet draußen statt.",
+   "answer": true
+  },
+  {
+   "id": "L6",
+   "teil": 2,
+   "text": "www.schiff-ruedesheim.de: Hotel – Pension – Schiff. Einzel- und Doppelzimmer mit Dusche/WC. Restaurant mit Rheinterrasse. Preise / Über uns / Buchung. | www.bingen-ruedesheimer.de: Bingen-Rüdesheimer Rheinschiffe. Täglich von Rüdesheim nach Koblenz. Alle Abfahrtszeiten und Preise.",
+   "frage": "Sie möchten mit dem Schiff auf dem Rhein fahren. Wo bekommen Sie Informationen?",
+   "options": [
+    "www.schiff-ruedesheim.de",
+    "www.bingen-ruedesheimer.de"
+   ],
+   "answer": "b"
+  },
+  {
+   "id": "L7",
+   "teil": 2,
+   "text": "www.sprachenfuchs.de: Sprachinstitut Fuchs, Dresden, Prager Str. 4 – Deutsch, Englisch, Französisch, Russisch. Die Schule / Die Kurse / Die Preise / Kontakt. | www.eviva.com: Eviva-Idiomas. Sprachkurse für Deutsche: Spanisch auf Mallorca, Englisch auf Malta. Unsere Preise / Unser Unterricht / Buchungen.",
+   "frage": "Sie möchten Deutsch in Deutschland lernen. Wo finden Sie Informationen?",
+   "options": [
+    "www.sprachenfuchs.de",
+    "www.eviva.com"
+   ],
+   "answer": "a"
+  },
+  {
+   "id": "L8",
+   "teil": 2,
+   "text": "www.DER.com: Deutsches Reisebüro. Ticketbestellungen und Reservierungen für Flüge weltweit, Deutsche Bahn, Eurobus, 24-Stunden-Service. E-Mail / Ticketbestellung. | www.RED.com: Reisedienst GmbH. Ticketservice für Theater, Konzerte, Busreisen in Deutschland und nach Polen, Tschechien und Ungarn. Konzertservice / Theater / Busreisen.",
+   "frage": "Sie möchten ein Zugticket im Internet kaufen. Wo können Sie das?",
+   "options": [
+    "www.DER.com",
+    "www.RED.com"
+   ],
+   "answer": "a"
+  },
+  {
+   "id": "L9",
+   "teil": 2,
+   "text": "www.bodensee.de: Touristeninformation Bodensee. Urlaubsorte, Hotelservice, Ferienwohnungen, Rundreisen. | www.rottenmeier.de: Hans Rottenmeier. Ferienwohnungen am Bodensee. Häuser, Preise, Kontakte.",
+   "frage": "Sie möchten Informationen über den Bodensee. Wo finden Sie das?",
+   "options": [
+    "www.bodensee.de",
+    "www.rottenmeier.de"
+   ],
+   "answer": "a"
+  },
+  {
+   "id": "L10",
+   "teil": 2,
+   "text": "Anzeige a (www.reiseauskunft.bahn.de): ab Hamburg 17.02., 12:18 Uhr, 4:34, 1× umsteigen, ICE, S — an Wiesbaden 17.02., 16:52 Uhr. | Anzeige b (www.reiseauskunft.bahn.de): ab Wiesbaden 17.02., 07:34 Uhr, 4:31, 1× umsteigen, S, ICE — an Hamburg 17.02., 12:05 Uhr.",
+   "frage": "Sie sind in Wiesbaden und möchten mit dem Zug am Mittag in Hamburg sein. Wo finden Sie den richtigen Zug, bei Information a oder b?",
+   "options": [
+    "Information a (Hamburg → Wiesbaden)",
+    "Information b (Wiesbaden → Hamburg)"
+   ],
+   "answer": "b"
+  },
+  {
+   "id": "L11",
+   "teil": 3,
+   "text": "In der Sprachschule: In der 10-Uhr-Pause bekommen Sie an der Rezeption ein Frühstückspaket: belegte Brötchen und Getränke für 2 Euro.",
+   "frage": "In der Sprachschule können Sie etwas zu essen kaufen.",
+   "answer": true
+  },
+  {
+   "id": "L12",
+   "teil": 3,
+   "text": "An der Post — Öffnungszeiten: montags–freitags 8.00–12.00 Uhr und 13.00–18.00 Uhr, samstags 8.00–12.00 Uhr.",
+   "frage": "Es ist Samstagnachmittag. Sie können auf der Post Briefmarken kaufen.",
+   "answer": false
+  },
+  {
+   "id": "L13",
+   "teil": 3,
+   "text": "Auf dem gesamten Bahnhof ist das Rauchen verboten.",
+   "frage": "Sie können hier Zigaretten rauchen.",
+   "answer": false
+  },
+  {
+   "id": "L14",
+   "teil": 3,
+   "text": "Heute im Bavaria: Bayerischer Abend. Brezeln, Weißwürste, Sauerkraut. Volksmusik, ab 20 Uhr Tanz.",
+   "frage": "Heute Abend können Sie in diesem Restaurant tanzen.",
+   "answer": true
+  },
+  {
+   "id": "L15",
+   "teil": 3,
+   "text": "An der Haltestelle: In der Neujahrsnacht Busverkehr bis 23.00 Uhr und von 1.00 Uhr bis 5.00 Uhr alle 30 Minuten.",
+   "frage": "Von 23 Uhr bis 1 Uhr fährt kein Bus.",
+   "answer": true
+  }
+ ],
+ "schreibenTeil1": {
+  "anweisung": "Ihre Freundin, Frau Eva Kadavy, macht mit ihrem Mann und ihren beiden Söhnen (8 und 11 Jahre alt) Urlaub in Seeheim. Im Reisebüro bucht sie für den nächsten Sonntag eine Busfahrt um den Bodensee. Frau Kadavy hat keine Kreditkarte. Schreiben Sie die fünf fehlenden Informationen in das Formular.",
+  "felder": [
+   {
+    "id": "S1",
+    "label": "Anzahl der Personen",
+    "antworten": [
+     "4",
+     "vier"
+    ]
+   },
+   {
+    "id": "S2",
+    "label": "Davon Kinder",
+    "antworten": [
+     "2",
+     "zwei"
+    ]
+   },
+   {
+    "id": "S3",
+    "label": "Urlaubsort",
+    "antworten": [
+     "seeheim"
+    ]
+   },
+   {
+    "id": "S4",
+    "label": "Zahlungsweise",
+    "antworten": [
+     "bar"
+    ]
+   },
+   {
+    "id": "S5",
+    "label": "Reisetermin",
+    "antworten": [
+     "sonntag",
+     "nächsten sonntag",
+     "naechsten sonntag",
+     "nächster sonntag",
+     "am sonntag"
+    ]
+   }
+  ]
+ },
+ "schreibenTeil2": {
+  "anweisung": "Schreiben Sie an die Touristeninformation in Dresden: Sie kommen im August nach Dresden. Bitten Sie um Informationen über Film, Theater, Museen usw. (Kulturprogramm). Bitten Sie um Hoteladressen. Schreiben Sie zu jedem Punkt ein bis zwei Sätze (circa 30 Wörter). Vergessen Sie nicht den passenden Anfang und Gruß am Schluss.",
+  "bewertung": [
+   {
+    "label": "Inhalt: alle 3 Punkte genannt und verständlich",
+    "max": 3,
+    "optionen": [
+     {
+      "punkte": 3,
+      "text": "Aufgabe voll erfüllt und verständlich"
+     },
+     {
+      "punkte": 1.5,
+      "text": "nur teilweise erfüllt"
+     },
+     {
+      "punkte": 0,
+      "text": "nicht erfüllt / unverständlich"
+     }
+    ]
+   },
+   {
+    "label": "Kommunikative Gestaltung (Anrede, Gruß, Formulierungen)",
+    "max": 1,
+    "optionen": [
+     {
+      "punkte": 1,
+      "text": "Textsortenangemessen"
+     },
+     {
+      "punkte": 0.5,
+      "text": "untypische / fehlende Wendungen"
+     },
+     {
+      "punkte": 0,
+      "text": "keine textsortenspezifischen Wendungen"
+     }
+    ]
+   }
+  ]
+ },
+ "sprechenTeil1": {
+  "titel": "Teil 1: Sich vorstellen (ca. 3 Minuten)",
+  "aufgaben": [
+   "Name?",
+   "Alter?",
+   "Land?",
+   "Wohnort?",
+   "Sprachen?",
+   "Beruf?",
+   "Hobby?",
+   "Buchstabieren Sie Ihren Namen.",
+   "Zählen / Zahlen nennen"
+  ],
+  "hinweis": "Stellen Sie sich vor: Name, Alter, Land, Wohnort, Sprachen, Beruf, Hobby. Buchstabieren Sie auch Ihren Namen und nennen Sie ein paar Zahlen."
+ },
+ "sprechenTeil2": {
+  "titel": "Teil 2: Um Informationen bitten und Informationen geben (ca. 4 Minuten)",
+  "anweisung": "Wählen Sie mit Ihrem Partner / Ihrer Partnerin ein Thema und eine Karte. Fragen Sie nach den Wörtern auf der Karte und antworten Sie.",
+  "karten": [
+   {
+    "thema": "Essen und Trinken",
+    "woerter": [
+     "Frühstück",
+     "Lieblingsessen",
+     "Sonntag"
+    ]
+   },
+   {
+    "thema": "Essen und Trinken",
+    "woerter": [
+     "Bier",
+     "Fisch",
+     "Brot"
+    ]
+   },
+   {
+    "thema": "Einkaufen",
+    "woerter": [
+     "Zeitung",
+     "Kasse",
+     "Obst"
+    ]
+   },
+   {
+    "thema": "Einkaufen",
+    "woerter": [
+     "Schuhe",
+     "Buch",
+     "Stadtplan"
+    ]
+   }
+  ]
+ },
+ "sprechenTeil3": {
+  "titel": "Teil 3: Bitten formulieren und darauf reagieren (ca. 4 Minuten)",
+  "anweisung": "Ziehen Sie eine Bildkarte. Formulieren Sie eine Bitte zu dem Gegenstand auf dem Bild (z. B.: „Gib mir bitte …“ / „Können Sie mir bitte … geben?“). Ihr Partner / Ihre Partnerin reagiert auf die Bitte.",
+  "karten": [
+   {
+    "bild": "img/mock-a1/pic01_aepfel.jpg",
+    "wort": "Äpfel"
+   },
+   {
+    "bild": "img/mock-a1/pic02_kotelett.jpg",
+    "wort": "Kotelett"
+   },
+   {
+    "bild": "img/mock-a1/pic03_banane.jpg",
+    "wort": "Banane"
+   },
+   {
+    "bild": "img/mock-a1/pic04_orangensaft.jpg",
+    "wort": "Orangensaft"
+   },
+   {
+    "bild": "img/mock-a1/pic05_tasche.jpg",
+    "wort": "Tasche"
+   },
+   {
+    "bild": "img/mock-a1/pic06_hund.jpg",
+    "wort": "Hund"
+   },
+   {
+    "bild": "img/mock-a1/pic07_schluessel.jpg",
+    "wort": "Schlüssel"
+   },
+   {
+    "bild": "img/mock-a1/pic08_koffer.jpg",
+    "wort": "Koffer"
+   },
+   {
+    "bild": "img/mock-a1/pic09_blumen.jpg",
+    "wort": "Blumen"
+   },
+   {
+    "bild": "img/mock-a1/pic10_kuchen.jpg",
+    "wort": "Kuchen"
+   },
+   {
+    "bild": "img/mock-a1/pic11_laptop.jpg",
+    "wort": "Laptop / Computer"
+   },
+   {
+    "bild": "img/mock-a1/pic12_auto.jpg",
+    "wort": "Auto"
+   }
+  ]
+ }
+}

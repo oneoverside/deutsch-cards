@@ -423,6 +423,21 @@ public class ClientFlashcardService
         }
     }
 
+    private MockExamData? _mockExam;
+
+    /// <summary>Полный пробный экзамен telc A1 (Übungstest 1). Кэшируется после первой загрузки.</summary>
+    public async Task<MockExamData?> GetMockExamAsync()
+    {
+        if (_mockExam != null) return _mockExam;
+        try
+        {
+            var data = await _http.GetFromJsonAsync<MockExamData>($"data/mock_a1.json?v={DataVersion}", JsonOptions);
+            if (data != null) _mockExam = data;
+        }
+        catch { }
+        return _mockExam;
+    }
+
     // ---------- метки «знаю» для telc, отдельно по направлениям ----------
 
     public static string TelcKey(TelcCard c) => c.De + "\n" + c.Ru;

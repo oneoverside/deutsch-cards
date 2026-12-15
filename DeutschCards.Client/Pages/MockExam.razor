@@ -1,0 +1,567 @@
+@page "/mock"
+@using DeutschCards.Client.Models
+@using DeutschCards.Client.Services
+@inject ClientFlashcardService Flashcards
+@implements IDisposable
+
+<PageTitle>Пробный экзамен telc A1</PageTitle>
+
+@if (Exam == null)
+{
+    <div class="text-center py-5 text-muted">Загрузка пробного экзамена…</div>
+}
+else if (Step == 0)
+{
+    <div class="card shadow-sm border-0 mx-auto" style="max-width: 760px;">
+        <div class="card-body p-4">
+            <h4 class="card-title mb-1">telc Deutsch A1 — Übungstest 1</h4>
+            <p class="text-muted small mb-3">
+                Официальный бесплатный пробник telc (Start Deutsch 1).
+                Источник материалов: @Exam.Info?.Source
+            </p>
+            <table class="table table-sm small mb-3">
+                <thead class="table-light">
+                    <tr><th>Часть</th><th>Время</th><th>Баллы</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Формальности</td><td>10 мин</td><td>—</td></tr>
+                    <tr><td><strong>Hören</strong> (3 Teile, 15 вопросов, аудио ниже)</td><td>~20 мин</td><td>15</td></tr>
+                    <tr><td><strong>Lesen + Schreiben</strong> (15 + 5 + письмо)</td><td>45 мин</td><td>15 + 15</td></tr>
+                    <tr><td><strong>Sprechen</strong> (3 Teile, с партнёром)</td><td>~15 мин</td><td>15</td></tr>
+                    <tr class="fw-bold"><td>Итого</td><td></td><td>60</td></tr>
+                </tbody>
+            </table>
+            <div class="alert alert-info py-2 small mb-3">
+                Сдано при <strong>@Exam.Info?.PassPoints из @Exam.Info?.TotalPoints</strong> баллов
+                (ausreichend и выше). Письменная часть: таймер 45:00 запускается кнопкой ниже.
+                Аудио можно слушать повторно — в реальном экзамене Teil 1 и 3 звучат дважды, Teil 2 — один раз.
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary btn-lg flex-grow-1" @onclick="StartWritten">Начать письменную часть (45:00)</button>
+                <button class="btn btn-outline-secondary btn-lg" @onclick="() => Step = 4">Только Sprechen</button>
+            </div>
+        </div>
+    </div>
+}
+else if (Step >= 1 && Step <= 3)
+{
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <button class="btn @(Step == 1 ? "btn-primary" : "btn-outline-secondary")" @onclick="() => Step = 1">1. Hören</button>
+        <button class="btn @(Step == 2 ? "btn-primary" : "btn-outline-secondary")" @onclick="() => Step = 2">2. Lesen</button>
+        <button class="btn @(Step == 3 ? "btn-primary" : "btn-outline-secondary")" @onclick="() => Step = 3">3. Schreiben</button>
+        <button class="btn btn-outline-secondary" @onclick="() => Step = 5">К результатам →</button>
+        <span class="ms-auto fw-bold @(ExamSecondsLeft <= 300 ? "text-danger" : "")" title="Общий таймер: Lesen + Schreiben">
+            ⏱ @FmtTime(ExamSecondsLeft)
+        </span>
+    </div>
+
+    @if (Step == 1)
+    {
+        <h4 class="mb-1">Hören — ca. 20 Minuten, 15 Punkte</h4>
+        <p class="text-muted small mb-3">Слушайте каждый текст (Teil 1 и 3 звучат дважды, Teil 2 — один раз) и отмечайте ответы. Транскрипт откроется после проверки части.</p>
+        @foreach (var teil in new[] { 1, 2, 3 })
+        {
+            var items = Exam.Hoeren.Where(q => q.Teil == teil).ToList();
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-4">
+                    <h5 class="card-title">
+                        Hören, Teil @teil
+                        <small class="text-muted fw-normal">
+                            @(teil == 2 ? "— Richtig (+) oder falsch (–)? Каждый текст звучит один раз." : "— Kreuzen Sie an: a, b oder c. Каждый текст звучит дважды.")
+                        </small>
+                    </h5>
+                    @foreach (var q in items)
+                    {
+                        var qid = q.Id;
+                        var answered = HAns.TryGetValue(qid, out var a) ? a : null;
+                        var done = HoerenChecked.Contains(teil);
+                        <div class="border-top pt-3 mt-3">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <span class="badge bg-dark">@qid.Replace("H", "№ ")</span>
+                                <audio controls preload="metadata" src="@q.Audio" style="max-width: 100%;"></audio>
+                            </div>
+                            <div class="fw-semibold mb-2">@q.Frage</div>
+                            @if (q.Options != null)
+                            {
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var (opt, idx) in q.Options.Select((o, i) => (o, i)))
+                                    {
+                                        var letter = "abc"[idx].ToString();
+                                        var sel = answered == letter;
+                                        var right = done && q.ChoiceAnswer == letter;
+                                        var wrongPick = done && sel && q.ChoiceAnswer != letter;
+                                        <button class="btn @(right ? "btn-success" : wrongPick ? "btn-danger" : sel ? "btn-primary" : "btn-outline-secondary") btn-sm"
+                                                disabled="@done" @onclick="() => SetHAns(qid, letter)">
+                                            <strong class="me-1">@letter)</strong> @opt
+                                        </button>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="d-flex gap-2">
+                                    <button class="btn @((done && q.BoolAnswer) || (!done && answered == "+") ? "btn-success" : "btn-outline-secondary") btn-sm"
+                                            disabled="@done" @onclick='() => SetHAns(qid, "+")'>Richtig (+)</button>
+                                    <button class="btn @((done && !q.BoolAnswer) || (!done && answered == "-") ? "btn-danger" : "btn-outline-secondary") btn-sm"
+                                            disabled="@done" @onclick='() => SetHAns(qid, "-")'>Falsch (–)</button>
+                                </div>
+                                @if (done)
+                                {
+                                    <div class="small mt-1 @(IsHorenCorrect(q) ? "text-success" : "text-danger")">
+                                        @(IsHorenCorrect(q) ? "✓ Верно" : $"✕ Правильно: {(q.BoolAnswer ? "+" : "–")}")
+                                    </div>
+                                }
+                            }
+                            @if (done && !string.IsNullOrWhiteSpace(q.Transcript))
+                            {
+                                <details class="small mt-2">
+                                    <summary class="text-muted" style="cursor:pointer">Транскрипт</summary>
+                                    <div class="text-muted fst-italic mt-1">@q.Transcript</div>
+                                </details>
+                            }
+                        </div>
+                    }
+                    <button class="btn @(HoerenChecked.Contains(teil) ? "btn-outline-secondary" : "btn-primary") mt-3"
+                            @onclick="() => CheckHoeren(teil)">
+                        @(HoerenChecked.Contains(teil) ? $"Проверено: {HoerenScore(teil)} / {items.Count}" : "Проверить Teil " + teil)
+                    </button>
+                </div>
+            </div>
+        }
+        <div class="d-flex justify-content-between">
+            <span></span>
+            <button class="btn btn-primary" @onclick="() => Step = 2">Дальше: Lesen →</button>
+        </div>
+    }
+    else if (Step == 2)
+    {
+        <h4 class="mb-1">Lesen — circa 25 Minuten, 15 Punkte</h4>
+        <p class="text-muted small mb-3">Прочитайте тексты и отметьте ответы. Общий таймер идёт (45 минут на Lesen + Schreiben).</p>
+        @foreach (var teil in new[] { 1, 2, 3 })
+        {
+            var items = Exam.Lesen.Where(q => q.Teil == teil).ToList();
+            var shownTexts = new HashSet<string>();
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-4">
+                    <h5 class="card-title">
+                        Lesen, Teil @teil
+                        <small class="text-muted fw-normal">
+                            @(teil == 1 ? "— richtig (+) oder falsch (–)?" : teil == 2 ? "— Kreuzen Sie an: a oder b." : "— Richtig (+) oder falsch (–)?")
+                        </small>
+                    </h5>
+                    @foreach (var q in items)
+                    {
+                        var qid = q.Id;
+                        var answered = LAns.TryGetValue(qid, out var a) ? a : null;
+                        var done = LesenChecked.Contains(teil);
+                        @if (!string.IsNullOrWhiteSpace(q.Text) && shownTexts.Add(q.Text))
+                        {
+                            <div class="alert alert-light border small mt-3 mb-2" style="white-space: pre-line">@q.Text</div>
+                        }
+                        <div class="border-top pt-3 mt-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <span class="badge bg-dark">@qid.Replace("L", "№ ")</span>
+                                <span class="fw-semibold">@q.Frage</span>
+                            </div>
+                            @if (q.Options != null)
+                            {
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var (opt, idx) in q.Options.Select((o, i) => (o, i)))
+                                    {
+                                        var letter = "ab"[idx].ToString();
+                                        var sel = answered == letter;
+                                        var right = done && q.ChoiceAnswer == letter;
+                                        var wrongPick = done && sel && q.ChoiceAnswer != letter;
+                                        <button class="btn @(right ? "btn-success" : wrongPick ? "btn-danger" : sel ? "btn-primary" : "btn-outline-secondary") btn-sm"
+                                                disabled="@done" @onclick="() => SetLAns(qid, letter)">
+                                            <strong class="me-1">@letter)</strong> @opt
+                                        </button>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="d-flex gap-2">
+                                    <button class="btn @((done && q.BoolAnswer) || (!done && answered == "+") ? "btn-success" : "btn-outline-secondary") btn-sm"
+                                            disabled="@done" @onclick='() => SetLAns(qid, "+")'>Richtig (+)</button>
+                                    <button class="btn @((done && !q.BoolAnswer) || (!done && answered == "-") ? "btn-danger" : "btn-outline-secondary") btn-sm"
+                                            disabled="@done" @onclick='() => SetLAns(qid, "-")'>Falsch (–)</button>
+                                </div>
+                                @if (done)
+                                {
+                                    <div class="small mt-1 @(IsLesenCorrect(q) ? "text-success" : "text-danger")">
+                                        @(IsLesenCorrect(q) ? "✓ Верно" : $"✕ Правильно: {(q.BoolAnswer ? "+" : "–")}")
+                                    </div>
+                                }
+                            }
+                        </div>
+                    }
+                    <button class="btn @(LesenChecked.Contains(teil) ? "btn-outline-secondary" : "btn-primary") mt-3"
+                            @onclick="() => CheckLesen(teil)">
+                        @(LesenChecked.Contains(teil) ? $"Проверено: {LesenScore(teil)} / {items.Count}" : "Проверить Teil " + teil)
+                    </button>
+                </div>
+            </div>
+        }
+        <div class="d-flex justify-content-between">
+            <button class="btn btn-outline-secondary" @onclick="() => Step = 1">← Назад: Hören</button>
+            <button class="btn btn-primary" @onclick="() => Step = 3">Дальше: Schreiben →</button>
+        </div>
+    }
+    else if (Step == 3)
+    {
+        <h4 class="mb-1">Schreiben — circa 20 Minuten, 15 Punkte</h4>
+        <p class="text-muted small mb-3">Teil 1: впишите 5 недостающих данных (проверяется автоматически). Teil 2: напишите письмо (~30 слов) и оцените себя по критериям telc.</p>
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body p-4">
+                <h5 class="card-title">Schreiben, Teil 1 — Anmeldung (Formular)</h5>
+                <p class="small">@Exam.SchreibenTeil1?.Anweisung</p>
+                @if (Exam.SchreibenTeil1 != null)
+                {
+                    @foreach (var f in Exam.SchreibenTeil1.Felder)
+                    {
+                        var val = S1Inputs.TryGetValue(f.Id, out var v) ? v : string.Empty;
+                        <div class="mb-2 row g-2 align-items-center">
+                            <label class="col-sm-4 col-form-label small fw-semibold">@f.Label</label>
+                            <div class="col-sm-8">
+                                <input class="form-control @(S1Checked ? (IsS1Correct(f) ? "is-valid" : "is-invalid") : "")"
+                                       @bind="S1Inputs[f.Id]" @bind:event="oninput" disabled="@S1Checked" />
+                                @if (S1Checked && !IsS1Correct(f))
+                                {
+                                    <div class="form-text">Правильно: @string.Join(" / ", f.Antwort)</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                    <button class="btn @(S1Checked ? "btn-outline-secondary" : "btn-primary") mt-2" @onclick="CheckSchreiben1">
+                        @(S1Checked ? $"Проверено: {Schreiben1Score()} / 5" : "Проверить Teil 1")
+                    </button>
+                }
+            </div>
+        </div>
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body p-4">
+                <h5 class="card-title">Schreiben, Teil 2 — Brief (около 30 Wörter)</h5>
+                <p class="small">@Exam.SchreibenTeil2?.Anweisung</p>
+                <textarea class="form-control" rows="6" placeholder="Напишите письмо здесь…"
+                          @bind="T2Text" @bind:event="oninput"></textarea>
+                <div class="form-text mb-3">Слов: @WordCount(T2Text)</div>
+                @if (Exam.SchreibenTeil2 != null)
+                {
+                    @for (var i = 0; i < Exam.SchreibenTeil2.Bewertung.Count; i++)
+                    {
+                        var ci = i;
+                        var crit = Exam.SchreibenTeil2.Bewertung[ci];
+                        <div class="mb-2">
+                            <div class="small fw-semibold">@crit.Label (макс. @crit.Max)</div>
+                            <div class="d-flex flex-wrap gap-2 mt-1">
+                                @foreach (var o in crit.Optionen)
+                                {
+                                    var sel = T2Scores.TryGetValue(ci, out var s) && Math.Abs(s - o.Punkte) < 0.001;
+                                    <button class="btn btn-sm @(sel ? "btn-primary" : "btn-outline-secondary")"
+                                            @onclick="() => SetT2Score(ci, o.Punkte)">@o.Punkte — @o.Text</button>
+                                }
+                            </div>
+                        </div>
+                    }
+                    <div class="alert alert-secondary py-2 mt-3 mb-0">
+                        Самооценка Teil 2: <strong>@T2Score() / 10</strong>
+                        <span class="text-muted">(в реальном экзамене ставит Prüfer; орфография обычно не снижает балл, если ответ понятен)</span>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="d-flex justify-content-between">
+            <button class="btn btn-outline-secondary" @onclick="() => Step = 2">← Назад: Lesen</button>
+            <button class="btn btn-success btn-lg" @onclick="() => Step = 5">Завершить и посмотреть результат</button>
+        </div>
+    }
+}
+else if (Step == 4)
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button class="btn btn-outline-secondary" @onclick="() => Step = 0">← К началу</button>
+        <button class="btn @(SprechTab == 0 ? "btn-primary" : "btn-outline-secondary")" @onclick="() => SprechTab = 0">Teil 1</button>
+        <button class="btn @(SprechTab == 1 ? "btn-primary" : "btn-outline-secondary")" @onclick="() => SprechTab = 1">Teil 2</button>
+        <button class="btn @(SprechTab == 2 ? "btn-primary" : "btn-outline-secondary")" @onclick="() => SprechTab = 2">Teil 3</button>
+    </div>
+    <h4 class="mb-1">Sprechen — ca. 15 Minuten, 15 Punkte</h4>
+    <p class="text-muted small mb-3">Устная часть сдаётся с партнёром и экзаменатором. Здесь — тренировка с таймером. Оценивание в приложении нет: критерии telc приведены для ориентира.</p>
+
+    @if (SprechTab == 0 && Exam.SprechenTeil1 != null)
+    {
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body p-4 text-center">
+                <h5 class="card-title">@Exam.SprechenTeil1.Titel</h5>
+                <p class="text-muted small">Представьтесь: отвечайте по очереди. Затем: продиктуйте имя по буквам, назовите числа.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+                    @foreach (var p in Exam.SprechenTeil1.Aufgaben)
+                    {
+                        <span class="badge bg-secondary fs-6 p-2">@p</span>
+                    }
+                </div>
+                @{
+                    var sk1 = "t1";
+                    var left1 = SprechLeft.TryGetValue(sk1, out var s1v) ? s1v : 180;
+                }
+                <div class="display-6 my-2">@FmtTime(left1)</div>
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                    <button class="btn btn-primary" @onclick="() => StartSprech(sk1, 180)">Старт (3:00)</button>
+                    <button class="btn btn-outline-secondary" @onclick="() => StopSprech(sk1)">Стоп</button>
+                </div>
+            </div>
+        </div>
+    }
+    else if (SprechTab == 1 && Exam.SprechenTeil2 != null)
+    {
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body p-4 text-center">
+                <h5 class="card-title">@Exam.SprechenTeil2.Titel</h5>
+                <p class="text-muted small">@Exam.SprechenTeil2.Anweisung</p>
+                @{
+                    var sk2 = "t2";
+                    var left2 = SprechLeft.TryGetValue(sk2, out var s2v) ? s2v : 240;
+                }
+                <div class="display-6 my-2">@FmtTime(left2)</div>
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                    <button class="btn btn-primary" @onclick="() => StartSprech(sk2, 240)">Старт (4:00)</button>
+                    <button class="btn btn-outline-secondary" @onclick="() => StopSprech(sk2)">Стоп</button>
+                </div>
+                <div class="row g-3 mt-1 text-start">
+                    @foreach (var k in Exam.SprechenTeil2.Karten)
+                    {
+                        <div class="col-6 col-md-4">
+                            <div class="border rounded p-3 h-100 text-center">
+                                <div class="small text-muted">@k.Thema</div>
+                                <div class="fw-bold fs-5">@string.Join(" · ", k.Woerter ?? new List<string>())</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <p class="text-muted small mt-3 mb-0">Пример: «Was ist Ihr Lieblingsessen?» — «Mein Lieblingsessen ist …» / «Trinken Sie gern Bier?» — «Nein, ich trinke lieber …»</p>
+            </div>
+        </div>
+    }
+    else if (SprechTab == 2 && Exam.SprechenTeil3 != null)
+    {
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body p-4 text-center">
+                <h5 class="card-title">@Exam.SprechenTeil3.Titel</h5>
+                <p class="text-muted small">@Exam.SprechenTeil3.Anweisung</p>
+                @{
+                    var sk3 = "t3";
+                    var left3 = SprechLeft.TryGetValue(sk3, out var s3v) ? s3v : 240;
+                }
+                <div class="display-6 my-2">@FmtTime(left3)</div>
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                    <button class="btn btn-primary" @onclick="() => StartSprech(sk3, 240)">Старт (4:00)</button>
+                    <button class="btn btn-outline-secondary" @onclick="() => StopSprech(sk3)">Стоп</button>
+                </div>
+                <div class="row g-3 mt-1">
+                    @foreach (var k in Exam.SprechenTeil3.Karten)
+                    {
+                        <div class="col-6 col-md-3">
+                            <div class="border rounded p-2 h-100">
+                                <img src="@k.Bild" alt="@k.Wort" class="img-fluid rounded" loading="lazy" />
+                                <div class="small fw-semibold mt-1">@k.Wort</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <p class="text-muted small mt-3 mb-0">Пример: «Gib mir bitte die Äpfel.» — «Ja, bitte sehr.» / «Können Sie mir bitte … geben?» — «Ja, gern. / Nein, das geht leider nicht.»</p>
+            </div>
+        </div>
+    }
+}
+else if (Step == 5)
+{
+    var h = HoerenScore();
+    var l = LesenScore();
+    var s1 = Schreiben1Score();
+    var t2 = T2Score();
+    var schriftlich = h + l + s1 + (int)Math.Round(t2);
+    <div class="card shadow-sm border-0 mx-auto text-center p-4" style="max-width: 640px;">
+        <h4 class="card-title mb-3">Результат письменной части</h4>
+        <div class="display-6 fw-bold mb-2">@schriftlich / 45</div>
+        <table class="table table-sm small text-start">
+            <tbody>
+                <tr><td>Hören (15 вопросов)</td><td class="text-end fw-bold">@h / 15</td></tr>
+                <tr><td>Lesen (15 вопросов)</td><td class="text-end fw-bold">@l / 15</td></tr>
+                <tr><td>Schreiben Teil 1 (формуляр)</td><td class="text-end fw-bold">@s1 / 5</td></tr>
+                <tr><td>Schreiben Teil 2 (письмо, самооценка)</td><td class="text-end fw-bold">@t2 / 10</td></tr>
+            </tbody>
+        </table>
+        <div class="alert @(schriftlich >= 27 ? "alert-success" : "alert-warning")">
+            @if (schriftlich >= 27)
+            {
+                <span>Отличный уровень письменной части! Для ориентира: проходной балл всего экзамена — <strong>36 из 60</strong> (включая Sprechen, макс. 15).</span>
+            }
+            else
+            {
+                <span>Письменная часть ниже ориентира. Для сдачи нужно <strong>36 из 60</strong> суммарно (включая Sprechen, макс. 15). Повторите слабые места и попробуйте ещё раз.</span>
+            }
+        </div>
+        @if (Exam.Info?.Grades != null)
+        {
+            <table class="table table-sm small text-start">
+                <thead class="table-light"><tr><th>Баллы из 60</th><th>Оценка (Prädikat)</th></tr></thead>
+                <tbody>
+                    @{
+                        var gs = Exam.Info.Grades.OrderByDescending(g => g.Min).ToList();
+                    }
+                    @for (var gi = 0; gi < gs.Count; gi++)
+                    {
+                        var g = gs[gi];
+                        var max = gi == 0 ? Exam.Info.TotalPoints : (double)gs[gi - 1].Min - 0.5;
+                        <tr><td>@g.Min–@max.ToString().Replace(",", ".").Replace(".5", ",5")</td><td>@g.Label</td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <button class="btn btn-primary" @onclick="RestartExam">Пройти заново</button>
+            <button class="btn btn-outline-secondary" @onclick="() => Step = 0">К началу</button>
+        </div>
+    </div>
+}
+
+@code {
+    private MockExamData? Exam;
+    private int Step = 0;
+    private int SprechTab = 0;
+
+    private Dictionary<string, string> HAns = new();
+    private Dictionary<string, string> LAns = new();
+    private HashSet<int> HoerenChecked = new();
+    private HashSet<int> LesenChecked = new();
+    private Dictionary<string, string> S1Inputs = new();
+    private bool S1Checked = false;
+    private Dictionary<int, double> T2Scores = new();
+    private string T2Text = string.Empty;
+    private HashSet<string> ShowTranscript = new();
+
+    private int ExamSecondsLeft = 45 * 60;
+    private bool ExamStarted = false;
+    private System.Threading.Timer? TickTimer;
+    private Dictionary<string, int> SprechLeft = new();
+    private string? SprechRunning;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Exam = await Flashcards.GetMockExamAsync();
+    }
+
+    private string FmtTime(int totalSeconds)
+    {
+        var t = TimeSpan.FromSeconds(Math.Max(0, totalSeconds));
+        return $"{(int)t.TotalMinutes:00}:{(int)t.Seconds:00}";
+    }
+
+    private int WordCount(string s) =>
+        string.IsNullOrWhiteSpace(s) ? 0 :
+        s.Split([' ', '\t', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries).Length;
+
+    private void StartTick()
+    {
+        StopTick();
+        TickTimer = new System.Threading.Timer(_ => InvokeAsync(() =>
+        {
+            if (ExamStarted && ExamSecondsLeft > 0) ExamSecondsLeft--;
+            if (SprechRunning != null && SprechLeft.TryGetValue(SprechRunning, out var s) && s > 0)
+            {
+                SprechLeft[SprechRunning] = s - 1;
+                if (s - 1 == 0) SprechRunning = null;
+            }
+            StateHasChanged();
+        }), null, 1000, 1000);
+    }
+
+    private void StopTick()
+    {
+        try { TickTimer?.Dispose(); } catch { }
+        TickTimer = null;
+    }
+
+    public void Dispose() => StopTick();
+
+    private void StartWritten()
+    {
+        ExamSecondsLeft = 45 * 60;
+        ExamStarted = true;
+        StartTick();
+        Step = 1;
+    }
+
+    private void SetHAns(string id, string v) { HAns[id] = v; }
+    private void SetLAns(string id, string v) { LAns[id] = v; }
+
+    private bool IsHorenCorrect(MockItem q)
+    {
+        if (!HAns.TryGetValue(q.Id, out var a)) return false;
+        return q.IsBoolAnswer ? (a == "+" == q.BoolAnswer) : a == q.ChoiceAnswer;
+    }
+
+    private int HoerenScore() => Exam!.Hoeren.Count(IsHorenCorrect);
+    private int HoerenScore(int teil) => Exam!.Hoeren.Where(q => q.Teil == teil).Count(IsHorenCorrect);
+
+    private bool IsLesenCorrect(MockItem q)
+    {
+        if (!LAns.TryGetValue(q.Id, out var a)) return false;
+        return q.IsBoolAnswer ? (a == "+" == q.BoolAnswer) : a == q.ChoiceAnswer;
+    }
+
+    private int LesenScore() => Exam!.Lesen.Count(IsLesenCorrect);
+    private int LesenScore(int teil) => Exam!.Lesen.Where(q => q.Teil == teil).Count(IsLesenCorrect);
+
+    private static string NormAnswer(string s)
+    {
+        var sb = new System.Text.StringBuilder(s.Length);
+        foreach (var ch in s.Trim().ToLowerInvariant())
+            if (char.IsLetterOrDigit(ch)) sb.Append(ch);
+        return sb.ToString().Replace("ß", "ss");
+    }
+
+    private bool IsS1Correct(MockField f)
+    {
+        var v = NormAnswer(S1Inputs.TryGetValue(f.Id, out var x) ? x : string.Empty);
+        return f.Antwort.Any(a => v == NormAnswer(a));
+    }
+
+    private int Schreiben1Score() => Exam!.SchreibenTeil1?.Felder.Count(IsS1Correct) ?? 0;
+
+    private void SetT2Score(int i, double p) => T2Scores[i] = p;
+    private double T2Score() => T2Scores.Values.Sum();
+
+    private void ToggleTranscript(string id)
+    {
+        if (!ShowTranscript.Remove(id)) ShowTranscript.Add(id);
+    }
+
+    private void CheckHoeren(int teil) { HoerenChecked.Add(teil); }
+    private void CheckLesen(int teil) { LesenChecked.Add(teil); }
+    private void CheckSchreiben1() { S1Checked = true; }
+
+    private void StartSprech(string key, int seconds)
+    {
+        SprechLeft[key] = seconds;
+        SprechRunning = key;
+        StartTick();
+    }
+
+    private void StopSprech(string key)
+    {
+        if (SprechRunning == key) SprechRunning = null;
+    }
+
+    private void RestartExam()
+    {
+        HAns.Clear(); LAns.Clear();
+        HoerenChecked.Clear(); LesenChecked.Clear();
+        S1Inputs.Clear(); S1Checked = false;
+        T2Scores.Clear(); T2Text = string.Empty;
+        ShowTranscript.Clear();
+        SprechLeft.Clear(); SprechRunning = null;
+        ExamSecondsLeft = 45 * 60;
+        Step = 1;
+    }
+}
