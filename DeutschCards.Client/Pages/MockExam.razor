@@ -885,7 +885,17 @@ else if (Step == 5)
         req.Headers.Add("x-opencode-session", AiSessionId);
         req.Headers.Add("Accept", "application/json");
         req.Content = JsonContent.Create(payload);
-        using var resp = await Http.SendAsync(req);
+        HttpResponseMessage resp;
+        try
+        {
+            resp = await Http.SendAsync(req);
+        }
+        catch (Exception ex)
+        {
+            // Обычно это CORS: opencode.ai не разрешает запросы из браузера напрямую, нужен proxy (см. cloudflare-worker/worker.js).
+            throw new InvalidOperationException("Браузер не смог связаться с API (CORS). Нужен proxy-посредник между сайтом и opencode.ai. Подробности: " + ex.Message);
+        }
+        using var _resp = resp;
         var body = await resp.Content.ReadAsStringAsync();
         if (!resp.IsSuccessStatusCode)
             throw new InvalidOperationException($"API {(int)resp.StatusCode}: {body.Trim().Substring(0, Math.Min(200, body.Trim().Length))}");
