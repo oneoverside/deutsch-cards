@@ -949,7 +949,7 @@ else if (Step == 5)
         {
             var aufgabe = Exam?.SchreibenTeil2?.Anweisung ?? "Brief an die Touristeninformation in Dresden schreiben.";
             T2AiResult = await AskAiAsync(
-                "Du bist Prüfer für die telc Deutsch A1 Prüfung (Start Deutsch 1), Teil Schreiben. Antworte AUSSCHLIESSLICH mit gültigem JSON, ohne Markdown, ohne Erklärungen außerhalb des JSON. Format: {\"score\": Zahl 0-10, \"max\": 10, \"corrections\": [{\"original\": \"Fehlerstelle\", \"fixed\": \"Korrektur\", \"why\": \"kurze Erklärung auf Russisch\"}], \"comment\": \"kurzes freundliches Fazit auf Russisch (2-3 Sätze): was gut ist, woran arbeiten\"}. Bewerte wie ein telc-Prüfer: Inhalt (Aufgabe erfüllt?), kommunikative Gestaltung (Anrede, Gruß, Formeln). Rechtschreibung ist zweitrangig, solange der Text verständlich ist.",
+                "Du bist Prüfer für die telc Deutsch A1 Prüfung (Start Deutsch 1), Teil Schreiben. Antworte AUSSCHLIESSLICH mit gültigem JSON, ohne Markdown, ohne Erklärungen außerhalb des JSON. Format: {\"score\": Zahl 0-10, \"max\": 10, \"corrections\": [{\"original\": \"Fehlerstelle\", \"fixed\": \"Korrektur\", \"why\": \"kurze Erklärung auf Russisch\"}], \"comment\": \"kurzes freundliches Fazit auf Russisch (2-3 Sätze): was gut ist, woran arbeiten\"}. Bewerte wie ein telc-Prüfer nach offizieller Skala (max. 10): Inhalt pro Inhaltspunkt 0/1.5/3 (es gibt 3 Inhaltspunkte), kommunikative Gestaltung 0/0.5/1 (Anrede, Gruß, Formeln). Rechtschreibung ist zweitrangig, solange der Text verständlich ist.",
                 $"Aufgabe: {aufgabe}\n\nText des Teilnehmers (Niveau A1, circa 30 Wörter erwartet):\n{T2Text.Trim()}");
             if (T2AiResult != null && T2AiResult.Max <= 0) T2AiResult.Max = 10;
         }

@@ -406,7 +406,43 @@
   "anweisung": "Schreiben Sie an die Touristeninformation in Dresden: Sie kommen im August nach Dresden. Bitten Sie um Informationen über Film, Theater, Museen usw. (Kulturprogramm). Bitten Sie um Hoteladressen. Schreiben Sie zu jedem Punkt ein bis zwei Sätze (circa 30 Wörter). Vergessen Sie nicht den passenden Anfang und Gruß am Schluss.",
   "bewertung": [
    {
-    "label": "Inhalt: alle 3 Punkte genannt und verständlich",
+    "label": "Inhalt Punkt 1: im August nach Dresden kommen, Programm buchen",
+    "max": 3,
+    "optionen": [
+     {
+      "punkte": 3,
+      "text": "Aufgabe voll erfüllt und verständlich"
+     },
+     {
+      "punkte": 1.5,
+      "text": "nur teilweise erfüllt"
+     },
+     {
+      "punkte": 0,
+      "text": "nicht erfüllt / unverständlich"
+     }
+    ]
+   },
+   {
+    "label": "Inhalt Punkt 2: Informationen über Kulturprogramm (Film, Theater, Museen) bitten",
+    "max": 3,
+    "optionen": [
+     {
+      "punkte": 3,
+      "text": "Aufgabe voll erfüllt und verständlich"
+     },
+     {
+      "punkte": 1.5,
+      "text": "nur teilweise erfüllt"
+     },
+     {
+      "punkte": 0,
+      "text": "nicht erfüllt / unverständlich"
+     }
+    ]
+   },
+   {
+    "label": "Inhalt Punkt 3: um Hoteladressen bitten",
     "max": 3,
     "optionen": [
      {
