@@ -93,13 +93,15 @@ else
     {
         <div class="card shadow-sm border-0 mx-auto" style="max-width: 650px;">
             <div class="card-body p-4">
-                <h4 class="card-title mb-2">Тренировка на скорость</h4>
+                <h4 class="card-title mb-2">Тренировка (письменный ввод, как в «Предложениях A1»)</h4>
                 <p class="text-muted small mb-3">
                     Знаю: <strong>@KnownCount</strong> · Не знаю: <strong>@UnknownCount</strong> ·
                     Новые: <strong>@NewCount</strong> из @AllCards.Count<br />
                     Беру <strong>по порядку</strong> слова, ещё не отмеченные «Знаю», затем перемешиваю.
-                    Вы вводите немецкий ответ — успеть надо быстрее лимита на слово.
-                    Верно и быстро — станет «Знаю». Ошибка или медленно — «Не знаю», слово уйдёт в конец очереди.
+                    Ответ нужно <strong>написать по-немецки</strong> и проверить (Enter). Как в предложениях:
+                    точный ответ грейдится по времени — быстро ✓✓ и в норму ✓ дают «Знаю»;
+                    долго ~ засчитано в этой сессии, но остаётся «Не знаю»; ошибка ✕ — «Не знаю»,
+                    и карточка вернётся позже в этой же сессии.
                 </p>
                 @if (!string.IsNullOrWhiteSpace(QuizError))
                 {
@@ -128,60 +130,145 @@ else
                         }
                     </select>
                 </div>
+                <div class="card bg-light border-0 mb-4">
+                    <div class="card-body p-3">
+                        <div class="fw-semibold small mb-1">Лимиты времени на ответ</div>
+                        <div class="text-muted small mb-2">Лимит = база + @(TPerRu.ToString("0.##")) × символов вопроса + @(TPerDe.ToString("0.##")) × символов ответа</div>
+                        <div class="row g-2">
+                            <div class="col-6 col-sm-3">
+                                <label class="form-label small mb-1" title="База для уверенного знания">Уверенно, база (с)</label>
+                                <input type="number" class="form-control form-control-sm" step="0.1" min="0" @bind="TConfBase" @bind:after="SaveTiming" />
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <label class="form-label small mb-1" title="База для границы медленно/неуверенно">Норма, база (с)</label>
+                                <input type="number" class="form-control form-control-sm" step="0.1" min="0" @bind="TUnsureBase" @bind:after="SaveTiming" />
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <label class="form-label small mb-1" title="Секунд за символ русского вопроса">За символ вопроса</label>
+                                <input type="number" class="form-control form-control-sm" step="0.05" min="0" @bind="TPerRu" @bind:after="SaveTiming" />
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <label class="form-label small mb-1" title="Секунд за символ немецкого ответа">За символ ответа</label>
+                                <input type="number" class="form-control form-control-sm" step="0.05" min="0" @bind="TPerDe" @bind:after="SaveTiming" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <button class="btn btn-primary btn-lg w-100" @onclick="StartQuiz" disabled="@(AvailableCount == 0)">
                     Начать (@Math.Min(Math.Max(1, QuizCount), AvailableCount) сл.)
                 </button>
             </div>
         </div>
     }
-    else if (IsQuizActive && QuizCards.Count > 0)
+    else if (IsQuizActive && Hist.Count > 0)
     {
-        var card = QuizCards[0];
-        var limit = SpeedLimit(card);
+        var card = QuizCards[Hist[hip]];
 
         <div class="mx-auto" style="max-width: 620px;">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="fw-semibold text-secondary">Готово @DoneCount из @SessionTotal · осталось @QuizCards.Count</span>
-                <div class="d-flex gap-1 align-items-center">
-                    <span class="badge @(ElapsedNow > limit ? "bg-danger" : "bg-secondary")" title="Прошло / лимит">
-                        ⏱ @ElapsedNow.ToString("F1") / @limit.ToString("F1") с
-                    </span>
+                <span class="fw-semibold text-secondary">Готово @DoneSet.Count из @QuizCards.Count</span>
+                <span class="text-muted small">время: @ElapsedText()</span>
+                <div class="d-flex gap-1">
+                    <button class="btn btn-sm btn-outline-secondary" disabled="@(hip == 0)"
+                            title="Вернуться и изменить ответ" @onclick="PrevQuiz">← Назад</button>
                     <button class="btn btn-sm btn-outline-secondary" @onclick="EndQuiz">Выйти</button>
                 </div>
             </div>
 
             <div class="progress mb-4" style="height: 6px;">
-                <div class="progress-bar bg-success" role="progressbar"
-                     style="width: @(SessionTotal > 0 ? (DoneCount * 100) / SessionTotal : 0)%"></div>
+                <div class="progress-bar" role="progressbar"
+                     style="width: @((DoneSet.Count * 100) / Math.Max(1, QuizCards.Count))%"></div>
             </div>
 
-            <div class="card shadow-sm border-0 text-center p-4 mb-3">
-                <div class="small text-muted mb-2">По-немецки (с артиклем):</div>
-                <div class="telc-big-text">@card.Ru</div>
-            </div>
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-4">
+                    <div class="small text-muted mb-2">Переведите на немецкий (с артиклем):</div>
+                    <div class="telc-big-text mb-3">@card.Ru</div>
 
-            @if (!string.IsNullOrWhiteSpace(Feedback))
-            {
-                <div class="alert @(FeedbackKind == "ok" ? "alert-success" : FeedbackKind == "slow" ? "alert-warning" : "alert-danger") py-2 small mb-3">@Feedback</div>
-            }
-
-            <label class="form-label fw-semibold">Введите ответ:</label>
-            <input type="text" class="form-control form-control-lg mb-2" placeholder="der Stift"
-                   @bind="TypedAnswer" @bind:event="oninput" @onkeydown="OnAnswerKey" />
-            <div class="form-text mb-3">
-                Enter — проверить · успеть быстрее чем за @limit.ToString("F1") с ·
-                регистр не важен, умлауты можно без палочек (a = ä, o = ö, u = ü, ss = ß)
+                    @if (!QuizChecked)
+                    {
+                        <textarea class="form-control" rows="2" placeholder="Напишите перевод на немецком… (Enter — проверить)"
+                                  @bind="QuizInput" @bind:event="oninput"
+                                  @onkeydown="OnQuizKeyDown" @onkeydown:preventDefault="BlockEnter"></textarea>
+                        <div class="form-text">Умлауты можно не вводить: a = ä, o = ö, u = ü, ss = ß ·
+                            уверенно — до @FmtSecs(LimitsFor(card).conf), норма — до @FmtSecs(LimitsFor(card).unsure)</div>
+                        <div class="mt-3">
+                            <button class="btn btn-primary w-100" disabled="@string.IsNullOrWhiteSpace(QuizInput)"
+                                    @onclick="CheckQuizAnswer">Проверить</button>
+                        </div>
+                    }
+                    else
+                    {
+                        @if (QuizExact)
+                        {
+                            <div class="alert alert-success py-2 mb-3">@LastTierText<br />Так и есть: <strong>@card.De</strong></div>
+                            <button class="btn btn-success w-100" @onclick="CompleteCurrent">Дальше →</button>
+                        }
+                        else
+                        {
+                            <div class="mb-2">
+                                <div class="small text-muted mb-1">Правильно:</div>
+                                <div class="fs-6">
+                                    @foreach (var (w, ok) in CorrectParts)
+                                    {
+                                        <span class="@(ok ? "text-success" : "text-danger text-decoration-line-through")">@w</span>@(" ")
+                                    }
+                                </div>
+                            </div>
+                            @if (UserParts.Count > 0)
+                            {
+                                <div class="mb-3">
+                                    <div class="small text-muted mb-1">Ваш вариант:</div>
+                                    <div class="fs-6">
+                                        @foreach (var (w, ok) in UserParts)
+                                        {
+                                            <span class="@(ok ? "text-success" : "text-danger")">@w</span>@(" ")
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            <div class="small text-muted mb-2">Зелёное — совпало, красное — ошибка или лишнее. Карточка вернётся на повторение (отмечено «Не знаю»):</div>
+                            <button class="btn btn-primary w-100" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
+                        }
+                    }
+                </div>
             </div>
-            <button class="btn btn-primary btn-lg w-100" @onclick="CheckAnswer">Проверить</button>
         </div>
     }
     else
     {
+        var total = QuizCards.Count;
+        var g3 = GradeEvents.Count(v => v == 3);
+        var g2 = GradeEvents.Count(v => v == 2);
+        var g1 = GradeEvents.Count(v => v == 1);
+        var g0 = GradeEvents.Count(v => v == 0);
+        var wrong = HadMistake.OrderBy(i => i).Select(i => (c: QuizCards[i], i)).ToList();
+
         <div class="card shadow-sm border-0 mx-auto text-center p-5" style="max-width: 620px;">
-            <h3 class="mb-2">Тренировка завершена</h3>
-            <div class="display-5 my-3 text-success">@DoneCount / @SessionTotal</div>
-            <div class="small text-muted mb-3">Все слова из этой сессии теперь отмечены «Знаю» (верный ответ, введённый быстро).</div>
-            <div class="small text-muted mb-4">Ошибок: @WrongAttempts · Верно, но медленно: @SlowAttempts</div>
+            <h3 class="mb-2">Всё точно! Сессия пройдена</h3>
+            <div class="display-5 my-3 @(MistakeCount == 0 ? "text-success" : "text-primary")">
+                @(MistakeCount == 0 ? "без ошибок" : $"ошибок: {MistakeCount}")
+            </div>
+            <div class="small text-muted mb-3">✓✓ @g3 · ✓ @g2 · ~ @g1 · ✕ @g0</div>
+            <div class="small text-muted mb-3">время: всего @FmtSecs(SessionAnswerSeconds) · в среднем @FmtSecs(AnswerCount > 0 ? SessionAnswerSeconds / AnswerCount : 0) на ответ</div>
+            <div class="small text-muted mb-3">Быстрые (✓✓) и в норму (✓) отмечены «Знаю»; долго (~) и ошибки (✕) — «Не знаю».</div>
+            @if (wrong.Count > 0)
+            {
+                <div class="text-start mt-2 mb-4">
+                    <div class="fw-semibold small text-muted mb-2">Стоит повторить (@wrong.Count):</div>
+                    @foreach (var (c, i) in wrong)
+                    {
+                        <div class="border rounded p-2 mb-1 small">
+                            <div><span class="fw-semibold">@c.Ru</span></div>
+                            <div class="text-muted">@c.De</div>
+                            @if (FirstWrong.TryGetValue(i, out var typed) && !string.IsNullOrWhiteSpace(typed))
+                            {
+                                <div class="text-danger">ваш вариант: @typed.Trim()</div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
             <div class="d-flex justify-content-center gap-2">
                 <button class="btn btn-primary px-4" @onclick="StartQuiz">Ещё раз</button>
                 <button class="btn btn-outline-secondary px-4" @onclick="BackToSetup">К настройкам</button>
@@ -207,16 +294,34 @@ else
     private int QuizCount { get; set; } = 20;
     private bool IsQuizActive { get; set; }
     private bool QuizFinished { get; set; }
-    // Очередь тренировки: текущее слово — QuizCards[0], ошибочные/медленные уходят в конец.
     private List<TelcCard> QuizCards { get; set; } = new();
-    private int SessionTotal { get; set; }
-    private int DoneCount { get; set; }
-    private int WrongAttempts { get; set; }
-    private int SlowAttempts { get; set; }
-    private string TypedAnswer { get; set; } = string.Empty;
-    private string? Feedback { get; set; }
-    private string FeedbackKind { get; set; } = "ok"; // ok | slow | bad
+    // Очередь «до точного ответа»: индексы карточек, оставшиеся в сессии (как в «Предложениях A1»).
+    private List<int> QuizQueue { get; set; } = new();
+    private HashSet<int> DoneSet { get; set; } = new();
+    // История показа для кнопки «Назад»: индексы карточек по порядку.
+    private List<int> Hist { get; set; } = new();
+    private int hip;
+    private string QuizInput { get; set; } = string.Empty;
+    private bool QuizChecked { get; set; }
+    private bool QuizExact { get; set; }
+    private List<(string Word, bool Ok)> CorrectParts { get; set; } = new();
+    private List<(string Word, bool Ok)> UserParts { get; set; } = new();
+    private Dictionary<int, string> QuizTexts { get; set; } = new();
+    private HashSet<int> HadMistake { get; set; } = new();
+    private Dictionary<int, string> FirstWrong { get; set; } = new();
+    private List<int> GradeEvents { get; set; } = new();
+    private int MistakeCount { get; set; }
     private DateTime CardShownAt { get; set; }
+    // Пороги времени ответа (сек) — те же настройки, что в «Предложениях A1»:
+    // лимит = база + PerRu × символов вопроса + PerDe × символов ответа.
+    private double TConfBase { get; set; } = 0.5;
+    private double TUnsureBase { get; set; } = 2.0;
+    private double TPerRu { get; set; } = 0.2;
+    private double TPerDe { get; set; } = 0.2;
+    private string LastTierText { get; set; } = string.Empty;
+    private double SessionAnswerSeconds { get; set; }
+    private int AnswerCount { get; set; }
+    private double LastAnswerSecs { get; set; }
     private System.Threading.Timer? QuizTimer { get; set; }
 
     protected override async Task OnInitializedAsync()
@@ -224,7 +329,25 @@ else
         await Flashcards.InitAsync();
         AllCards = Flashcards.GetOralCards();
         RefreshMarks();
+        var tt = Flashcards.GetTelcTiming();
+        TConfBase = tt.ConfBase;
+        TUnsureBase = tt.UnsureBase;
+        TPerRu = tt.PerRu;
+        TPerDe = tt.PerDe;
         _loaded = true;
+    }
+
+    private void SaveTiming()
+    {
+        Flashcards.SaveTelcTiming(TConfBase, TUnsureBase, TPerRu, TPerDe);
+    }
+
+    /// <summary>Лимиты времени для карточки: (уверенно, норма) в секундах — как в «Предложениях A1».</summary>
+    private (double conf, double unsure) LimitsFor(TelcCard card)
+    {
+        var conf = TConfBase + TPerRu * card.Ru.Length + TPerDe * card.De.Length;
+        var unsure = Math.Max(conf, TUnsureBase + TPerRu * card.Ru.Length + TPerDe * card.De.Length);
+        return (conf, unsure);
     }
 
     private void RefreshMarks()
@@ -232,9 +355,38 @@ else
         Marks = Flashcards.GetTelcMarks();
     }
 
+    private static string FmtSecs(double s)
+    {
+        var t = TimeSpan.FromSeconds(Math.Max(0, s));
+        return t.TotalHours >= 1
+            ? $"{(int)t.TotalHours}:{(int)t.Minutes:00}:{(int)t.Seconds:00}"
+            : $"{(int)t.TotalMinutes}:{(int)t.Seconds:00}";
+    }
+
+    private string ElapsedText()
+    {
+        var s = QuizChecked ? LastAnswerSecs : Math.Max(0, (DateTime.UtcNow - CardShownAt).TotalSeconds);
+        return FmtSecs(s);
+    }
+
+    private void StartQuizTimer()
+    {
+        StopQuizTimer();
+        QuizTimer = new System.Threading.Timer(_ => InvokeAsync(StateHasChanged), null, 1000, 1000);
+    }
+
+    private void StopQuizTimer()
+    {
+        try { QuizTimer?.Dispose(); } catch { }
+        QuizTimer = null;
+    }
+
+    public void Dispose() => StopQuizTimer();
+
     // Отдельная очередь: ключи с префиксом oral:, чтобы прогресс не смешивался с telc A1.
-    // Система здесь бинарная: «знаю / не знаю» (внутрь пишется FSRS-оценка 3 или 1,
-    // но пользователю видна только отметка знаю/не знаю — без памяти и интервалов).
+    // Система бинарная: «знаю» = последняя оценка ≥ 3 (уверенно/норма по времени),
+    // «не знаю» = 1–2 (ошибка или верно-но-долго). Внутри пишется FSRS-оценка 1..4,
+    // но пользователю видна только отметка знаю/не знаю.
     private static string QuizKey(TelcCard c) => "oral:\n" + c.De + "\n" + c.Ru;
 
     private static readonly List<string> OralTopics = new()
@@ -262,7 +414,7 @@ else
     private int UnknownCount => AllCards.Count(c => IsUnknown(QuizKey(c)));
     private int NewCount => AllCards.Count(c => IsNewCard(QuizKey(c)));
 
-    /// <summary>Слов без отметки «Знаю» (с учётом выбранной темы тренировки), в исходном порядке списка.</summary>
+    /// <summary>Слов без отметки «Знаю» (с учётом выбранной темы), в исходном порядке списка.</summary>
     private int AvailableCount => AllCards.Count(c =>
         (string.IsNullOrWhiteSpace(QuizTopic) || c.Topics.Contains(QuizTopic)) && !IsKnown(QuizKey(c)));
 
@@ -271,35 +423,6 @@ else
         Flashcards.SetTelcGrade(key, "rude", knows ? 3 : 1);
         RefreshMarks();
     }
-
-    /// <summary>Лимит времени на слово: база + по 0,3 с за знак (по самому короткому варианту ответа).</summary>
-    private static double SpeedLimit(TelcCard card)
-    {
-        var shortest = card.De.Split('/')
-            .Select(a => a.Trim().Length)
-            .Where(l => l > 0)
-            .DefaultIfEmpty(card.De.Length)
-            .Min();
-        return Math.Max(3.0, 2.0 + 0.3 * shortest);
-    }
-
-    private double ElapsedNow => IsQuizActive
-        ? Math.Max(0, (DateTime.UtcNow - CardShownAt).TotalSeconds)
-        : 0;
-
-    private void StartQuizTimer()
-    {
-        StopQuizTimer();
-        QuizTimer = new System.Threading.Timer(_ => InvokeAsync(StateHasChanged), null, 200, 200);
-    }
-
-    private void StopQuizTimer()
-    {
-        try { QuizTimer?.Dispose(); } catch { }
-        QuizTimer = null;
-    }
-
-    public void Dispose() => StopQuizTimer();
 
     private List<TelcCard> FilteredCards
     {
@@ -351,86 +474,42 @@ else
         QuizCards = taken
             .OrderBy(_ => Random.Shared.Next())
             .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] }).ToList();
-        SessionTotal = QuizCards.Count;
-        DoneCount = 0;
-        WrongAttempts = 0;
-        SlowAttempts = 0;
-        TypedAnswer = string.Empty;
-        Feedback = null;
+        QuizQueue = Enumerable.Range(0, QuizCards.Count).ToList();
+        DoneSet.Clear();
+        HadMistake.Clear();
+        FirstWrong.Clear();
+        GradeEvents.Clear();
+        MistakeCount = 0;
+        Hist.Clear();
+        Hist.Add(QuizQueue[0]);
+        QuizQueue.RemoveAt(0);
+        hip = 0;
+        QuizTexts.Clear();
+        ShowCurrent();
         IsQuizActive = true;
-        CardShownAt = DateTime.UtcNow;
+        SessionAnswerSeconds = 0;
+        AnswerCount = 0;
         StartQuizTimer();
     }
 
-    private void OnAnswerKey(KeyboardEventArgs e)
+    private int CurIdx => Hist[hip];
+
+    private void ShowCurrent()
     {
-        if (e.Key == "Enter") CheckAnswer();
-    }
-
-    private void CheckAnswer()
-    {
-        if (!IsQuizActive || QuizCards.Count == 0 || string.IsNullOrWhiteSpace(TypedAnswer))
-            return;
-        var card = QuizCards[0];
-        var secs = Math.Max(0, (DateTime.UtcNow - CardShownAt).TotalSeconds);
-        var limit = SpeedLimit(card);
-        var key = QuizKey(card);
-
-        if (IsExact(card, TypedAnswer) && secs <= limit)
-        {
-            SetKnown(key, true);
-            QuizCards.RemoveAt(0);
-            DoneCount++;
-            Feedback = $"✓ Знаю — {card.De} ({secs:F1} с из лимита {limit:F1} с)";
-            FeedbackKind = "ok";
-        }
-        else if (IsExact(card, TypedAnswer))
-        {
-            SetKnown(key, false);
-            SlowAttempts++;
-            DeferCurrent();
-            Feedback = $"~ Верно, но медленно ({secs:F1} с > {limit:F1} с). Отметил «Не знаю» — слово вернётся ещё раз в конце очереди.";
-            FeedbackKind = "slow";
-        }
-        else
-        {
-            SetKnown(key, false);
-            WrongAttempts++;
-            DeferCurrent();
-            Feedback = $"✕ Неверно. Правильно: {card.De}. Отметил «Не знаю» — слово вернётся ещё раз в конце очереди.";
-            FeedbackKind = "bad";
-        }
-
-        TypedAnswer = string.Empty;
+        QuizInput = QuizTexts.GetValueOrDefault(CurIdx, string.Empty);
+        QuizChecked = false;
+        LastAnswerSecs = 0;
         CardShownAt = DateTime.UtcNow;
-        if (QuizCards.Count == 0)
+    }
+
+    private void PrevQuiz()
+    {
+        if (hip > 0)
         {
-            IsQuizActive = false;
-            QuizFinished = true;
-            StopQuizTimer();
+            hip--;
+            ShowCurrent();
         }
     }
-
-    private void DeferCurrent()
-    {
-        var c = QuizCards[0];
-        QuizCards.RemoveAt(0);
-        QuizCards.Add(c);
-    }
-
-    private static bool IsExact(TelcCard card, string typed)
-    {
-        var t = NormPhrase(typed);
-        if (t.Length == 0) return false;
-        if (NormPhrase(card.De) == t) return true;
-        // Варианты через «/» (der Freund / die Freundin, schließen / zumachen) — любой из них верен.
-        return card.De.Split('/').Any(alt => NormPhrase(alt.Trim()) == t);
-    }
-
-    private static string NormPhrase(string s) =>
-        string.Join(" ", s.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries)
-            .Select(NormWord)
-            .Where(w => w.Length > 0));
 
     private static string NormWord(string w)
     {
@@ -453,12 +532,163 @@ else
         return sb.ToString();
     }
 
+    private static string NormPhrase(string s) =>
+        string.Join(" ", s.Split([' '], StringSplitOptions.RemoveEmptyEntries)
+            .Select(NormWord)
+            .Where(w => w.Length > 0));
+
+    /// <summary>Совпал ли ввод с полным ответом или с одним из вариантов через «/».</summary>
+    private static bool IsExact(TelcCard card, string typed)
+    {
+        var t = NormPhrase(typed);
+        if (t.Length == 0) return false;
+        if (NormPhrase(card.De) == t) return true;
+        return card.De.Split('/').Any(alt => NormPhrase(alt.Trim()) == t);
+    }
+
+    private static (List<(string Word, bool Ok)> correct, List<(string Word, bool Ok)> user, bool exact)
+        DiffSentences(string correctRaw, string userRaw)
+    {
+        var cDisp = correctRaw.Split([' '], StringSplitOptions.RemoveEmptyEntries);
+        var uDisp = userRaw.Split([' '], StringSplitOptions.RemoveEmptyEntries);
+        var cKey = cDisp.Select(NormWord).ToArray();
+        var uKey = uDisp.Select(NormWord).ToArray();
+        if (string.Join(" ", cKey) == string.Join(" ", uKey))
+        {
+            return (cDisp.Select(w => (w, true)).ToList(),
+                    uDisp.Select(w => (w, true)).ToList(), true);
+        }
+        // LCS по нормализованным словам
+        var n = cKey.Length; var m = uKey.Length;
+        var dp = new int[n + 1, m + 1];
+        for (var i = n - 1; i >= 0; i--)
+            for (var j = m - 1; j >= 0; j--)
+                dp[i, j] = cKey[i] == uKey[j] && cKey[i].Length > 0
+                    ? dp[i + 1, j + 1] + 1
+                    : Math.Max(dp[i + 1, j], dp[i, j + 1]);
+        var cOk = new bool[n]; var uOk = new bool[m];
+        int a = 0, b = 0;
+        while (a < n && b < m)
+        {
+            if (cKey[a].Length > 0 && cKey[a] == uKey[b]) { cOk[a] = true; uOk[b] = true; a++; b++; }
+            else if (dp[a + 1, b] >= dp[a, b + 1]) a++;
+            else b++;
+        }
+        return (cDisp.Select((w, i) => (w, cOk[i])).ToList(),
+                uDisp.Select((w, i) => (w, uOk[i])).ToList(), false);
+    }
+
+    private void CheckQuizAnswer()
+    {
+        var card = QuizCards[Hist[hip]];
+        QuizTexts[Hist[hip]] = QuizInput;
+        (CorrectParts, UserParts, QuizExact) = DiffSentences(card.De, QuizInput);
+        if (!QuizExact && IsExact(card, QuizInput))
+        {
+            // Совпал один из вариантов через «/» — пересверяемся с ним для показа разбора.
+            var matched = new[] { card.De }.Concat(card.De.Split('/').Select(x => x.Trim()))
+                .FirstOrDefault(cand => NormPhrase(cand) == NormPhrase(QuizInput));
+            if (matched != null)
+                (CorrectParts, UserParts, QuizExact) = DiffSentences(matched, QuizInput);
+        }
+        QuizChecked = true;
+        LastAnswerSecs = Math.Max(0, (DateTime.UtcNow - CardShownAt).TotalSeconds);
+        SessionAnswerSeconds += LastAnswerSecs;
+        AnswerCount++;
+        if (QuizExact)
+        {
+            // Точный ответ: грейд по времени, как в «Предложениях A1».
+            // ✓✓ и ✓ → «Знаю», ~ (долго) → засчитано в сессии, но остаётся «Не знаю».
+            var (confL, unsureL) = LimitsFor(card);
+            var secs = LastAnswerSecs;
+            int uiGrade;
+            if (secs <= confL) { uiGrade = 3; LastTierText = $"Точно за {FmtSecs(secs)} — уверенно ✓✓ · отмечено «Знаю»"; }
+            else if (secs <= unsureL) { uiGrade = 2; LastTierText = $"Верно за {FmtSecs(secs)} — почти уверенно ✓ · отмечено «Знаю»"; }
+            else { uiGrade = 1; LastTierText = $"Верно, но долго ({FmtSecs(secs)}) — засчитано как «с трудом» ~ · отмечено «Не знаю»"; }
+            GradeEvents.Add(uiGrade);
+            Flashcards.SetTelcGrade(QuizKey(card), "rude", uiGrade + 1);
+            RefreshMarks();
+        }
+        else
+        {
+            // Промах: фиксируем ✕, карточка вернётся позже в этой же сессии.
+            RecordMistake(Hist[hip]);
+        }
+    }
+
+    private bool BlockEnter { get; set; }
+
+    private void OnQuizKeyDown(KeyboardEventArgs e)
+    {
+        // Enter без Shift — проверить (как кнопка «Проверить»).
+        // Shift+Enter оставлен для переноса строки.
+        if (e.Key == "Enter" && !e.ShiftKey)
+        {
+            BlockEnter = true;
+            if (!QuizChecked && !string.IsNullOrWhiteSpace(QuizInput))
+                CheckQuizAnswer();
+        }
+        else
+        {
+            BlockEnter = false;
+        }
+    }
+
+    private void RecordMistake(int idx)
+    {
+        RecordMistake(idx, QuizTexts.GetValueOrDefault(idx, string.Empty));
+    }
+
+    private void RecordMistake(int idx, string typed)
+    {
+        GradeEvents.Add(0);
+        MistakeCount++;
+        HadMistake.Add(idx);
+        FirstWrong.TryAdd(idx, typed);
+        Flashcards.SetTelcGrade(QuizKey(QuizCards[idx]), "rude", 1);
+        RefreshMarks();
+    }
+
+    private void CompleteCurrent()
+    {
+        // Точный ответ: карточка засчитана и из очереди убирается.
+        var cur = Hist[hip];
+        DoneSet.Add(cur);
+        QuizQueue.Remove(cur);
+        MoveToNext();
+    }
+
+    private void DeferCurrent()
+    {
+        // Промах: карточка уходит в конец очереди и вернётся позже в этой же сессии.
+        var cur = Hist[hip];
+        DoneSet.Remove(cur);
+        QuizQueue.Remove(cur);
+        QuizQueue.Add(cur);
+        MoveToNext();
+    }
+
+    private void MoveToNext()
+    {
+        if (QuizQueue.Count == 0)
+        {
+            IsQuizActive = false;
+            QuizFinished = true;
+            StopQuizTimer();
+            return;
+        }
+        var next = QuizQueue[0];
+        QuizQueue.RemoveAt(0);
+        Hist.Add(next);
+        hip = Hist.Count - 1;
+        ShowCurrent();
+    }
+
     private void EndQuiz()
     {
         StopQuizTimer();
         IsQuizActive = false;
         QuizFinished = false;
-        Feedback = null;
     }
 
     private void BackToSetup()
