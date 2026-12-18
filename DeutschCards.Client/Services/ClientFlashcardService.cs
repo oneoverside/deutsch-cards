@@ -18,6 +18,7 @@ public class ClientFlashcardService
     private List<LidQuestion> _lidQuestions = new();
     private List<TelcCard> _telcCards = new();
     private List<TelcCard> _sentenceCards = new();
+    private List<TelcCard> _oralCards = new();
     private bool _initialized;
 
     private const string StoreKey = "deutschcards_store_v1";
@@ -25,7 +26,7 @@ public class ClientFlashcardService
 
     // Версия статичных данных: менять при обновлении JSON в wwwroot/data,
     // иначе браузер отдаст закэшированный старый файл.
-    private const string DataVersion = "v3";
+    private const string DataVersion = "v4";
 
     // Общее облако (Supabase, бесплатный тариф).
     // Publishable-ключ публичный по дизайну — его можно вшивать в клиентский код.
@@ -95,6 +96,14 @@ public class ClientFlashcardService
             var sent = await _http.GetFromJsonAsync<List<TelcCard>>($"data/sentences_250.json?v={DataVersion}", JsonOptions);
             if (sent != null && sent.Count > 0)
                 _sentenceCards = sent.Where(c => !string.IsNullOrWhiteSpace(c.De) && !string.IsNullOrWhiteSpace(c.Ru)).ToList();
+        }
+        catch { }
+
+        try
+        {
+            var oral = await _http.GetFromJsonAsync<List<TelcCard>>($"data/telc_oral.json?v={DataVersion}", JsonOptions);
+            if (oral != null && oral.Count > 0)
+                _oralCards = oral.Where(c => !string.IsNullOrWhiteSpace(c.De) && !string.IsNullOrWhiteSpace(c.Ru)).ToList();
         }
         catch { }
 
@@ -420,6 +429,15 @@ public class ClientFlashcardService
         lock (_lock)
         {
             return _sentenceCards.Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] }).ToList();
+        }
+    }
+
+    /// <summary>Список «telc устно-письменно»: отдельная очередь FSRS (ключи с префиксом oral:).</summary>
+    public List<TelcCard> GetOralCards()
+    {
+        lock (_lock)
+        {
+            return _oralCards.Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] }).ToList();
         }
     }
 
