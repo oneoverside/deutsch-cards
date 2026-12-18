@@ -368,11 +368,12 @@ else
                     }
 
                     <div class="d-grid gap-2 mt-3">
-                        @foreach (var opt in new[] { ("a", q.A, q.Ru?.A), ("b", q.B, q.Ru?.B), ("c", q.C, q.Ru?.C), ("d", q.D, q.Ru?.D) })
+                        @for (var pos = 0; pos < GetOptionOrder(LidCurrentIndex).Count; pos++)
                         {
-                            var key = opt.Item1;
-                            var textDe = opt.Item2;
-                            var textRu = opt.Item3;
+                            var key = GetOptionOrder(LidCurrentIndex)[pos]; // исходная буква варианта (для проверки)
+                            var displayLetter = ((char)('a' + pos)).ToString(); // буква по новой позиции на экране
+                            var textDe = key switch { "a" => q.A, "b" => q.B, "c" => q.C, _ => q.D };
+                            var textRu = key switch { "a" => q.Ru?.A, "b" => q.Ru?.B, "c" => q.Ru?.C, _ => q.Ru?.D };
                             var isCorrectOption = q.Solution.Equals(key, StringComparison.OrdinalIgnoreCase);
                             var isPickedOption = string.Equals(selectedAns, key, StringComparison.OrdinalIgnoreCase);
 
@@ -384,7 +385,7 @@ else
                                     class="lid-option @stateClass"
                                     disabled="@isAnswered"
                                     @onclick="() => AnswerLidQuestion(key)">
-                                <span class="lid-letter">@key</span>
+                                <span class="lid-letter">@displayLetter</span>
                                 <span class="lid-option-text">
                                     <span class="fw-semibold">@textDe</span>
                                     @if (LidShowTranslationNow && !string.IsNullOrWhiteSpace(textRu))
@@ -422,11 +423,11 @@ else
                                 }
                                 else if (isDontKnow)
                                 {
-                                    <span>Ответ: @q.Solution.ToUpperInvariant()) @q.GetCorrectAnswerText()</span>
+                                    <span>Ответ: @GetDisplayedLetter(LidCurrentIndex, q.Solution).ToUpperInvariant()) @q.GetCorrectAnswerText()</span>
                                 }
                                 else
                                 {
-                                    <span>✕ Неправильно. Правильный ответ: @q.Solution.ToUpperInvariant()) @q.GetCorrectAnswerText()</span>
+                                    <span>✕ Неправильно. Правильный ответ: @GetDisplayedLetter(LidCurrentIndex, q.Solution).ToUpperInvariant()) @q.GetCorrectAnswerText()</span>
                                 }
                             </div>
                             @if (!string.IsNullOrWhiteSpace(q.Context))
@@ -521,6 +522,9 @@ else
     private List<LidQuestion> LidSessionQuestions { get; set; } = new();
     private int LidCurrentIndex { get; set; }
     private Dictionary<int, string> LidUserAnswers { get; set; } = new();
+    // Случайный порядок вариантов для каждого вопроса сессии: индекс вопроса -> перестановка исходных букв a/b/c/d.
+    // Генерируется один раз при старте/продолжении сессии, чтобы порядок не прыгал при перерисовке и навигации назад/вперёд.
+    private Dictionary<int, List<string>> LidOptionOrders { get; set; } = new();
     private string? LidImportMessage { get; set; }
     private string LidFilterVisibility { get; set; } = "all";
     private string LidSearchQuery { get; set; } = string.Empty;
@@ -699,6 +703,7 @@ else
         LidSessionQuestions = picked;
         LidCurrentIndex = 0;
         LidUserAnswers.Clear();
+        BuildShuffledOptionOrders(picked.Count);
         LidShowTranslationNow = LidShowRussianByDefault;
         IsLidQuizActive = true;
         RefreshData();
@@ -756,6 +761,34 @@ else
     private static Dictionary<string, string> ToStringAnswers(Dictionary<int, string> src)
         => src.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value);
 
+    // --- Перемешивание вариантов ответов ---
+    private void BuildShuffledOptionOrders(int questionCount)
+    {
+        LidOptionOrders = new Dictionary<int, List<string>>();
+        for (var i = 0; i < questionCount; i++)
+        {
+            var order = new List<string> { "a", "b", "c", "d" };
+            // Фишер–Йетс
+            for (var j = order.Count - 1; j > 0; j--)
+            {
+                var k = Random.Shared.Next(j + 1);
+                (order[j], order[k]) = (order[k], order[j]);
+            }
+            LidOptionOrders[i] = order;
+        }
+    }
+
+    private List<string> GetOptionOrder(int index)
+        => LidOptionOrders.TryGetValue(index, out var order) ? order : new List<string> { "a", "b", "c", "d" };
+
+    // Буква, под которой исходный вариант виден на экране в перемешанном порядке (для текста обратной связи)
+    private string GetDisplayedLetter(int index, string originalKey)
+    {
+        var order = GetOptionOrder(index);
+        var pos = order.FindIndex(x => string.Equals(x, originalKey, StringComparison.OrdinalIgnoreCase));
+        return pos >= 0 ? ((char)('a' + pos)).ToString() : originalKey;
+    }
+
     private List<StudySession> LidSessions =>
         AllSessions.Where(s => s.Kind == "lid").OrderByDescending(s => s.UpdatedAt).ToList();
 
@@ -776,6 +809,9 @@ else
         LidUserAnswers = s.Answers
             .Where(kv => int.TryParse(kv.Key, out var idx) && idx >= 0 && idx < ordered.Count)
             .ToDictionary(kv => int.Parse(kv.Key), kv => kv.Value);
+        // Ответы в сессии хранятся по исходным буквам, поэтому новый случайный порядок можно сгенерировать заново —
+        // уже отмеченные ответы при этом останутся корректно подсвеченными.
+        BuildShuffledOptionOrders(ordered.Count);
         LidShowTranslationNow = LidShowRussianByDefault;
         IsLidQuizActive = true;
         ActiveLidSessionId = s.Id;
