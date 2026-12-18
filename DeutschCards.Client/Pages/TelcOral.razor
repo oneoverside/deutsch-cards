@@ -224,27 +224,28 @@ else
                             <button class="btn btn-primary w-100"
                                     @onclick="CheckQuizAnswer">Проверить</button>
                             <button class="btn btn-outline-danger w-100 mt-2" title="Убрать это слово из текущей очереди (будет отмечено «Не знаю»)"
-                                    @onclick="RemoveCurrentManually">Убрать из очереди вручную</button>
+                                    @onkeydown:stopPropagation="true" @onclick="RemoveCurrentManually">Убрать из очереди вручную</button>
                         </div>
                     }
                     else
                     {
+                      <div @ref="_checkedRef" tabindex="-1" style="outline:none" @onkeydown="OnCheckedKeyDown">
                         @if (QuizExact)
                         {
                             <div class="alert @(KnowAvailable ? "alert-success" : "alert-warning") py-2 mb-3">@LastTierText<br />Так и есть: <strong>@card.De</strong></div>
                             @if (KnowAvailable)
                             {
-                                <button class="btn btn-success w-100" @ref="_primaryBtnRef" @onclick="MarkKnown">✓ Знаю — отметить и убрать из очереди</button>
-                                <button class="btn btn-outline-secondary w-100 mt-2" @onclick="DeferCurrent">Дальше — оставить в очереди</button>
+                                <button class="btn btn-success w-100" @onkeydown:stopPropagation="true" @onclick="MarkKnown">✓ Знаю — отметить и убрать из очереди</button>
+                                <button class="btn btn-outline-secondary w-100 mt-2" @onkeydown:stopPropagation="true" @onclick="DeferCurrent">Дальше — оставить в очереди</button>
                             }
                             else
                             {
                                 <div class="small text-muted mb-2">Кнопки «Знаю» нет: слово остаётся в очереди и вернётся позже.</div>
-                                <button class="btn btn-primary w-100" @ref="_primaryBtnRef" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
+                                <button class="btn btn-primary w-100" @onkeydown:stopPropagation="true" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
                             }
-                            <div class="form-text mt-2">Enter — дальше (основная кнопка получила фокус автоматически).</div>
+                            <div class="form-text mt-2">Enter — дальше (фокус автоматически на блоке результата).</div>
                             <button class="btn btn-outline-danger w-100 mt-2" title="Убрать это слово из текущей очереди (будет отмечено «Не знаю»)"
-                                    @onclick="RemoveCurrentManually">Убрать из очереди вручную</button>
+                                    @onkeydown:stopPropagation="true" @onclick="RemoveCurrentManually">Убрать из очереди вручную</button>
                         }
                         else
                         {
@@ -256,10 +257,11 @@ else
                                 </div>
                             }
                             <div class="small text-muted mb-2">Посмотрели, запомнили — идём дальше (Enter). Карточка вернётся на повторение позже в этой сессии, время на ней пока не тикает:</div>
-                            <button class="btn btn-primary w-100" @ref="_primaryBtnRef" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
+                            <button class="btn btn-primary w-100" @onkeydown:stopPropagation="true" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
                             <button class="btn btn-outline-danger w-100 mt-2" title="Убрать это слово из текущей очереди (будет отмечено «Не знаю»)"
-                                    @onclick="RemoveCurrentManually">Убрать из очереди вручную</button>
+                                    @onkeydown:stopPropagation="true" @onclick="RemoveCurrentManually">Убрать из очереди вручную</button>
                         }
+                      </div>
                     }
                 </div>
             </div>
@@ -362,7 +364,7 @@ else
     private System.Threading.Timer? QuizTimer { get; set; }
     // Фокус для клавиатурного потока: после проверки — на основной кнопке (Enter = дальше),
     // на новой карточке — сразу в поле ввода.
-    private ElementReference _primaryBtnRef;
+    private ElementReference _checkedRef;
     private ElementReference _quizInputRef;
     private bool _focusPrimary;
     private bool _focusInput;
@@ -388,7 +390,7 @@ else
         if (_focusPrimary)
         {
             _focusPrimary = false;
-            try { await _primaryBtnRef.FocusAsync(); } catch { }
+            try { await _checkedRef.FocusAsync(); } catch { }
         }
         else if (_focusInput && IsQuizActive && Hist.Count > 0 && !QuizChecked)
         {
@@ -715,7 +717,7 @@ else
             // карточка вернётся позже в этой же сессии.
             RecordMistake(Hist[hip]);
         }
-        // После проверки фокус — на основной кнопке: Enter на ней = дальше.
+        // После проверки фокус — на блоке результата: Enter там = дальше (OnCheckedKeyDown).
         _focusInput = false;
         _focusPrimary = true;
     }
@@ -736,6 +738,18 @@ else
         else
         {
             BlockEnter = false;
+        }
+    }
+
+    private void OnCheckedKeyDown(KeyboardEventArgs e)
+    {
+        // Enter на блоке результата = основная кнопка «дальше» (как клик мышкой):
+        // при доступном «Знаю» — MarkKnown, иначе — DeferCurrent. Кнопки внутри
+        // останавливают всплытие keydown, чтобы Enter на самой кнопке не срабатывал дважды.
+        if (e.Key == "Enter" && !e.ShiftKey)
+        {
+            if (QuizExact && KnowAvailable) MarkKnown();
+            else DeferCurrent();
         }
     }
 

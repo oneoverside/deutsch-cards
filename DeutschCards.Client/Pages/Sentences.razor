@@ -187,7 +187,7 @@ else
                     @if (!QuizChecked)
                     {
                         <textarea class="form-control" rows="3" placeholder="Напишите перевод на немецком… (Enter — проверить)"
-                                  @key="_showSeq"
+                                  @key="_showSeq" @ref="_quizInputRef"
                                   @bind="QuizInput" @bind:event="oninput"
                                   @onkeydown="OnQuizKeyDown" @onkeydown:preventDefault="BlockEnter"></textarea>
                         <div class="form-text">Умлауты можно не вводить: a = ä, o = ö, u = ü, ss = ß ·
@@ -199,10 +199,11 @@ else
                     }
                     else
                     {
+                      <div @ref="_checkedRef" tabindex="-1" style="outline:none" @onkeydown="OnCheckedKeyDown">
                         @if (QuizExact)
                         {
                             <div class="alert alert-success py-2 mb-3">@LastTierText<br />Так и есть: <strong>@card.De</strong></div>
-                            <button class="btn btn-success w-100" @onclick="CompleteCurrent">Дальше →</button>
+                            <button class="btn btn-success w-100" @onkeydown:stopPropagation="true" @onclick="CompleteCurrent">Дальше →</button>
                         }
                         else
                         {
@@ -228,8 +229,9 @@ else
                                 </div>
                             }
                             <div class="small text-muted mb-2">Зелёное — совпало, красное — ошибка или лишнее. Карточка вернётся на повторение:</div>
-                            <button class="btn btn-primary w-100" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
+                            <button class="btn btn-primary w-100" @onkeydown:stopPropagation="true" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
                         }
+                      </div>
                     }
                 </div>
             </div>
@@ -328,6 +330,26 @@ else
     // Счётчик показов: @key на textarea заставляет пересоздавать поле при каждой
     // карточке, иначе Blazor переиспользует DOM-элемент и старый текст остаётся виден.
     private int _showSeq;
+    // Фокус для клавиатурного потока: после проверки — на блоке результата (Enter = дальше),
+    // на новой карточке — сразу в поле ввода.
+    private ElementReference _checkedRef;
+    private ElementReference _quizInputRef;
+    private bool _focusPrimary;
+    private bool _focusInput;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusPrimary)
+        {
+            _focusPrimary = false;
+            try { await _checkedRef.FocusAsync(); } catch { }
+        }
+        else if (_focusInput && IsQuizActive && Hist.Count > 0 && !QuizChecked)
+        {
+            _focusInput = false;
+            try { await _quizInputRef.FocusAsync(); } catch { }
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -569,6 +591,8 @@ else
         QuizChecked = false;
         LastAnswerSecs = 0;
         CardShownAt = DateTime.UtcNow;
+        _focusPrimary = false;
+        _focusInput = true;
     }
 
     private void PrevQuiz()
@@ -660,6 +684,9 @@ else
             // Промах: фиксируем ✕ (FSRS-оценка 1), карточка вернётся позже.
             RecordMistake(Hist[hip]);
         }
+        // После проверки фокус — на блоке результата: Enter там = дальше.
+        _focusInput = false;
+        _focusPrimary = true;
     }
 
     private bool BlockEnter { get; set; }
@@ -677,6 +704,17 @@ else
         else
         {
             BlockEnter = false;
+        }
+    }
+
+    private void OnCheckedKeyDown(KeyboardEventArgs e)
+    {
+        // Enter на блоке результата = кнопка «Дальше» (как клик мышкой).
+        // Кнопки внутри останавливают всплытие keydown — без двойного срабатывания.
+        if (e.Key == "Enter" && !e.ShiftKey)
+        {
+            if (QuizExact) CompleteCurrent();
+            else DeferCurrent();
         }
     }
 
