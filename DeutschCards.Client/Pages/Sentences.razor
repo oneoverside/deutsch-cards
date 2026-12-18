@@ -187,6 +187,7 @@ else
                     @if (!QuizChecked)
                     {
                         <textarea class="form-control" rows="3" placeholder="Напишите перевод на немецком… (Enter — проверить)"
+                                  @key="_showSeq"
                                   @bind="QuizInput" @bind:event="oninput"
                                   @onkeydown="OnQuizKeyDown" @onkeydown:preventDefault="BlockEnter"></textarea>
                         <div class="form-text">Умлауты можно не вводить: a = ä, o = ö, u = ü, ss = ß ·
@@ -324,6 +325,9 @@ else
     private int AnswerCount { get; set; }
     private double LastAnswerSecs { get; set; }
     private System.Threading.Timer? QuizTimer { get; set; }
+    // Счётчик показов: @key на textarea заставляет пересоздавать поле при каждой
+    // карточке, иначе Blazor переиспользует DOM-элемент и старый текст остаётся виден.
+    private int _showSeq;
 
     protected override async Task OnInitializedAsync()
     {
@@ -558,7 +562,10 @@ else
 
     private void ShowCurrent()
     {
-        QuizInput = QuizTexts.GetValueOrDefault(CurIdx, string.Empty);
+        // Не восстанавливаем прошлый вариант ввода: поле всегда начинается пустым.
+        QuizInput = string.Empty;
+        _showSeq++;
+        QuizTexts.Remove(CurIdx);
         QuizChecked = false;
         LastAnswerSecs = 0;
         CardShownAt = DateTime.UtcNow;
