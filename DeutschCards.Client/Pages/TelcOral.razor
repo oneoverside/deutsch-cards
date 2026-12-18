@@ -107,7 +107,8 @@ else
                     В очередь сначала идут <strong>приоритетные ★</strong> слова, потом остальные — по порядку, среди ещё не отмеченных «Знаю», затем перемешиваю.
                     Ответ нужно <strong>написать по-немецки</strong> и проверить (Enter; можно проверить и пустой ввод — просто чекнуть слово). После проверки Enter ведёт дальше. Ничего за вас не засчитываю:
                     кнопка «Знаю» появляется <strong>только</strong> если ответ верный <strong>с первого раза</strong> и <strong>быстрый</strong> (в пределах лимита «норма»).
-                    Нажали «Знаю» — слово отмечено и уходит из очереди. Долго или неверно — слово остаётся в очереди;
+                    Верный ответ <strong>всегда</strong> выкидывает слово из очереди. Нажали «Знаю» (верно с первого раза и быстро) — слово отмечено;
+                    верно, но не с первого раза или долго — уходит из очереди без отметки «Знаю». Неверно — слово остаётся в очереди;
                     его также можно убрать вручную отдельной кнопкой (станет «Не знаю»).
                 </p>
                 @if (!string.IsNullOrWhiteSpace(QuizError))
@@ -240,8 +241,8 @@ else
                             }
                             else
                             {
-                                <div class="small text-muted mb-2">Кнопки «Знаю» нет: слово остаётся в очереди и вернётся позже.</div>
-                                <button class="btn btn-primary w-100" @onkeydown:stopPropagation="true" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
+                                <div class="small text-muted mb-2">Кнопки «Знаю» нет: слово выкидывается из очереди, но как «Знаю» не отмечается.</div>
+                                <button class="btn btn-primary w-100" @onkeydown:stopPropagation="true" @onclick="CompleteCurrent">Дальше →</button>
                             }
                             <div class="form-text mt-2">Enter — дальше (фокус автоматически на блоке результата).</div>
                             <button class="btn btn-outline-danger w-100 mt-2" title="Убрать это слово из текущей очереди (будет отмечено «Не знаю»)"
@@ -708,7 +709,7 @@ else
                 var reasons = new List<string>();
                 if (attemptNo > 1) reasons.Add($"не с первого раза (попытка №{attemptNo})");
                 if (!fastEnough) reasons.Add($"долго ({FmtSecs(secs)} > нормы {FmtSecs(unsureL)})");
-                LastTierText = $"Верно, но {string.Join(", ", reasons)} — «Знаю» недоступно, слово остаётся в очереди.";
+                LastTierText = $"Верно, но {string.Join(", ", reasons)} — «Знаю» недоступно, слово выкидывается из очереди без отметки.";
             }
         }
         else
@@ -744,11 +745,13 @@ else
     private void OnCheckedKeyDown(KeyboardEventArgs e)
     {
         // Enter на блоке результата = основная кнопка «дальше» (как клик мышкой):
-        // при доступном «Знаю» — MarkKnown, иначе — DeferCurrent. Кнопки внутри
-        // останавливают всплытие keydown, чтобы Enter на самой кнопке не срабатывал дважды.
+        // доступное «Знаю» — MarkKnown; верный ответ без «Знаю» — CompleteCurrent
+        // (слово выкидывается из очереди, отметка не пишется); промах — DeferCurrent.
+        // Кнопки внутри останавливают всплытие keydown — без двойного срабатывания.
         if (e.Key == "Enter" && !e.ShiftKey)
         {
             if (QuizExact && KnowAvailable) MarkKnown();
+            else if (QuizExact) CompleteCurrent();
             else DeferCurrent();
         }
     }
