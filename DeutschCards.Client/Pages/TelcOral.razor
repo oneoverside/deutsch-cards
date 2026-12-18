@@ -47,6 +47,7 @@ else
                 <option value="known">Знаю (@KnownCount)</option>
                 <option value="unknown">Не знаю (@UnknownCount)</option>
                 <option value="new">Новые (@NewCount)</option>
+                <option value="priority">★ Приоритетные (@PriorityCount)</option>
             </select>
         </div>
         @if (FilteredCards.Count == 0)
@@ -63,12 +64,18 @@ else
                          @onclick="() => ToggleFlip(key)">
                         <div class="telc-inner">
                             <div class="telc-face telc-front">
+                                <button class="telc-star @(IsPriority(key) ? "on" : "")" style="left: 8px; right: auto;"
+                                        title="Приоритет: такие слова первыми попадают в очередь тренировки"
+                                        @onclick:stopPropagation="true"
+                                        @onclick="() => TogglePriority(key)">
+                                    @(IsPriority(key) ? "★" : "☆")
+                                </button>
                                 <span>@card.Ru</span>
                                 @if (IsKnown(key))
                                 {
                                     <span class="badge bg-success position-absolute top-0 end-0 m-2">Знаю</span>
                                 }
-                                else if (IsUnknown(key))
+                                else
                                 {
                                     <span class="badge bg-danger position-absolute top-0 end-0 m-2">Не знаю</span>
                                 }
@@ -95,9 +102,9 @@ else
             <div class="card-body p-4">
                 <h4 class="card-title mb-2">Тренировка (письменный ввод, как в «Предложениях A1»)</h4>
                 <p class="text-muted small mb-3">
-                    Знаю: <strong>@KnownCount</strong> · Не знаю: <strong>@UnknownCount</strong> ·
-                    Новые: <strong>@NewCount</strong> из @AllCards.Count<br />
-                    Беру <strong>по порядку</strong> слова, ещё не отмеченные «Знаю», затем перемешиваю.
+                    Знаю: <strong>@KnownCount</strong> · Не знаю (по умолчанию, вкл. новые): <strong>@UnknownCount</strong> ·
+                    Новые: <strong>@NewCount</strong> · ★ приоритетных среди «не знаю»: <strong>@PriorityUnknownCount</strong> из @AllCards.Count<br />
+                    В очередь сначала идут <strong>приоритетные ★</strong> слова, потом остальные — по порядку, среди ещё не отмеченных «Знаю», затем перемешиваю.
                     Ответ нужно <strong>написать по-немецки</strong> и проверить (Enter). Ничего за вас не засчитываю:
                     кнопка «Знаю» появляется <strong>только</strong> если ответ верный <strong>с первого раза</strong> и <strong>быстрый</strong> (в пределах лимита «норма»).
                     Нажали «Знаю» — слово отмечено и уходит из очереди. Долго или неверно — слово остаётся в очереди;
@@ -429,17 +436,25 @@ else
 
     private bool IsKnown(string key) => LastGradeOf(key) >= 3;
 
-    private bool IsUnknown(string key)
-    {
-        var g = LastGradeOf(key);
-        return g is >= 1 and <= 2;
-    }
+    // «Не знаю» — статус по умолчанию: всё, что не отмечено «Знаю» (включая новые слова без оценки).
+    private bool IsUnknown(string key) => !IsKnown(key);
 
     private bool IsNewCard(string key) => LastGradeOf(key) == 0;
+
+    private bool IsPriority(string key) =>
+        Marks.TryGetValue(key, out var m) && m.Priority;
+
+    private void TogglePriority(string key)
+    {
+        Flashcards.ToggleTelcPriority(key);
+        RefreshMarks();
+    }
 
     private int KnownCount => AllCards.Count(c => IsKnown(QuizKey(c)));
     private int UnknownCount => AllCards.Count(c => IsUnknown(QuizKey(c)));
     private int NewCount => AllCards.Count(c => IsNewCard(QuizKey(c)));
+    private int PriorityCount => AllCards.Count(c => IsPriority(QuizKey(c)));
+    private int PriorityUnknownCount => AllCards.Count(c => IsPriority(QuizKey(c)) && IsUnknown(QuizKey(c)));
 
     /// <summary>Слов без отметки «Знаю» (с учётом выбранной темы), в исходном порядке списка.</summary>
     private int AvailableCount => AllCards.Count(c =>
@@ -467,6 +482,7 @@ else
                 "known" => query.Where(c => IsKnown(QuizKey(c))),
                 "unknown" => query.Where(c => IsUnknown(QuizKey(c))),
                 "new" => query.Where(c => IsNewCard(QuizKey(c))),
+                "priority" => query.Where(c => IsPriority(QuizKey(c))),
                 _ => query
             };
             if (!string.IsNullOrWhiteSpace(OralFilter))
@@ -485,7 +501,7 @@ else
     {
         QuizError = null;
         QuizFinished = false;
-        // По порядку списка — только слова без отметки «Знаю», затем перемешиваем.
+        // Сначала приоритетные ★, потом остальные по порядку списка; только слова без отметки «Знаю».
         var avail = AllCards
             .Where(c => string.IsNullOrWhiteSpace(QuizTopic) || c.Topics.Contains(QuizTopic))
             .Where(c => !IsKnown(QuizKey(c)))
@@ -497,7 +513,11 @@ else
                 : "В этой теме все слова уже отмечены «Знаю».";
             return;
         }
-        var taken = avail.Take(Math.Clamp(QuizCount, 1, avail.Count)).ToList();
+        // Приоритетные ★ — в первую очередь (OrderBy стабилен: внутри групп сохраняется порядок списка), затем перемешиваем.
+        var taken = avail
+            .OrderByDescending(c => IsPriority(QuizKey(c)))
+            .Take(Math.Clamp(QuizCount, 1, avail.Count))
+            .ToList();
         QuizCards = taken
             .OrderBy(_ => Random.Shared.Next())
             .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] }).ToList();
