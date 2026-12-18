@@ -570,7 +570,10 @@ else
 
     private void ShowCurrent()
     {
-        QuizInput = QuizTexts.GetValueOrDefault(CurIdx, string.Empty);
+        // Не восстанавливаем прошлый вариант ввода: поле всегда начинается пустым,
+        // сохранённый текст этой карточки сбрасываем.
+        QuizInput = string.Empty;
+        QuizTexts.Remove(CurIdx);
         QuizChecked = false;
         KnowAvailable = false;
         LastAnswerSecs = 0;
