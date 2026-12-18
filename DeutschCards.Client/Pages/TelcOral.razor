@@ -105,7 +105,7 @@ else
                     Знаю: <strong>@KnownCount</strong> · Не знаю (по умолчанию, вкл. новые): <strong>@UnknownCount</strong> ·
                     Новые: <strong>@NewCount</strong> · ★ приоритетных среди «не знаю»: <strong>@PriorityUnknownCount</strong> из @AllCards.Count<br />
                     В очередь сначала идут <strong>приоритетные ★</strong> слова, потом остальные — по порядку, среди ещё не отмеченных «Знаю», затем перемешиваю.
-                    Ответ нужно <strong>написать по-немецки</strong> и проверить (Enter). Ничего за вас не засчитываю:
+                    Ответ нужно <strong>написать по-немецки</strong> и проверить (Enter; можно проверить и пустой ввод — просто чекнуть слово). После проверки Enter ведёт дальше. Ничего за вас не засчитываю:
                     кнопка «Знаю» появляется <strong>только</strong> если ответ верный <strong>с первого раза</strong> и <strong>быстрый</strong> (в пределах лимита «норма»).
                     Нажали «Знаю» — слово отмечено и уходит из очереди. Долго или неверно — слово остаётся в очереди;
                     его также можно убрать вручную отдельной кнопкой (станет «Не знаю»).
@@ -213,13 +213,15 @@ else
 
                     @if (!QuizChecked)
                     {
-                        <textarea class="form-control" rows="2" placeholder="Напишите перевод на немецком… (Enter — проверить)"
+                        <textarea class="form-control" rows="2" placeholder="Напишите перевод на немецком… (Enter — проверить; пустой ввод тоже проверит слово)"
+                                  @ref="_quizInputRef"
                                   @bind="QuizInput" @bind:event="oninput"
                                   @onkeydown="OnQuizKeyDown" @onkeydown:preventDefault="BlockEnter"></textarea>
                         <div class="form-text">Умлауты можно не вводить: a = ä, o = ö, u = ü, ss = ß ·
-                            уверенно — до @FmtSecs(LimitsFor(card).conf), норма — до @FmtSecs(LimitsFor(card).unsure)</div>
+                            уверенно — до @FmtSecs(LimitsFor(card).conf), норма — до @FmtSecs(LimitsFor(card).unsure) ·
+                            Enter после проверки — дальше</div>
                         <div class="mt-3">
-                            <button class="btn btn-primary w-100" disabled="@string.IsNullOrWhiteSpace(QuizInput)"
+                            <button class="btn btn-primary w-100"
                                     @onclick="CheckQuizAnswer">Проверить</button>
                             <button class="btn btn-outline-danger w-100 mt-2" title="Убрать это слово из текущей очереди (будет отмечено «Не знаю»)"
                                     @onclick="RemoveCurrentManually">Убрать из очереди вручную</button>
@@ -232,14 +234,15 @@ else
                             <div class="alert @(KnowAvailable ? "alert-success" : "alert-warning") py-2 mb-3">@LastTierText<br />Так и есть: <strong>@card.De</strong></div>
                             @if (KnowAvailable)
                             {
-                                <button class="btn btn-success w-100" @onclick="MarkKnown">✓ Знаю — отметить и убрать из очереди</button>
+                                <button class="btn btn-success w-100" @ref="_primaryBtnRef" @onclick="MarkKnown">✓ Знаю — отметить и убрать из очереди</button>
                                 <button class="btn btn-outline-secondary w-100 mt-2" @onclick="DeferCurrent">Дальше — оставить в очереди</button>
                             }
                             else
                             {
                                 <div class="small text-muted mb-2">Кнопки «Знаю» нет: слово остаётся в очереди и вернётся позже.</div>
-                                <button class="btn btn-primary w-100" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
+                                <button class="btn btn-primary w-100" @ref="_primaryBtnRef" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
                             }
+                            <div class="form-text mt-2">Enter — дальше (основная кнопка получила фокус автоматически).</div>
                             <button class="btn btn-outline-danger w-100 mt-2" title="Убрать это слово из текущей очереди (будет отмечено «Не знаю»)"
                                     @onclick="RemoveCurrentManually">Убрать из очереди вручную</button>
                         }
@@ -252,8 +255,8 @@ else
                                     <div class="fs-6 text-danger">@QuizTexts.GetValueOrDefault(Hist[hip], string.Empty).Trim()</div>
                                 </div>
                             }
-                            <div class="small text-muted mb-2">Посмотрели, запомнили — идём дальше. Карточка вернётся на повторение позже в этой сессии, время на ней пока не тикает:</div>
-                            <button class="btn btn-primary w-100" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
+                            <div class="small text-muted mb-2">Посмотрели, запомнили — идём дальше (Enter). Карточка вернётся на повторение позже в этой сессии, время на ней пока не тикает:</div>
+                            <button class="btn btn-primary w-100" @ref="_primaryBtnRef" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
                             <button class="btn btn-outline-danger w-100 mt-2" title="Убрать это слово из текущей очереди (будет отмечено «Не знаю»)"
                                     @onclick="RemoveCurrentManually">Убрать из очереди вручную</button>
                         }
@@ -357,6 +360,12 @@ else
     private int AnswerCount { get; set; }
     private double LastAnswerSecs { get; set; }
     private System.Threading.Timer? QuizTimer { get; set; }
+    // Фокус для клавиатурного потока: после проверки — на основной кнопке (Enter = дальше),
+    // на новой карточке — сразу в поле ввода.
+    private ElementReference _primaryBtnRef;
+    private ElementReference _quizInputRef;
+    private bool _focusPrimary;
+    private bool _focusInput;
 
     protected override async Task OnInitializedAsync()
     {
@@ -369,6 +378,20 @@ else
         TPerRu = tt.PerRu;
         TPerDe = tt.PerDe;
         _loaded = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusPrimary)
+        {
+            _focusPrimary = false;
+            try { await _primaryBtnRef.FocusAsync(); } catch { }
+        }
+        else if (_focusInput && IsQuizActive && Hist.Count > 0 && !QuizChecked)
+        {
+            _focusInput = false;
+            try { await _quizInputRef.FocusAsync(); } catch { }
+        }
     }
 
     private void SaveTiming()
@@ -552,6 +575,8 @@ else
         KnowAvailable = false;
         LastAnswerSecs = 0;
         CardShownAt = DateTime.UtcNow;
+        _focusPrimary = false;
+        _focusInput = true;
     }
 
     private void PrevQuiz()
@@ -679,21 +704,26 @@ else
         }
         else
         {
-            // Промах: фиксируем ✕, карточка вернётся позже в этой же сессии.
+            // Промах (включая пустой ввод — «просто чекнуть слово»): фиксируем ✕,
+            // карточка вернётся позже в этой же сессии.
             RecordMistake(Hist[hip]);
         }
+        // После проверки фокус — на основной кнопке: Enter на ней = дальше.
+        _focusInput = false;
+        _focusPrimary = true;
     }
 
     private bool BlockEnter { get; set; }
 
     private void OnQuizKeyDown(KeyboardEventArgs e)
     {
-        // Enter без Shift — проверить (как кнопка «Проверить»).
+        // Enter без Shift в поле ввода — проверить (как кнопка «Проверить»), даже если ничего не написано.
+        // После проверки фокус уходит на основную кнопку — Enter там нативно нажимает её («дальше»).
         // Shift+Enter оставлен для переноса строки.
         if (e.Key == "Enter" && !e.ShiftKey)
         {
             BlockEnter = true;
-            if (!QuizChecked && !string.IsNullOrWhiteSpace(QuizInput))
+            if (!QuizChecked)
                 CheckQuizAnswer();
         }
         else
