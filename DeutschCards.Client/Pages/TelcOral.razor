@@ -182,8 +182,27 @@ else
 
             <div class="card shadow-sm border-0 mb-3">
                 <div class="card-body p-4">
-                    <div class="small text-muted mb-2">Переведите на немецкий (с артиклем):</div>
-                    <div class="telc-big-text mb-3">@card.Ru</div>
+                    @if (QuizChecked && !QuizExact)
+                    {
+                        <div class="small text-muted mb-2">Неверно — карточка перевёрнута. Посмотрите и запомните правильный ответ (время не идёт):</div>
+                        <div class="telc-card telc-big flipped mb-3">
+                            <div class="telc-inner">
+                                <div class="telc-face telc-front flex-column">
+                                    <div class="small text-muted mb-2">Русский</div>
+                                    <span class="telc-big-text">@card.Ru</span>
+                                </div>
+                                <div class="telc-face telc-back flex-column">
+                                    <div class="small mb-2 opacity-75">Немецкий</div>
+                                    <span class="telc-big-text">@card.De</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="small text-muted mb-2">Переведите на немецкий (с артиклем):</div>
+                        <div class="telc-big-text mb-3">@card.Ru</div>
+                    }
 
                     @if (!QuizChecked)
                     {
@@ -206,28 +225,14 @@ else
                         }
                         else
                         {
-                            <div class="mb-2">
-                                <div class="small text-muted mb-1">Правильно:</div>
-                                <div class="fs-6">
-                                    @foreach (var (w, ok) in CorrectParts)
-                                    {
-                                        <span class="@(ok ? "text-success" : "text-danger text-decoration-line-through")">@w</span>@(" ")
-                                    }
-                                </div>
-                            </div>
-                            @if (UserParts.Count > 0)
+                            @if (!string.IsNullOrWhiteSpace(QuizTexts.GetValueOrDefault(Hist[hip], string.Empty)))
                             {
                                 <div class="mb-3">
                                     <div class="small text-muted mb-1">Ваш вариант:</div>
-                                    <div class="fs-6">
-                                        @foreach (var (w, ok) in UserParts)
-                                        {
-                                            <span class="@(ok ? "text-success" : "text-danger")">@w</span>@(" ")
-                                        }
-                                    </div>
+                                    <div class="fs-6 text-danger">@QuizTexts.GetValueOrDefault(Hist[hip], string.Empty).Trim()</div>
                                 </div>
                             }
-                            <div class="small text-muted mb-2">Зелёное — совпало, красное — ошибка или лишнее. Карточка вернётся на повторение (отмечено «Не знаю»):</div>
+                            <div class="small text-muted mb-2">Посмотрели, запомнили — идём дальше. Карточка вернётся на повторение позже в этой сессии (отмечено «Не знаю»), время на ней пока не тикает:</div>
                             <button class="btn btn-primary w-100" @onclick="DeferCurrent">Дальше (вернётся позже) →</button>
                         }
                     }
