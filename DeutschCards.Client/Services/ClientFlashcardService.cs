@@ -614,11 +614,63 @@ public class ClientFlashcardService
         // Старая шкала 0–3 → FSRS-оценки 1–4 (Again..Easy), бинарное «знаю» = 3 → Easy.
         var g = Math.Clamp(oldGrade + 1, 1, 4);
         var st = dir == "rude" ? m.Ru : m.De;
+        if (!st.IsNew) return; // актуальное FSRS-состояние уже есть — legacy-конверсией не затираем
         st.D = Fsrs.InitDifficulty(g);
         st.S = Fsrs.InitStability(g);
         st.LastUtc = now;
         st.LastGrade = g;
         m.Priority = m.Priority || priority;
+    }
+
+    /// <summary>
+    /// Действительно ли JSON в старой (до-FSRS) форме? Смотрим сырой JSON:
+    /// списки telcKnownDeRu/telcKnownRuDe либо свойства deRu/ruDe внутри меток.
+    /// Обычная десериализация в LegacyStore для этого НЕ годится — новый формат
+    /// тоже успешно «читается» туда (с нулевыми оценками) и раньше ошибочно
+    /// triggers миграцию, затирая все метки на каждой загрузке.
+    /// </summary>
+    private static bool LooksLikeLegacyStore(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return false;
+
+            bool HasNonEmptyArray(string name)
+            {
+                foreach (var p in root.EnumerateObject())
+                {
+                    if (p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)
+                        && p.Value.ValueKind == JsonValueKind.Array
+                        && p.Value.GetArrayLength() > 0)
+                        return true;
+                }
+                return false;
+            }
+
+            if (HasNonEmptyArray("telcKnownDeRu") || HasNonEmptyArray("telcKnownRuDe"))
+                return true;
+
+            foreach (var p in root.EnumerateObject())
+            {
+                if (!p.Name.Equals("telcMarks", StringComparison.OrdinalIgnoreCase)
+                    || p.Value.ValueKind != JsonValueKind.Object)
+                    continue;
+                foreach (var kv in p.Value.EnumerateObject())
+                {
+                    if (kv.Value.ValueKind != JsonValueKind.Object) continue;
+                    foreach (var mp in kv.Value.EnumerateObject())
+                    {
+                        if (mp.Name.Equals("deRu", StringComparison.OrdinalIgnoreCase)
+                            || mp.Name.Equals("ruDe", StringComparison.OrdinalIgnoreCase))
+                            return true;
+                    }
+                }
+            }
+            return false;
+        }
+        catch { return false; }
     }
 
     /// <summary>
@@ -634,7 +686,7 @@ public class ClientFlashcardService
         try { legacy = JsonSerializer.Deserialize<LegacyStore>(json, JsonOptions); } catch (JsonException) { }
 
         store ??= new FlashcardDataStore();
-        if (legacy == null) return store;
+        if (legacy == null || !LooksLikeLegacyStore(json)) return store;
 
         if (store.Lists.Count == 0 && store.Cards.Count == 0
             && (legacy.Lists.Count > 0 || legacy.Cards.Count > 0))
