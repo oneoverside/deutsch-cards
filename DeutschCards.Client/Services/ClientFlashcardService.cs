@@ -17,7 +17,6 @@ public class ClientFlashcardService
     private FlashcardDataStore _store = new();
     private List<LidQuestion> _lidQuestions = new();
     private List<TelcCard> _telcCards = new();
-    private List<TelcCard> _sentenceCards = new();
     private List<TelcCard> _oralCards = new();
     private bool _initialized;
 
@@ -26,7 +25,7 @@ public class ClientFlashcardService
 
     // Версия статичных данных: менять при обновлении JSON в wwwroot/data,
     // иначе браузер отдаст закэшированный старый файл.
-    private const string DataVersion = "v4";
+    private const string DataVersion = "v5";
 
     // Общее облако (Supabase, бесплатный тариф).
     // Publishable-ключ публичный по дизайну — его можно вшивать в клиентский код.
@@ -52,7 +51,12 @@ public class ClientFlashcardService
     /// <summary>Срабатывает при каждом изменении статуса синхронизации (для обновления индикатора).</summary>
     public event Action? SyncChanged;
 
+    /// <summary>Срабатывает, когда фоновая загрузка из облака обновила данные.</summary>
+    public event Action? DataChanged;
+
     private CancellationTokenSource? _pushCts;
+    private Task? _initTask;
+    private int _localMutationVersion;
 
     public ClientFlashcardService(HttpClient http, IJSRuntime js)
     {
@@ -60,81 +64,162 @@ public class ClientFlashcardService
         _js = js;
     }
 
-    public async Task InitAsync()
+    public Task InitAsync()
     {
-        if (_initialized) return;
+        if (_initialized) return Task.CompletedTask;
+        return _initTask ??= InitCoreAsync();
+    }
 
-        // 1. Стартовые данные из статики
+    private async Task InitCoreAsync()
+    {
+        var hasLocalStore = false;
+        var hasLocalLid = false;
+
+        // 1. Сначала мгновенно читаем локальный кэш из localStorage — при повторных входах
+        //    это позволяет не качать 1.6 МБ lid_questions.json и не ждать сеть до первого показа.
+        try
+        {
+            var localStoreTask = _js.InvokeAsync<string?>("localStorage.getItem", StoreKey).AsTask();
+            var localLidTask = _js.InvokeAsync<string?>("localStorage.getItem", LidKey).AsTask();
+            await Task.WhenAll(localStoreTask, localLidTask);
+
+            if (!string.IsNullOrWhiteSpace(localStoreTask.Result))
+            {
+                var parsed = ParseStoreWithMigration(localStoreTask.Result);
+                if (HasStoreData(parsed))
+                {
+                    lock (_lock) { _store = parsed; }
+                    hasLocalStore = true;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(localLidTask.Result))
+            {
+                var parsedLid = JsonSerializer.Deserialize<List<LidQuestion>>(localLidTask.Result, JsonOptions);
+                if (parsedLid != null && parsedLid.Count > 0)
+                {
+                    lock (_lock) { _lidQuestions = parsedLid; }
+                    hasLocalLid = true;
+                }
+            }
+        }
+        catch { }
+
+        // 2. Недостающие статичные файлы загружаем параллельно
+        var loadTasks = new List<Task>
+        {
+            LoadStaticTelcAsync(),
+            LoadStaticOralAsync()
+        };
+        if (!hasLocalStore)
+        {
+            loadTasks.Add(LoadStaticStoreAsync());
+            loadTasks.Add(LoadStaticSentencesAsync());
+        }
+        if (!hasLocalLid)
+        {
+            loadTasks.Add(LoadStaticLidAsync());
+        }
+        await Task.WhenAll(loadTasks);
+
+        lock (_lock)
+        {
+            if (!HasStoreData(_store))
+                SeedDefaultData();
+        }
+
+        _initialized = true;
+
+        // 3. Общее облако: если локальный кэш уже есть — синхронизируемся в фоне (страница откроется мгновенно);
+        //    если это первый вход на устройстве — ждём облако (с таймаутом 5 с), чтобы сразу подтянуть базу.
+        if (hasLocalStore)
+        {
+            _ = TryPullCloudAsync(skipIfMutatedLocally: true);
+        }
+        else
+        {
+            await TryPullCloudAsync(skipIfMutatedLocally: true, timeoutMs: 5000);
+        }
+    }
+
+    private async Task LoadStaticStoreAsync()
+    {
         try
         {
             var seedStore = await _http.GetFromJsonAsync<FlashcardDataStore>($"data/flashcards.json?v={DataVersion}", JsonOptions);
-            if (seedStore != null && (seedStore.Lists.Count > 0 || seedStore.Cards.Count > 0))
-                _store = seedStore;
-        }
-        catch { /* fallback к SeedDefaultData ниже */ }
-
-        try
-        {
-            var lid = await _http.GetFromJsonAsync<List<LidQuestion>>($"data/lid_questions.json?v={DataVersion}", JsonOptions);
-            if (lid != null && lid.Count > 0)
-                _lidQuestions = lid
-                    .Where(q => !q.Num.Contains('-') || q.Num.StartsWith("HE-", StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+            if (seedStore != null && HasStoreData(seedStore))
+            {
+                lock (_lock)
+                {
+                    if (!HasStoreData(_store)) _store = seedStore;
+                }
+            }
         }
         catch { }
+    }
 
-        try
-        {
-            var telc = await _http.GetFromJsonAsync<List<TelcCard>>($"data/telc_a1.json?v={DataVersion}", JsonOptions);
-            if (telc != null && telc.Count > 0)
-                _telcCards = telc.Where(c => !string.IsNullOrWhiteSpace(c.De) && !string.IsNullOrWhiteSpace(c.Ru)).ToList();
-        }
-        catch { }
-
+    private async Task LoadStaticSentencesAsync()
+    {
         try
         {
             var sent = await _http.GetFromJsonAsync<List<TelcCard>>($"data/sentences_250.json?v={DataVersion}", JsonOptions);
             if (sent != null && sent.Count > 0)
-                _sentenceCards = sent.Where(c => !string.IsNullOrWhiteSpace(c.De) && !string.IsNullOrWhiteSpace(c.Ru)).ToList();
+            {
+                var cleaned = sent.Where(c => !string.IsNullOrWhiteSpace(c.De) && !string.IsNullOrWhiteSpace(c.Ru)).ToList();
+                lock (_lock)
+                {
+                    if (_store.SentenceCards.Count == 0) _store.SentenceCards = cleaned;
+                }
+            }
         }
         catch { }
+    }
 
+    private async Task LoadStaticLidAsync()
+    {
+        try
+        {
+            var lid = await _http.GetFromJsonAsync<List<LidQuestion>>($"data/lid_questions.json?v={DataVersion}", JsonOptions);
+            if (lid != null && lid.Count > 0)
+            {
+                var filtered = lid
+                    .Where(q => !q.Num.Contains('-') || q.Num.StartsWith("HE-", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+                lock (_lock)
+                {
+                    if (_lidQuestions.Count == 0) _lidQuestions = filtered;
+                }
+            }
+        }
+        catch { }
+    }
+
+    private async Task LoadStaticTelcAsync()
+    {
+        try
+        {
+            var telc = await _http.GetFromJsonAsync<List<TelcCard>>($"data/telc_a1.json?v={DataVersion}", JsonOptions);
+            if (telc != null && telc.Count > 0)
+            {
+                var cleaned = telc.Where(c => !string.IsNullOrWhiteSpace(c.De) && !string.IsNullOrWhiteSpace(c.Ru)).ToList();
+                lock (_lock) { _telcCards = cleaned; }
+            }
+        }
+        catch { }
+    }
+
+    private async Task LoadStaticOralAsync()
+    {
         try
         {
             var oral = await _http.GetFromJsonAsync<List<TelcCard>>($"data/telc_oral.json?v={DataVersion}", JsonOptions);
             if (oral != null && oral.Count > 0)
-                _oralCards = oral.Where(c => !string.IsNullOrWhiteSpace(c.De) && !string.IsNullOrWhiteSpace(c.Ru)).ToList();
-        }
-        catch { }
-
-        if (_store.Lists.Count == 0 && _store.Cards.Count == 0)
-            SeedDefaultData();
-
-        // 2. Поверх — пользовательские данные из localStorage этого браузера
-        try
-        {
-            var localStore = await _js.InvokeAsync<string?>("localStorage.getItem", StoreKey);
-            if (!string.IsNullOrWhiteSpace(localStore))
             {
-                var parsed = ParseStoreWithMigration(localStore);
-                if (parsed.Lists.Count > 0 || parsed.Cards.Count > 0)
-                    _store = parsed;
-            }
-
-            var localLid = await _js.InvokeAsync<string?>("localStorage.getItem", LidKey);
-            if (!string.IsNullOrWhiteSpace(localLid))
-            {
-                var parsedLid = JsonSerializer.Deserialize<List<LidQuestion>>(localLid, JsonOptions);
-                if (parsedLid != null && parsedLid.Count > 0)
-                    _lidQuestions = parsedLid;
+                var cleaned = oral.Where(c => !string.IsNullOrWhiteSpace(c.De) && !string.IsNullOrWhiteSpace(c.Ru)).ToList();
+                lock (_lock) { _oralCards = cleaned; }
             }
         }
         catch { }
-
-        // 3. Общее облако: если там есть данные — они главные (одна база для всех устройств)
-        await TryPullCloudAsync();
-
-        _initialized = true;
     }
 
     private void SeedDefaultData()
@@ -163,26 +248,34 @@ public class ClientFlashcardService
 
     // ---------- persistence (localStorage + optional Gist auto-push) ----------
 
+    private static bool HasStoreData(FlashcardDataStore s) =>
+        s.Lists.Count > 0 || s.Cards.Count > 0 || s.SentenceCards.Count > 0 || s.TelcMarks.Count > 0 || s.Sessions.Count > 0;
+
+    private FlashcardDataStore CreateStoreSnapshotUnsafe() => new()
+    {
+        Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
+        Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
+        Sessions = _store.Sessions.Select(CloneSession).ToList(),
+        TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value)),
+        TelcTiming = new TelcTiming
+        {
+            ConfBase = _store.TelcTiming.ConfBase,
+            UnsureBase = _store.TelcTiming.UnsureBase,
+            PerRu = _store.TelcTiming.PerRu,
+            PerDe = _store.TelcTiming.PerDe
+        },
+        SentenceCards = _store.SentenceCards
+            .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] })
+            .ToList()
+    };
+
     private async Task PersistAsync()
     {
         FlashcardDataStore snapshotStore;
         List<LidQuestion> snapshotLid;
         lock (_lock)
         {
-            snapshotStore = new FlashcardDataStore
-            {
-                Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
-                Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
-                Sessions = _store.Sessions.Select(CloneSession).ToList(),
-                TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value)),
-                TelcTiming = new TelcTiming
-                {
-                    ConfBase = _store.TelcTiming.ConfBase,
-                    UnsureBase = _store.TelcTiming.UnsureBase,
-                    PerRu = _store.TelcTiming.PerRu,
-                    PerDe = _store.TelcTiming.PerDe
-                }
-            };
+            snapshotStore = CreateStoreSnapshotUnsafe();
             snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
 
@@ -198,6 +291,7 @@ public class ClientFlashcardService
 
     private void PersistFireAndForget()
     {
+        Interlocked.Increment(ref _localMutationVersion);
         _ = PersistAsync();
     }
 
@@ -233,20 +327,7 @@ public class ClientFlashcardService
         List<LidQuestion> snapshotLid;
         lock (_lock)
         {
-            snapshotStore = new FlashcardDataStore
-            {
-                Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
-                Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
-                Sessions = _store.Sessions.Select(CloneSession).ToList(),
-                TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value)),
-                TelcTiming = new TelcTiming
-                {
-                    ConfBase = _store.TelcTiming.ConfBase,
-                    UnsureBase = _store.TelcTiming.UnsureBase,
-                    PerRu = _store.TelcTiming.PerRu,
-                    PerDe = _store.TelcTiming.PerDe
-                }
-            };
+            snapshotStore = CreateStoreSnapshotUnsafe();
             snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
         }
 
@@ -287,17 +368,21 @@ public class ClientFlashcardService
     /// <summary>Загрузить общие данные из облака (автоматически при старте и по кнопке).</summary>
     public async Task<string> PullFromCloudAsync()
     {
-        return await TryPullCloudAsync();
+        return await TryPullCloudAsync(skipIfMutatedLocally: false);
     }
 
-    private async Task<string> TryPullCloudAsync()
+    private async Task<string> TryPullCloudAsync(bool skipIfMutatedLocally = false, int? timeoutMs = null)
     {
+        var versionAtStart = Volatile.Read(ref _localMutationVersion);
         try
         {
+            using var cts = timeoutMs.HasValue ? new CancellationTokenSource(timeoutMs.Value) : null;
             using var req = new HttpRequestMessage(HttpMethod.Get, $"{SupabaseUrl}/rest/v1/app_state?select=data&id=eq.1");
             AddSupabaseHeaders(req);
             req.Headers.Add("Accept", "application/json");
-            var resp = await _http.SendAsync(req);
+            var resp = cts != null
+                ? await _http.SendAsync(req, cts.Token)
+                : await _http.SendAsync(req);
             if (!resp.IsSuccessStatusCode)
             {
                 var err = await resp.Content.ReadAsStringAsync();
@@ -315,13 +400,19 @@ public class ClientFlashcardService
                 return await PushToCloudAsync();
             }
 
+            if (skipIfMutatedLocally && Volatile.Read(ref _localMutationVersion) != versionAtStart)
+            {
+                // Пока шёл стартовый запрос, пользователь уже успел внести правки локально — не затираем их.
+                return CloudStatus;
+            }
+
             var dataEl = doc.RootElement[0].GetProperty("data");
             var applied = false;
 
             if (dataEl.ValueKind == JsonValueKind.Object && dataEl.TryGetProperty("store", out var storeEl))
             {
                 var parsed = ParseStoreWithMigration(storeEl.GetRawText());
-                if (parsed.Lists.Count > 0 || parsed.Cards.Count > 0)
+                if (HasStoreData(parsed))
                 {
                     lock (_lock) { _store = parsed; }
                     applied = true;
@@ -346,20 +437,7 @@ public class ClientFlashcardService
                     List<LidQuestion> snapshotLid;
                     lock (_lock)
                     {
-                        snapshotStore = new FlashcardDataStore
-                        {
-                            Lists = _store.Lists.Select(l => new FlashcardList { Id = l.Id, Name = l.Name, Description = l.Description }).ToList(),
-                            Cards = _store.Cards.Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList(),
-                            Sessions = _store.Sessions.Select(CloneSession).ToList(),
-                            TelcMarks = _store.TelcMarks.ToDictionary(kv => kv.Key, kv => CloneTelcMark(kv.Value)),
-                            TelcTiming = new TelcTiming
-                            {
-                                ConfBase = _store.TelcTiming.ConfBase,
-                                UnsureBase = _store.TelcTiming.UnsureBase,
-                                PerRu = _store.TelcTiming.PerRu,
-                                PerDe = _store.TelcTiming.PerDe
-                            }
-                        };
+                        snapshotStore = CreateStoreSnapshotUnsafe();
                         snapshotLid = _lidQuestions.Select(CloneLidQuestion).ToList();
                     }
                     await _js.InvokeVoidAsync("localStorage.setItem", StoreKey, JsonSerializer.Serialize(snapshotStore, JsonOptions));
@@ -370,6 +448,7 @@ public class ClientFlashcardService
                 LastCloudSync = DateTime.Now;
                 CloudOk = true;
                 CloudStatus = $"Облако: загружено ✓ ({LastCloudSync:HH:mm:ss})";
+                try { DataChanged?.Invoke(); } catch { }
             }
             else
             {
@@ -428,8 +507,102 @@ public class ClientFlashcardService
     {
         lock (_lock)
         {
-            return _sentenceCards.Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] }).ToList();
+            return _store.SentenceCards
+                .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] })
+                .ToList();
         }
+    }
+
+    public bool AddSentenceCard(string ru, string de, IEnumerable<string>? topics = null)
+    {
+        var cleanRu = ru.Trim();
+        var cleanDe = de.Trim();
+        if (string.IsNullOrWhiteSpace(cleanRu) || string.IsNullOrWhiteSpace(cleanDe))
+            return false;
+
+        var cleanTopics = (topics ?? [])
+            .Select(t => t.Trim())
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        lock (_lock)
+        {
+            if (_store.SentenceCards.Any(c =>
+                c.De.Equals(cleanDe, StringComparison.OrdinalIgnoreCase) &&
+                c.Ru.Equals(cleanRu, StringComparison.OrdinalIgnoreCase)))
+            {
+                return false;
+            }
+
+            _store.SentenceCards.Insert(0, new TelcCard
+            {
+                De = cleanDe,
+                Ru = cleanRu,
+                Topics = cleanTopics
+            });
+        }
+        PersistFireAndForget();
+        return true;
+    }
+
+    public bool UpdateSentenceCard(string oldDe, string oldRu, string newRu, string newDe, IEnumerable<string>? topics = null)
+    {
+        var cleanRu = newRu.Trim();
+        var cleanDe = newDe.Trim();
+        if (string.IsNullOrWhiteSpace(cleanRu) || string.IsNullOrWhiteSpace(cleanDe))
+            return false;
+
+        var cleanTopics = (topics ?? [])
+            .Select(t => t.Trim())
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        lock (_lock)
+        {
+            var idx = _store.SentenceCards.FindIndex(c => c.De == oldDe && c.Ru == oldRu);
+            if (idx < 0) return false;
+
+            // Не даём создать дубль другой карточки
+            if (_store.SentenceCards.Where((_, i) => i != idx).Any(c =>
+                c.De.Equals(cleanDe, StringComparison.OrdinalIgnoreCase) &&
+                c.Ru.Equals(cleanRu, StringComparison.OrdinalIgnoreCase)))
+            {
+                return false;
+            }
+
+            var oldKey = "sent:\n" + oldDe + "\n" + oldRu;
+            var newKey = "sent:\n" + cleanDe + "\n" + cleanRu;
+            if (oldKey != newKey && _store.TelcMarks.Remove(oldKey, out var existingMark))
+            {
+                _store.TelcMarks.TryAdd(newKey, existingMark);
+            }
+
+            _store.SentenceCards[idx] = new TelcCard
+            {
+                De = cleanDe,
+                Ru = cleanRu,
+                Topics = cleanTopics
+            };
+        }
+        PersistFireAndForget();
+        return true;
+    }
+
+    public void DeleteSentenceCard(string de, string ru)
+    {
+        var changed = false;
+        lock (_lock)
+        {
+            var removed = _store.SentenceCards.RemoveAll(c => c.De == de && c.Ru == ru);
+            if (removed > 0)
+            {
+                _store.TelcMarks.Remove("sent:\n" + de + "\n" + ru);
+                changed = true;
+            }
+        }
+        if (changed) PersistFireAndForget();
     }
 
     /// <summary>Список «telc устно-письменно»: отдельная очередь FSRS (ключи с префиксом oral:).</summary>

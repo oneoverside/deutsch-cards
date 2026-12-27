@@ -2,6 +2,7 @@
 @using DeutschCards.Client.Models
 @using DeutschCards.Client.Services
 @inject ClientFlashcardService Flashcards
+@implements IDisposable
 
 <PageTitle>Экзамен LiD (Hessen) — тренировка</PageTitle>
 
@@ -553,9 +554,21 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        Flashcards.DataChanged += OnCloudDataChanged;
         await Flashcards.InitAsync();
         RefreshData();
         _loaded = true;
+    }
+
+    private void OnCloudDataChanged()
+    {
+        RefreshData();
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Flashcards.DataChanged -= OnCloudDataChanged;
     }
 
     private void RefreshData()

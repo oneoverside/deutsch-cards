@@ -2,6 +2,7 @@
 @using DeutschCards.Client.Models
 @using DeutschCards.Client.Services
 @inject ClientFlashcardService Flashcards
+@implements IDisposable
 
 <PageTitle>telc A1 — карточки</PageTitle>
 
@@ -265,10 +266,22 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        Flashcards.DataChanged += OnCloudDataChanged;
         await Flashcards.InitAsync();
         AllCards = Flashcards.GetTelcCards();
         RefreshMarks();
         _loaded = true;
+    }
+
+    private void OnCloudDataChanged()
+    {
+        RefreshMarks();
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Flashcards.DataChanged -= OnCloudDataChanged;
     }
 
     private void RefreshMarks()

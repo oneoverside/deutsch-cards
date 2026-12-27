@@ -14,8 +14,8 @@ else
 {
     <h4 class="mb-1">Предложения A1 — карточки</h4>
     <p class="text-muted small mb-3">
-        250 предложений по всей лексике telc A1 — @AllCards.Count шт.
-        Учим в одну сторону: видите русское предложение — вспоминаете немецкое. Нажмите на карточку, чтобы перевернуть.
+        Свой список предложений — @AllCards.Count шт.
+        Учим в одну сторону: видите русское предложение — вспоминаете и вводите немецкое. Изменения автоматически сохраняются в облако.
     </p>
 
     <div class="d-flex flex-wrap gap-2 mb-3">
@@ -31,24 +31,106 @@ else
 
     @if (Mode == TelcMode.Browse)
     {
-        <div class="d-flex flex-wrap gap-2 mb-3">
-            <input type="text" class="form-control" style="max-width: 300px;" placeholder="Поиск…"
-                   @bind="SearchQuery" @bind:event="oninput" />
-            <select class="form-select" style="width: auto;" @bind="TelcTopic">
-                <option value="">Все темы</option>
-                @foreach (var t in TelcTopics)
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="card-title mb-0 fw-semibold">
+                        @(IsEditing ? "Редактировать предложение" : "Добавить предложение")
+                    </h6>
+                    @if (IsEditing)
+                    {
+                        <button type="button" class="btn btn-sm btn-link text-secondary p-0 text-decoration-none" @onclick="CancelEditCard">
+                            Отмена
+                        </button>
+                    }
+                </div>
+
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Русский (вопрос)</label>
+                        <input type="text"
+                               class="form-control form-control-sm"
+                               placeholder="Например: Я пью кофе."
+                               @ref="_formRuRef"
+                               @bind="FormRu"
+                               @bind:event="oninput"
+                               @onkeydown="OnFormKeyDown" />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold mb-1">Немецкий (перевод)</label>
+                        <input type="text"
+                               class="form-control form-control-sm"
+                               placeholder="Например: Ich trinke Kaffee."
+                               @bind="FormDe"
+                               @bind:event="oninput"
+                               @onkeydown="OnFormKeyDown" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Тема (необязательно)</label>
+                        <input type="text"
+                               class="form-control form-control-sm"
+                               list="sentence-topic-options"
+                               placeholder="Без темы"
+                               @bind="FormTopic"
+                               @bind:event="oninput"
+                               @onkeydown="OnFormKeyDown" />
+                        <datalist id="sentence-topic-options">
+                            @foreach (var t in SuggestedTopics)
+                            {
+                                <option value="@t" />
+                            }
+                        </datalist>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(FormError))
                 {
-                    <option value="@t">@t (@TopicCount(t))</option>
+                    <div class="alert alert-danger py-1 px-2 small mt-2 mb-0">@FormError</div>
                 }
-            </select>
-            <select class="form-select" style="width: auto;" @bind="TelcFilter">
-                <option value="all">Все (@AllCards.Count)</option>
-                <option value="due">Повторить (@DueCount("rude"))</option>
-                <option value="fresh">Помню (@FreshCount("rude"))</option>
-                <option value="priority">★ Приоритетные (@PriorityCount)</option>
-            </select>
+
+                <div class="d-flex gap-2 mt-2">
+                    <button type="button" class="btn btn-sm btn-primary px-3" @onclick="SaveCard">
+                        @(IsEditing ? "Сохранить изменения" : "+ Добавить")
+                    </button>
+                    @if (IsEditing)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CancelEditCard">Отмена</button>
+                    }
+                </div>
+            </div>
         </div>
-        @if (FilteredCards.Count == 0)
+
+        @if (AllCards.Count > 0)
+        {
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <input type="text" class="form-control" style="max-width: 300px;" placeholder="Поиск…"
+                       @bind="SearchQuery" @bind:event="oninput" />
+                @if (AvailableTopics.Count > 0)
+                {
+                    <select class="form-select" style="width: auto;" @bind="TelcTopic">
+                        <option value="">Все темы</option>
+                        @foreach (var t in AvailableTopics)
+                        {
+                            <option value="@t">@t (@TopicCount(t))</option>
+                        }
+                    </select>
+                }
+                <select class="form-select" style="width: auto;" @bind="TelcFilter">
+                    <option value="all">Все (@AllCards.Count)</option>
+                    <option value="due">Повторить (@DueCount("rude"))</option>
+                    <option value="fresh">Помню (@FreshCount("rude"))</option>
+                    <option value="priority">★ Приоритетные (@PriorityCount)</option>
+                </select>
+            </div>
+        }
+
+        @if (AllCards.Count == 0)
+        {
+            <div class="text-muted py-4 text-center">
+                Список пока пуст. Добавьте первое предложение в форме выше.
+            </div>
+        }
+        else if (FilteredCards.Count == 0)
         {
             <div class="text-muted py-4 text-center">Ничего не найдено.</div>
         }
@@ -64,10 +146,25 @@ else
                                 <div class="min-w-0">
                                     <div class="fw-semibold">@card.Ru</div>
                                     <div class="text-muted">@card.De</div>
+                                    @if (card.Topics.Count > 0)
+                                    {
+                                        <div class="d-flex flex-wrap gap-1 mt-1">
+                                            @foreach (var topic in card.Topics)
+                                            {
+                                                <span class="badge bg-light text-secondary border">@topic</span>
+                                            }
+                                        </div>
+                                    }
                                     <div class="telc-memory">@MemoryLine(key, "rude")</div>
                                 </div>
-                                <button class="btn btn-sm flex-shrink-0 @(IsPriority(key) ? "btn-warning" : "btn-outline-secondary")"
-                                        title="Приоритет для повторения" @onclick="() => TogglePriority(key)">★</button>
+                                <div class="d-flex gap-1 flex-shrink-0">
+                                    <button class="btn btn-sm @(IsPriority(key) ? "btn-warning" : "btn-outline-secondary")"
+                                            title="Приоритет для повторения" @onclick="() => TogglePriority(key)">★</button>
+                                    <button class="btn btn-sm btn-outline-primary"
+                                            title="Редактировать" @onclick="() => StartEditCard(card)">✎</button>
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            title="Удалить" @onclick="() => DeleteCard(card)">✕</button>
+                                </div>
                             </div>
                         </div>
                     }
@@ -106,25 +203,28 @@ else
                 <div class="row g-3 mb-4">
                     <div class="col-sm-6">
                         <label class="form-label fw-semibold">Сколько предложений показать:</label>
-                        <input type="number" class="form-control" min="1" max="@AllCards.Count" @bind="QuizCount" />
+                        <input type="number" class="form-control" min="1" max="@Math.Max(1, AllCards.Count)" @bind="QuizCount" />
                         <div class="d-flex gap-1 mt-2">
                             <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuizCount = 10">10</button>
                             <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuizCount = 20">20</button>
                             <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuizCount = 50">50</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuizCount = AllCards.Count">Все</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuizCount = Math.Max(1, AllCards.Count)">Все</button>
                         </div>
                     </div>
                 </div>
-                <div class="mb-4" style="max-width: 420px;">
-                    <label class="form-label fw-semibold">Тема:</label>
-                    <select class="form-select" @bind="QuizTopic">
-                        <option value="">Все темы</option>
-                        @foreach (var t in TelcTopics)
-                        {
-                            <option value="@t">@t (@TopicCount(t))</option>
-                        }
-                    </select>
-                </div>
+                @if (AvailableTopics.Count > 0)
+                {
+                    <div class="mb-4" style="max-width: 420px;">
+                        <label class="form-label fw-semibold">Тема:</label>
+                        <select class="form-select" @bind="QuizTopic">
+                            <option value="">Все темы</option>
+                            @foreach (var t in AvailableTopics)
+                            {
+                                <option value="@t">@t (@TopicCount(t))</option>
+                            }
+                        </select>
+                    </div>
+                }
                 <div class="card bg-light border-0 mb-4">
                     <div class="card-body p-3">
                         <div class="fw-semibold small mb-1">Лимиты времени на ответ</div>
@@ -149,9 +249,18 @@ else
                         </div>
                     </div>
                 </div>
-                <button class="btn btn-primary btn-lg w-100" @onclick="StartQuiz">
-                    Начать (@Math.Min(Math.Max(1, QuizCount), AllCards.Count) пр.)
-                </button>
+                @if (AllCards.Count == 0)
+                {
+                    <div class="alert alert-warning mb-0">
+                        Список предложений пока пуст. Сначала добавьте карточки на вкладке «Список».
+                    </div>
+                }
+                else
+                {
+                    <button class="btn btn-primary btn-lg w-100" @onclick="StartQuiz">
+                        Начать (@Math.Min(Math.Max(1, QuizCount), AllCards.Count) пр.)
+                    </button>
+                }
             </div>
         </div>
     }
@@ -293,6 +402,17 @@ else
     private string? QuizError { get; set; }
     private Dictionary<string, TelcMark> Marks { get; set; } = new();
 
+    // Форма добавления / редактирования карточки
+    private string FormRu { get; set; } = string.Empty;
+    private string FormDe { get; set; } = string.Empty;
+    private string FormTopic { get; set; } = string.Empty;
+    private string? EditingOriginalDe { get; set; }
+    private string? EditingOriginalRu { get; set; }
+    private string? FormError { get; set; }
+    private ElementReference _formRuRef;
+    private bool _focusFormRu;
+    private bool IsEditing => EditingOriginalDe != null && EditingOriginalRu != null;
+
     private int QuizCount { get; set; } = 20;
     // Направление одно: с русского на немецкий (активное вспоминание).
     // Поле оставлено, чтобы не трогать остальную логику.
@@ -339,7 +459,12 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_focusPrimary)
+        if (_focusFormRu && Mode == TelcMode.Browse)
+        {
+            _focusFormRu = false;
+            try { await _formRuRef.FocusAsync(); } catch { }
+        }
+        else if (_focusPrimary)
         {
             _focusPrimary = false;
             try { await _checkedRef.FocusAsync(); } catch { }
@@ -353,15 +478,26 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        Flashcards.DataChanged += OnCloudDataChanged;
         await Flashcards.InitAsync();
-        AllCards = Flashcards.GetSentenceCards();
-        RefreshMarks();
+        RefreshCards();
         var tt = Flashcards.GetTelcTiming();
         TConfBase = tt.ConfBase;
         TUnsureBase = tt.UnsureBase;
         TPerRu = tt.PerRu;
         TPerDe = tt.PerDe;
         _loaded = true;
+    }
+
+    private void OnCloudDataChanged()
+    {
+        RefreshCards();
+        var tt = Flashcards.GetTelcTiming();
+        TConfBase = tt.ConfBase;
+        TUnsureBase = tt.UnsureBase;
+        TPerRu = tt.PerRu;
+        TPerDe = tt.PerDe;
+        InvokeAsync(StateHasChanged);
     }
 
     private void SaveTiming()
@@ -408,7 +544,11 @@ else
         QuizTimer = null;
     }
 
-    public void Dispose() => StopQuizTimer();
+    public void Dispose()
+    {
+        Flashcards.DataChanged -= OnCloudDataChanged;
+        StopQuizTimer();
+    }
 
     private static readonly List<string> TelcTopics = new()
     {
@@ -418,7 +558,109 @@ else
         "Природа и животные", "Одежда и внешность", "Базовое"
     };
 
-    private int TopicCount(string topic) => AllCards.Count(c => c.Topics.Contains(topic));
+    private List<string> AvailableTopics => AllCards
+        .SelectMany(c => c.Topics)
+        .Where(t => !string.IsNullOrWhiteSpace(t))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(t =>
+        {
+            var idx = TelcTopics.FindIndex(p => p.Equals(t, StringComparison.OrdinalIgnoreCase));
+            return idx >= 0 ? idx : int.MaxValue;
+        })
+        .ThenBy(t => t, StringComparer.OrdinalIgnoreCase)
+        .ToList();
+
+    private List<string> SuggestedTopics => TelcTopics
+        .Concat(AvailableTopics)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToList();
+
+    private int TopicCount(string topic) => AllCards.Count(c => c.Topics.Contains(topic, StringComparer.OrdinalIgnoreCase));
+
+    private void RefreshCards()
+    {
+        AllCards = Flashcards.GetSentenceCards();
+        RefreshMarks();
+        if (!string.IsNullOrWhiteSpace(TelcTopic) && !AvailableTopics.Contains(TelcTopic, StringComparer.OrdinalIgnoreCase))
+            TelcTopic = string.Empty;
+        if (!string.IsNullOrWhiteSpace(QuizTopic) && !AvailableTopics.Contains(QuizTopic, StringComparer.OrdinalIgnoreCase))
+            QuizTopic = string.Empty;
+    }
+
+    private void SaveCard()
+    {
+        FormError = null;
+        if (string.IsNullOrWhiteSpace(FormRu) || string.IsNullOrWhiteSpace(FormDe))
+        {
+            FormError = "Заполните и русский вопрос, и немецкий перевод.";
+            return;
+        }
+
+        var topics = string.IsNullOrWhiteSpace(FormTopic) ? Array.Empty<string>() : new[] { FormTopic.Trim() };
+        bool ok;
+        if (IsEditing)
+        {
+            ok = Flashcards.UpdateSentenceCard(EditingOriginalDe!, EditingOriginalRu!, FormRu, FormDe, topics);
+            if (!ok)
+            {
+                FormError = "Такая карточка уже есть в списке.";
+                return;
+            }
+            EditingOriginalDe = null;
+            EditingOriginalRu = null;
+        }
+        else
+        {
+            ok = Flashcards.AddSentenceCard(FormRu, FormDe, topics);
+            if (!ok)
+            {
+                FormError = "Такая карточка уже есть в списке.";
+                return;
+            }
+        }
+
+        FormRu = string.Empty;
+        FormDe = string.Empty;
+        RefreshCards();
+        _focusFormRu = true;
+    }
+
+    private void StartEditCard(TelcCard card)
+    {
+        FormError = null;
+        EditingOriginalDe = card.De;
+        EditingOriginalRu = card.Ru;
+        FormRu = card.Ru;
+        FormDe = card.De;
+        FormTopic = card.Topics.FirstOrDefault() ?? string.Empty;
+        _focusFormRu = true;
+    }
+
+    private void CancelEditCard()
+    {
+        FormError = null;
+        EditingOriginalDe = null;
+        EditingOriginalRu = null;
+        FormRu = string.Empty;
+        FormDe = string.Empty;
+        FormTopic = string.Empty;
+    }
+
+    private void DeleteCard(TelcCard card)
+    {
+        if (IsEditing && EditingOriginalDe == card.De && EditingOriginalRu == card.Ru)
+            CancelEditCard();
+        Flashcards.DeleteSentenceCard(card.De, card.Ru);
+        RefreshCards();
+    }
+
+    private void OnFormKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !e.ShiftKey)
+        {
+            SaveCard();
+        }
+    }
 
     private int LastGradeOf(string key, string dir)
     {
@@ -465,9 +707,8 @@ else
         AllCards.Count(c => DirReviewed(QuizKey(c), dir)
             && DirR(QuizKey(c), dir) >= Fsrs.DesiredRetention);
 
-    private int MatureCount => Marks.Values.Count(m =>
-        (!m.De.IsNew && m.De.S >= Fsrs.MatureStabilityDays) ||
-        (!m.Ru.IsNew && m.Ru.S >= Fsrs.MatureStabilityDays));
+    private int MatureCount => AllCards.Count(c =>
+        ClientFlashcardService.TelcIsMature(Marks.GetValueOrDefault(QuizKey(c)), "rude"));
 
     private string MemoryLine(string key, string dir)
     {
@@ -482,7 +723,7 @@ else
         return $"{label}: {r:P0} · {when}";
     }
 
-    private int PriorityCount => Marks.Values.Count(m => m.Priority);
+    private int PriorityCount => AllCards.Count(c => IsPriority(QuizKey(c)));
 
     private static string QuizKey(TelcCard c) => "sent:\n" + c.De + "\n" + c.Ru;
 
@@ -521,7 +762,7 @@ else
                 _ => query
             };
             if (!string.IsNullOrWhiteSpace(TelcTopic))
-                query = query.Where(c => c.Topics.Contains(TelcTopic));
+                query = query.Where(c => c.Topics.Contains(TelcTopic, StringComparer.OrdinalIgnoreCase));
             return query.ToList();
         }
     }
@@ -531,7 +772,7 @@ else
         QuizError = null;
         List<TelcCard> pool = AllCards;
         if (!string.IsNullOrWhiteSpace(QuizTopic))
-            pool = pool.Where(c => c.Topics.Contains(QuizTopic)).ToList();
+            pool = pool.Where(c => c.Topics.Contains(QuizTopic, StringComparer.OrdinalIgnoreCase)).ToList();
         if (OnlyUnknown)
             pool = pool.Where(c => DirR(QuizKey(c), QuizDirection) < Fsrs.DesiredRetention).ToList();
         if (OnlyPriority)

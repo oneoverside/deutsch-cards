@@ -23,6 +23,7 @@ public class FlashcardDataStore
     public List<StudySession> Sessions { get; set; } = new();
     public Dictionary<string, TelcMark> TelcMarks { get; set; } = new();
     public TelcTiming TelcTiming { get; set; } = new();
+    public List<TelcCard> SentenceCards { get; set; } = new();
 }
 
 /// <summary>Незаконченное повторение: карточки или LiD-тест. По завершении удаляется.</summary>

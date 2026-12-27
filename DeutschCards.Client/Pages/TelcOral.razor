@@ -375,6 +375,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        Flashcards.DataChanged += OnCloudDataChanged;
         await Flashcards.InitAsync();
         AllCards = Flashcards.GetOralCards();
         RefreshMarks();
@@ -384,6 +385,17 @@ else
         TPerRu = tt.PerRu;
         TPerDe = tt.PerDe;
         _loaded = true;
+    }
+
+    private void OnCloudDataChanged()
+    {
+        RefreshMarks();
+        var tt = Flashcards.GetTelcTiming();
+        TConfBase = tt.ConfBase;
+        TUnsureBase = tt.UnsureBase;
+        TPerRu = tt.PerRu;
+        TPerDe = tt.PerDe;
+        InvokeAsync(StateHasChanged);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -444,7 +456,11 @@ else
         QuizTimer = null;
     }
 
-    public void Dispose() => StopQuizTimer();
+    public void Dispose()
+    {
+        Flashcards.DataChanged -= OnCloudDataChanged;
+        StopQuizTimer();
+    }
 
     // Отдельная очередь: ключи с префиксом oral:, чтобы прогресс не смешивался с telc A1.
     // Система бинарная: «знаю» = последняя оценка ≥ 3 (уверенно/норма по времени),
