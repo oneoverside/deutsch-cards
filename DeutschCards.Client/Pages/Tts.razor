@@ -181,7 +181,7 @@
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted">
                         <span>
-                            Форматы ролей: <code>[Роль] Текст</code>, <code>[Роль | эмоция] Текст</code> или <code>Роль: Текст</code>.
+                            Форматы: <code>@("@cast") Роль: male/female, old/adult/teen | стиль</code>, <code>[Роль | эмоция] Текст</code> или <code>Роль: Текст</code>.
                         </span>
                         @if (ParsedSegments.Count > 0)
                         {
@@ -882,24 +882,80 @@ else
         catch { }
     }
 
-    // --- Парсинг многоголосого сценария ---
+    // --- Парсинг многоголосого сценария (+ шапка @cast) ---
+    private static readonly Regex CastHeaderRx = new(@"^@cast\s+([^:]+):\s*([^|]+?)(?:\s*\|\s*(.*))?$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex BracketRoleRx = new(@"^\[\s*([^|\]]+?)(?:\s*\|\s*([^\]]+))?\s*\]\s*(.*)$", RegexOptions.Compiled);
     private static readonly Regex ColonRoleRx = new(@"^([A-ZÄÖÜА-ЯЁ][A-Za-zÄÖÜäöüßА-Яа-яЁё0-9 _-]{1,24})\s*:\s+(.+)$", RegexOptions.Compiled);
 
     private void OnScriptChanged()
     {
         CreateError = null;
-        ParsedSegments = ParseScript(ScriptRaw);
+        var (segments, castHints) = ParseScriptWithCast(ScriptRaw);
+        ParsedSegments = segments;
         RoleCounts = ParsedSegments
             .GroupBy(s => s.Role, StringComparer.OrdinalIgnoreCase)
             .Select(g => new RoleCountItem { Role = g.First().Role, Count = g.Count() })
             .OrderByDescending(x => x.Role.Equals("Erzähler", StringComparison.OrdinalIgnoreCase) ? int.MaxValue : x.Count)
             .ToList();
 
+        // Если в тексте есть директивы @cast — применяем их к кастингу
+        foreach (var (role, hint) in castHints)
+        {
+            ApplyCastHint(role, hint.Traits, hint.Instruct);
+        }
+
         foreach (var rc in RoleCounts)
         {
             GetOrCreateCast(rc.Role);
         }
+    }
+
+    private void ApplyCastHint(string role, string traits, string instruct)
+    {
+        var speakers = AvailableQwenSpeakers;
+        var t = traits.ToLowerInvariant();
+        var isFemale = t.Contains("female") || t.Contains("жен") || t.Contains("woman") || t.Contains("girl");
+        var isOld = t.Contains("old") || t.Contains("стар") || t.Contains("elder");
+        var isYoung = t.Contains("teen") || t.Contains("child") || t.Contains("kid") || t.Contains("young") || t.Contains("подрост") || t.Contains("ребен") || t.Contains("ребён");
+
+        string[] preferredPool;
+        if (isFemale)
+        {
+            preferredPool = isYoung
+                ? ["ono_anna", "vivian", "sohee", "serena"]
+                : ["serena", "sohee", "vivian", "ono_anna"];
+        }
+        else if (isOld)
+        {
+            preferredPool = ["uncle_fu", "eric", "dylan", "ryan", "aiden"];
+        }
+        else if (isYoung)
+        {
+            preferredPool = ["aiden", "dylan", "ryan", "eric", "uncle_fu"];
+        }
+        else if (role.Equals("Erzähler", StringComparison.OrdinalIgnoreCase) || role.Equals("Диктор", StringComparison.OrdinalIgnoreCase))
+        {
+            preferredPool = ["ryan", "eric", "dylan", "aiden", "uncle_fu"];
+        }
+        else
+        {
+            preferredPool = ["dylan", "eric", "ryan", "aiden", "uncle_fu"];
+        }
+
+        var usedVoices = CastMap
+            .Where(kv => !kv.Key.Equals(role, StringComparison.OrdinalIgnoreCase))
+            .Select(kv => kv.Value.Voice)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var picked = preferredPool.FirstOrDefault(p => speakers.Contains(p, StringComparer.OrdinalIgnoreCase) && !usedVoices.Contains(p))
+                     ?? preferredPool.FirstOrDefault(p => speakers.Contains(p, StringComparer.OrdinalIgnoreCase))
+                     ?? speakers[0];
+
+        CastMap[role] = new CastConfigDto
+        {
+            Voice = picked,
+            Instruct = instruct.Trim()
+        };
     }
 
     private CastConfigDto GetOrCreateCast(string role)
@@ -918,7 +974,6 @@ else
         }
         else
         {
-            // Пытаемся угадать женское имя по окончанию (a / e / i) для приятного авто-кастинга
             var lower = role.Trim().ToLowerInvariant();
             var likelyFemale = lower.EndsWith('a') || lower.EndsWith('e') || lower.Contains("frau") || lower.Contains("mutter") || lower.Contains("mädchen");
             var preferredPool = likelyFemale
@@ -936,10 +991,11 @@ else
         return cfg;
     }
 
-    private static List<ScriptSegmentDto> ParseScript(string raw)
+    private static (List<ScriptSegmentDto> segments, Dictionary<string, (string Traits, string Instruct)> castHints) ParseScriptWithCast(string raw)
     {
         var result = new List<ScriptSegmentDto>();
-        if (string.IsNullOrWhiteSpace(raw)) return result;
+        var castHints = new Dictionary<string, (string Traits, string Instruct)>(StringComparer.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(raw)) return (result, castHints);
 
         var currentRole = "Erzähler";
         var currentEmotion = string.Empty;
@@ -949,6 +1005,17 @@ else
         {
             var line = rawLine.Trim();
             if (string.IsNullOrWhiteSpace(line)) continue;
+
+            var mCast = CastHeaderRx.Match(line);
+            if (mCast.Success)
+            {
+                var rName = mCast.Groups[1].Value.Trim();
+                var traits = mCast.Groups[2].Value.Trim();
+                var instr = mCast.Groups[3].Success ? mCast.Groups[3].Value.Trim() : string.Empty;
+                if (!string.IsNullOrWhiteSpace(rName))
+                    castHints[rName] = (traits, instr);
+                continue;
+            }
 
             var role = currentRole;
             var emotion = currentEmotion;
@@ -983,13 +1050,17 @@ else
             }
         }
 
-        return result;
+        return (result, castHints);
     }
 
     private void LoadMultiSpeakerSample()
     {
         BookTitle = "Веломастерская в Берлине (Сцена 1)";
         ScriptRaw =
+            "@cast Erzähler: male, adult | Calm, clear German audiobook narrator\n" +
+            "@cast Mechaniker: male, old | Rough, warm older German bike mechanic\n" +
+            "@cast Jonas: male, teen | Young man, friendly and slightly nervous\n" +
+            "@cast Lisa: female, teen | Cheerful young German woman\n\n" +
             "[Erzähler] Es war ein regnerischer Dienstagabend in Berlin. Jonas schob sein Rennrad in die kleine Werkstatt an der Ecke.\n" +
             "[Mechaniker | müde, freundlich] N'Abend! Na, was fehlt dem guten Stück denn heute?\n" +
             "[Jonas | etwas unsicher] Guten Abend! Ich wollte mal fragen, ob Sie an meinem Rad einen Powermeter nachrüsten können.\n" +
@@ -1003,15 +1074,17 @@ else
     private async Task CopySubtitlePromptAsync()
     {
         const string prompt =
-            "Преврати эти субтитры в заготовку для немецкой многоголосой аудиокниги (Hörspiel) уровня B1–B2.\n" +
+            "Преврати эти субтитры в заготовку для немецкой многоголосой аудиокниги (Hörspiel) уровня A2–B1.\n" +
             "Правила:\n" +
-            "1. Добавь короткие связки от рассказчика [Erzähler], чтобы сцена была полностью понятна на слух без видео.\n" +
-            "2. Сохраняй живую разговорную немецкую речь героев (Perfekt, частицы halt, doch, mal, na ja, eigentlich).\n" +
+            "1. В самом начале выведи шапку кастинга для всех ролей строго в формате:\n" +
+            "   @cast Erzähler: male, adult | calm clear German audiobook narrator\n" +
+            "   @cast ИмяГероя: male/female, old/adult/teen/child | краткое описание голоса на англ.\n" +
+            "2. Добавляй короткие описания сцен от [Erzähler], чтобы всё было понятно на слух без видео.\n" +
             "3. Каждую реплику оформляй строго в формате:\n" +
             "   [Erzähler] Текст рассказчика.\n" +
             "   [ИмяГероя | эмоция на англ. 1–2 слова] Реплика героя.\n" +
-            "4. ВАЖНО для озвучки: все числа, даты, суммы и сокращения пиши полностью словами по-немецки (например, вместо \"15 €\" пиши \"fünfzehn Euro\", вместо \"z. B.\" пиши \"zum Beispiel\").\n" +
-            "5. Не добавляй никаких пояснений от себя — выводи только готовый немецкий сценарий.";
+            "4. ВАЖНО для озвучки: все числа, даты, суммы и сокращения пиши полностью словами по-немецки (вместо \"15 €\" — \"fünfzehn Euro\", вместо \"z. B.\" — \"zum Beispiel\").\n" +
+            "5. Не добавляй пояснений от себя — выводи только готовую шапку @cast и сценарий.";
         PromptCopied = await JS.InvokeAsync<bool>("deutschTts.copyText", prompt);
     }
 
