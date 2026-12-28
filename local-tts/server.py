@@ -38,27 +38,25 @@ FFMPEG_PATH = shutil.which("ffmpeg")
 
 app = FastAPI(title="Local Qwen3-TTS Audiobook Server (German)")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 
 @app.middleware("http")
-async def add_private_network_header(request, call_next):
+async def add_cors_and_pna_headers(request, call_next):
     # Разрешает браузеру (Chrome/Edge) обращаться к http://127.0.0.1:8765
     # напрямую даже со страницы GitHub Pages (https://...).
+    origin = request.headers.get("origin") or "*"
+    req_headers = request.headers.get("access-control-request-headers") or "content-type, authorization"
+
     if request.method == "OPTIONS":
         resp = Response(status_code=204)
     else:
         resp = await call_next(request)
-    resp.headers["Access-Control-Allow-Origin"] = "*"
+
+    resp.headers["Access-Control-Allow-Origin"] = origin
+    resp.headers["Vary"] = "Origin"
     resp.headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
-    resp.headers["Access-Control-Allow-Headers"] = "*"
+    resp.headers["Access-Control-Allow-Headers"] = req_headers
     resp.headers["Access-Control-Allow-Private-Network"] = "true"
+    resp.headers["Access-Control-Max-Age"] = "86400"
     return resp
 
 

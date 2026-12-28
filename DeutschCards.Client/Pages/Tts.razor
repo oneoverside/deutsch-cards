@@ -272,9 +272,20 @@
 
                     <button type="button"
                             class="btn btn-primary w-100"
-                            disabled="@(ParsedSegments.Count == 0 || !LocalHealth.Loaded || (ActiveJob != null && ActiveJob.Status == "running"))"
+                            disabled="@(ParsedSegments.Count == 0 || !LocalHealth.Loaded || IsStartingJob || (ActiveJob != null && ActiveJob.Status == "running"))"
                             @onclick="StartAudiobookGenerationAsync">
-                        🎬 Сгенерировать аудиокнигу (@(LocalHealth.Ffmpeg ? "MP3" : "WAV"))
+                        @if (IsStartingJob)
+                        {
+                            <span>⏳ Запуск генерации…</span>
+                        }
+                        else if (ActiveJob != null && ActiveJob.Status == "running")
+                        {
+                            <span>⏳ Идёт генерация (@ActiveJob.DoneSegments/@ActiveJob.TotalSegments)…</span>
+                        }
+                        else
+                        {
+                            <span>🎬 Сгенерировать аудиокнигу (@(LocalHealth.Ffmpeg ? "MP3" : "WAV"))</span>
+                        }
                     </button>
 
                     @if (!LocalHealth.Loaded)
@@ -670,6 +681,7 @@ else
     private int TargetPartMinutes { get; set; } = 10;
     private int PauseSwitchSpeakerMs { get; set; } = 500;
     private string? CreateError { get; set; }
+    private bool IsStartingJob { get; set; }
     private bool PromptCopied { get; set; }
     private AudiobookJobDto? ActiveJob { get; set; }
 
@@ -1142,6 +1154,8 @@ else
             model = SelectedLocalModel
         };
 
+        IsStartingJob = true;
+        StateHasChanged();
         try
         {
             ActiveJob = await JS.InvokeAsync<AudiobookJobDto>("deutschTts.startAudiobookJob", LocalServerUrl, payload);
@@ -1151,6 +1165,10 @@ else
         catch (Exception ex)
         {
             CreateError = $"Не удалось запустить генерацию: {ex.Message}";
+        }
+        finally
+        {
+            IsStartingJob = false;
         }
     }
 
