@@ -93,8 +93,9 @@ def _load_model_sync(model_id: str) -> None:
             from qwen_tts import Qwen3TTSModel
 
             if _model is not None:
-                del _model
+                old_model = _model
                 _model = None
+                del old_model
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
 

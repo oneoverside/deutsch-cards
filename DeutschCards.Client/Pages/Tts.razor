@@ -1160,7 +1160,7 @@ else
         {
             ActiveJob = await JS.InvokeAsync<AudiobookJobDto>("deutschTts.startAudiobookJob", LocalServerUrl, payload);
             StartJobPolling();
-            await RefreshLibraryAsync();
+            _ = RefreshLibraryAsync();
         }
         catch (Exception ex)
         {
@@ -1169,6 +1169,7 @@ else
         finally
         {
             IsStartingJob = false;
+            StateHasChanged();
         }
     }
 

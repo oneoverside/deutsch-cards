@@ -211,11 +211,14 @@
         },
 
         startAudiobookJob: function (baseUrl, payload) {
+            var ctrl = new AbortController();
+            var timer = setTimeout(function () { ctrl.abort(); }, 15000);
             return fetchJson(trimUrl(baseUrl) + '/audiobooks/generate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
+                body: JSON.stringify(payload),
+                signal: ctrl.signal
+            }).finally(function () { clearTimeout(timer); });
         },
 
         getAudiobookJob: function (baseUrl, jobId) {
