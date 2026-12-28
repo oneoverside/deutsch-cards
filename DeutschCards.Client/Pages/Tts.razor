@@ -1,0 +1,992 @@
+@page "/tts"
+@using System.Text.Json
+@using System.Text.RegularExpressions
+@using DeutschCards.Client.Services
+@inject IJSRuntime JS
+@inject ClientFlashcardService Flashcards
+@implements IDisposable
+
+<PageTitle>Аудирование (TTS)</PageTitle>
+
+<h4 class="mb-1">Аудирование (TTS)</h4>
+<p class="text-muted small mb-3">
+    Вставьте сгенерированный немецкий текст, выберите голос и тренируйте восприятие на слух.
+    Работает локально в браузере (бесплатно, без API-ключа).
+</p>
+
+@if (!_ttsSupported)
+{
+    <div class="alert alert-warning">
+        Ваш браузер не поддерживает Web Speech API (синтез речи). Попробуйте открыть страницу в Microsoft Edge или Google Chrome.
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        <!-- Левая/верхняя колонка: плеер и текст -->
+        <div class="col-lg-8">
+            <!-- Редактор текста (сворачиваемый) -->
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="card-title mb-0 fw-semibold">
+                            @(string.IsNullOrWhiteSpace(CurrentTitle) ? "Текст для аудирования" : CurrentTitle)
+                        </h6>
+                        <div class="d-flex gap-2">
+                            @if (Sentences.Count == 0)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="LoadSampleText">
+                                    Пример текста
+                                </button>
+                            }
+                            @if (Sentences.Count > 0)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => ShowEditor = !ShowEditor">
+                                    @(ShowEditor ? "Свернуть редактор" : "✎ Редактировать текст")
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    @if (ShowEditor || Sentences.Count == 0)
+                    {
+                        <div class="mb-2">
+                            <input type="text"
+                                   class="form-control form-control-sm"
+                                   placeholder="Название / тема (необязательно, напр.: Веломастерская B1)"
+                                   @bind="CurrentTitle" />
+                        </div>
+                        <div class="mb-2">
+                            <textarea class="form-control"
+                                      rows="6"
+                                      placeholder="Вставьте сюда немецкий текст…"
+                                      @bind="RawText"
+                                      @bind:event="oninput"></textarea>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button"
+                                    class="btn btn-sm btn-primary px-3"
+                                    disabled="@string.IsNullOrWhiteSpace(RawText)"
+                                    @onclick="ApplyAndPlay">
+                                ▶ Загрузить и слушать
+                            </button>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    disabled="@string.IsNullOrWhiteSpace(RawText)"
+                                    @onclick="ApplyTextOnly">
+                                Разбить на фразы
+                            </button>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    disabled="@string.IsNullOrWhiteSpace(RawText)"
+                                    @onclick="SaveCurrentText">
+                                💾 Сохранить в список
+                            </button>
+                            @if (!string.IsNullOrWhiteSpace(RawText))
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger ms-auto" @onclick="ClearText">
+                                    Очистить
+                                </button>
+                            }
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(SaveMessage))
+                        {
+                            <div class="small text-success mt-2">@SaveMessage</div>
+                        }
+                    }
+                </div>
+            </div>
+
+            @if (Sentences.Count > 0)
+            {
+                <!-- Панель управления воспроизведением -->
+                <div class="card shadow-sm border-0 mb-3">
+                    <div class="card-body p-3">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <span class="small fw-semibold text-secondary">
+                                Фраза @(CurrentIndex + 1) из @Sentences.Count
+                                @if (IsPlaying)
+                                {
+                                    <span class="badge bg-primary ms-1">@(IsPaused ? "Пауза" : "Читает…")</span>
+                                }
+                            </span>
+
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Режим текста">
+                                <button type="button"
+                                        class="btn @(ViewMode == TextViewMode.Hidden ? "btn-dark" : "btn-outline-secondary")"
+                                        @onclick="() => SetViewMode(TextViewMode.Hidden)">
+                                    🙈 Скрыть текст
+                                </button>
+                                <button type="button"
+                                        class="btn @(ViewMode == TextViewMode.CurrentOnly ? "btn-dark" : "btn-outline-secondary")"
+                                        @onclick="() => SetViewMode(TextViewMode.CurrentOnly)">
+                                    🎯 Текущая фраза
+                                </button>
+                                <button type="button"
+                                        class="btn @(ViewMode == TextViewMode.Full ? "btn-dark" : "btn-outline-secondary")"
+                                        @onclick="() => SetViewMode(TextViewMode.Full)">
+                                    📄 Весь текст
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="progress mb-3" style="height: 6px;">
+                            <div class="progress-bar"
+                                 role="progressbar"
+                                 style="width: @(((CurrentIndex + 1) * 100) / Math.Max(1, Sentences.Count))%"></div>
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    disabled="@(CurrentIndex <= 0)"
+                                    title="Предыдущая фраза"
+                                    @onclick="PrevSentence">
+                                ⏮
+                            </button>
+
+                            @if (!IsPlaying)
+                            {
+                                <button type="button" class="btn btn-primary px-4" @onclick="PlayFromCurrent">
+                                    ▶ Слушать
+                                </button>
+                            }
+                            else if (IsPaused)
+                            {
+                                <button type="button" class="btn btn-primary px-4" @onclick="ResumePlayback">
+                                    ▶ Продолжить
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-warning px-4" @onclick="PausePlayback">
+                                    ⏸ Пауза
+                                </button>
+                            }
+
+                            <button type="button"
+                                    class="btn btn-outline-primary"
+                                    title="Повторить текущую фразу"
+                                    @onclick="RepeatCurrentSentence">
+                                ↺ Повтор
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    disabled="@(CurrentIndex >= Sentences.Count - 1)"
+                                    title="Следующая фраза"
+                                    @onclick="NextSentence">
+                                ⏭
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-danger"
+                                    disabled="@(!IsPlaying)"
+                                    title="Остановить"
+                                    @onclick="StopPlayback">
+                                ⏹
+                            </button>
+
+                            <div class="form-check ms-auto mb-0">
+                                <input class="form-check-input" type="checkbox" id="loopSentenceCheck" @bind="LoopSingleSentence" />
+                                <label class="form-check-label small" for="loopSentenceCheck">
+                                    🔁 Повторять фразу по кругу
+                                </label>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(SpeechError))
+                        {
+                            <div class="alert alert-danger py-2 small mb-3">@SpeechError</div>
+                        }
+
+                        <!-- Настройки голоса, скорости и паузы -->
+                        <div class="row g-2 pt-2 border-top">
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold mb-1">Немецкий голос</label>
+                                <select class="form-select form-select-sm" @bind="SelectedVoiceUri" @bind:after="SavePrefsAsync">
+                                    @if (Voices.Count == 0)
+                                    {
+                                        <option value="">По умолчанию (de-DE)</option>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var v in Voices)
+                                        {
+                                            <option value="@v.Uri">
+                                                @(v.IsNatural ? "★ " : "")@v.Name (@v.Lang)
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                                @if (!HasNaturalVoice)
+                                {
+                                    <div class="form-text" style="font-size: 0.72rem;">
+                                        Совет: в Microsoft Edge бесплатно доступны нейросетевые голоса <strong>Microsoft Natural</strong> (Conrad, Katja, Florian).
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="col-6 col-md-4">
+                                <label class="form-label small fw-semibold mb-1">Скорость: @Rate.ToString("0.00")×</label>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var r in new[] { 0.7, 0.85, 1.0, 1.15, 1.3 })
+                                    {
+                                        var rr = r;
+                                        <button type="button"
+                                                class="btn btn-sm py-0 px-2 @(Math.Abs(Rate - rr) < 0.01 ? "btn-dark" : "btn-outline-secondary")"
+                                                @onclick="() => SetRateAsync(rr)">
+                                            @rr.ToString("0.##")×
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-semibold mb-1" title="Пауза между фразами — удобно для повторения вслух (shadowing)">Пауза после фразы</label>
+                                <select class="form-select form-select-sm" @bind="GapMs" @bind:after="SavePrefsAsync">
+                                    <option value="0">Без паузы</option>
+                                    <option value="500">0.5 сек</option>
+                                    <option value="1500">1.5 сек</option>
+                                    <option value="3000">3 сек (повтор вслух)</option>
+                                    <option value="5000">5 сек (повтор вслух)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Отображение фраз в зависимости от режима -->
+                @if (ViewMode == TextViewMode.Hidden)
+                {
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4 text-center">
+                            <div class="text-muted small mb-2">Режим «только на слух» — фраза @(CurrentIndex + 1) из @Sentences.Count</div>
+                            @if (PeekCurrent)
+                            {
+                                <div class="fs-5 fw-semibold my-3">@Sentences[CurrentIndex]</div>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => PeekCurrent = false">
+                                        Скрыть обратно
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => OpenQuickAdd(CurrentIndex)">
+                                        + В карточки «Предложения»
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="py-3 text-muted">Слушайте внимательно…</div>
+                                <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => PeekCurrent = true">
+                                    👁 Подсмотреть текущую фразу
+                                </button>
+                            }
+
+                            @if (QuickAddIndex == CurrentIndex)
+                            {
+                                <div class="text-start mt-3 pt-3 border-top">
+                                    @RenderQuickAddForm()
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+                else if (ViewMode == TextViewMode.CurrentOnly)
+                {
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div class="fs-5 fw-semibold">@Sentences[CurrentIndex]</div>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary flex-shrink-0"
+                                        title="Добавить в тренажёр предложений"
+                                        @onclick="() => OpenQuickAdd(CurrentIndex)">
+                                    + В карточки
+                                </button>
+                            </div>
+                            @if (QuickAddIndex == CurrentIndex)
+                            {
+                                <div class="mt-3 pt-3 border-top">
+                                    @RenderQuickAddForm()
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="card shadow-sm border-0">
+                        <div class="list-group list-group-flush">
+                            @for (var i = 0; i < Sentences.Count; i++)
+                            {
+                                var idx = i;
+                                var isCurrent = idx == CurrentIndex;
+                                <div class="list-group-item px-3 py-2 @(isCurrent ? "bg-primary bg-opacity-10 border-start border-4 border-primary" : "")">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div class="flex-grow-1" style="cursor: pointer;" @onclick="() => PlaySentenceAt(idx)">
+                                            <span class="badge @(isCurrent ? "bg-primary" : "bg-light text-secondary border") me-2">@(idx + 1)</span>
+                                            <span class="@(isCurrent ? "fw-semibold" : "")">@Sentences[idx]</span>
+                                        </div>
+                                        <div class="d-flex gap-1 flex-shrink-0">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-secondary"
+                                                    title="Прослушать эту фразу"
+                                                    @onclick="() => PlaySentenceAt(idx)">
+                                                ▶
+                                            </button>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary"
+                                                    title="Добавить в тренажёр предложений"
+                                                    @onclick="() => OpenQuickAdd(idx)">
+                                                +
+                                            </button>
+                                        </div>
+                                    </div>
+                                    @if (QuickAddIndex == idx)
+                                    {
+                                        <div class="mt-2 pt-2 border-top">
+                                            @RenderQuickAddForm()
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+        <!-- Правая колонка: сохранённые тексты -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-3">
+                    <h6 class="card-title fw-semibold mb-2">Сохранённые тексты (@SavedTexts.Count)</h6>
+                    @if (SavedTexts.Count == 0)
+                    {
+                        <div class="text-muted small">
+                            Пока пусто. Вставьте текст слева и нажмите «Сохранить в список», чтобы возвращаться к нему позже.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var item in SavedTexts)
+                            {
+                                var saved = item;
+                                <div class="list-group-item px-0 py-2">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div class="min-w-0 flex-grow-1" style="cursor: pointer;" @onclick="() => LoadSavedText(saved)">
+                                            <div class="fw-semibold small text-truncate">@saved.Title</div>
+                                            <div class="text-muted" style="font-size: 0.75rem;">
+                                                @saved.SentenceCount фраз · @saved.SavedAt.ToLocalTime().ToString("dd.MM HH:mm")
+                                            </div>
+                                        </div>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger py-0 px-2"
+                                                title="Удалить"
+                                                @onclick="() => DeleteSavedText(saved.Id)">
+                                            ✕
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private enum TextViewMode { Hidden, CurrentOnly, Full }
+
+    public sealed class VoiceInfo
+    {
+        public string Uri { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string Lang { get; set; } = string.Empty;
+        public bool IsLocal { get; set; }
+        public bool IsNatural { get; set; }
+    }
+
+    private sealed class SavedListeningText
+    {
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public string Title { get; set; } = string.Empty;
+        public string Text { get; set; } = string.Empty;
+        public int SentenceCount { get; set; }
+        public DateTime SavedAt { get; set; } = DateTime.UtcNow;
+    }
+
+    private sealed class TtsPrefs
+    {
+        public string VoiceUri { get; set; } = string.Empty;
+        public double Rate { get; set; } = 0.95;
+        public int GapMs { get; set; } = 500;
+    }
+
+    private const string TextsStorageKey = "deutschcards_tts_texts_v1";
+    private const string PrefsStorageKey = "deutschcards_tts_prefs_v1";
+    private const string DraftStorageKey = "deutschcards_tts_draft_v1";
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true
+    };
+
+    private bool _ttsSupported = true;
+    private DotNetObjectReference<Tts>? _dotNetRef;
+
+    private string CurrentTitle { get; set; } = string.Empty;
+    private string RawText { get; set; } = string.Empty;
+    private bool ShowEditor { get; set; } = true;
+    private List<string> Sentences { get; set; } = new();
+    private int CurrentIndex { get; set; }
+    private bool IsPlaying { get; set; }
+    private bool IsPaused { get; set; }
+    private bool LoopSingleSentence { get; set; }
+    private TextViewMode ViewMode { get; set; } = TextViewMode.Full;
+    private bool PeekCurrent { get; set; }
+    private string? SpeechError { get; set; }
+    private string? SaveMessage { get; set; }
+
+    private List<VoiceInfo> Voices { get; set; } = new();
+    private string SelectedVoiceUri { get; set; } = string.Empty;
+    private double Rate { get; set; } = 0.95;
+    private int GapMs { get; set; } = 500;
+
+    private List<SavedListeningText> SavedTexts { get; set; } = new();
+
+    // Быстрое добавление фразы в тренажёр «Предложения»
+    private int? QuickAddIndex { get; set; }
+    private string QuickDe { get; set; } = string.Empty;
+    private string QuickRu { get; set; } = string.Empty;
+    private string QuickTopic { get; set; } = string.Empty;
+    private string? QuickStatus { get; set; }
+    private bool QuickIsError { get; set; }
+
+    private bool HasNaturalVoice => Voices.Any(v => v.IsNatural);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Flashcards.InitAsync();
+        await LoadLocalStateAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        try
+        {
+            _ttsSupported = await JS.InvokeAsync<bool>("deutschTts.isSupported");
+            if (_ttsSupported)
+            {
+                _dotNetRef = DotNetObjectReference.Create(this);
+                var list = await JS.InvokeAsync<List<VoiceInfo>>("deutschTts.register", _dotNetRef);
+                ApplyVoices(list);
+            }
+        }
+        catch
+        {
+            _ttsSupported = false;
+        }
+        StateHasChanged();
+    }
+
+    private void ApplyVoices(List<VoiceInfo>? list)
+    {
+        Voices = list ?? new();
+        if (Voices.Count > 0 && (string.IsNullOrWhiteSpace(SelectedVoiceUri) || !Voices.Any(v => v.Uri == SelectedVoiceUri)))
+        {
+            SelectedVoiceUri = Voices[0].Uri;
+        }
+    }
+
+    [JSInvokable]
+    public void OnVoicesUpdated(List<VoiceInfo> list)
+    {
+        ApplyVoices(list);
+        InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public async Task OnSentenceFinished(int finishedIndex)
+    {
+        if (!IsPlaying || IsPaused || finishedIndex != CurrentIndex) return;
+
+        if (LoopSingleSentence)
+        {
+            await SpeakCurrentInternalAsync();
+            return;
+        }
+
+        if (CurrentIndex + 1 < Sentences.Count)
+        {
+            CurrentIndex++;
+            PeekCurrent = false;
+            StateHasChanged();
+            await SpeakCurrentInternalAsync();
+        }
+        else
+        {
+            IsPlaying = false;
+            IsPaused = false;
+            StateHasChanged();
+        }
+    }
+
+    [JSInvokable]
+    public void OnSpeechError(string err)
+    {
+        IsPlaying = false;
+        IsPaused = false;
+        SpeechError = $"Ошибка синтеза речи: {err}";
+        InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadLocalStateAsync()
+    {
+        try
+        {
+            var prefsJson = await JS.InvokeAsync<string?>("localStorage.getItem", PrefsStorageKey);
+            if (!string.IsNullOrWhiteSpace(prefsJson))
+            {
+                var p = JsonSerializer.Deserialize<TtsPrefs>(prefsJson, JsonOptions);
+                if (p != null)
+                {
+                    SelectedVoiceUri = p.VoiceUri ?? string.Empty;
+                    Rate = Math.Clamp(p.Rate, 0.5, 2.0);
+                    GapMs = Math.Clamp(p.GapMs, 0, 10000);
+                }
+            }
+
+            var textsJson = await JS.InvokeAsync<string?>("localStorage.getItem", TextsStorageKey);
+            if (!string.IsNullOrWhiteSpace(textsJson))
+            {
+                var loaded = JsonSerializer.Deserialize<List<SavedListeningText>>(textsJson, JsonOptions);
+                if (loaded != null) SavedTexts = loaded;
+            }
+
+            var draftJson = await JS.InvokeAsync<string?>("localStorage.getItem", DraftStorageKey);
+            if (!string.IsNullOrWhiteSpace(draftJson))
+            {
+                var d = JsonSerializer.Deserialize<SavedListeningText>(draftJson, JsonOptions);
+                if (d != null && !string.IsNullOrWhiteSpace(d.Text))
+                {
+                    CurrentTitle = d.Title;
+                    RawText = d.Text;
+                    Sentences = SplitIntoSentences(RawText);
+                    ShowEditor = Sentences.Count == 0;
+                }
+            }
+        }
+        catch { }
+    }
+
+    private async Task SavePrefsAsync()
+    {
+        try
+        {
+            var p = new TtsPrefs { VoiceUri = SelectedVoiceUri, Rate = Rate, GapMs = GapMs };
+            await JS.InvokeVoidAsync("localStorage.setItem", PrefsStorageKey, JsonSerializer.Serialize(p, JsonOptions));
+        }
+        catch { }
+
+        if (IsPlaying && !IsPaused)
+        {
+            await SpeakCurrentInternalAsync();
+        }
+    }
+
+    private async Task SaveDraftAsync()
+    {
+        try
+        {
+            var d = new SavedListeningText { Title = CurrentTitle, Text = RawText, SentenceCount = Sentences.Count };
+            await JS.InvokeVoidAsync("localStorage.setItem", DraftStorageKey, JsonSerializer.Serialize(d, JsonOptions));
+        }
+        catch { }
+    }
+
+    private async Task PersistSavedTextsAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("localStorage.setItem", TextsStorageKey, JsonSerializer.Serialize(SavedTexts, JsonOptions));
+        }
+        catch { }
+    }
+
+    private async Task SetRateAsync(double newRate)
+    {
+        Rate = newRate;
+        await SavePrefsAsync();
+    }
+
+    private void SetViewMode(TextViewMode mode)
+    {
+        ViewMode = mode;
+        PeekCurrent = false;
+    }
+
+    private async Task ApplyTextOnly()
+    {
+        await StopPlayback();
+        SaveMessage = null;
+        SpeechError = null;
+        QuickAddIndex = null;
+        Sentences = SplitIntoSentences(RawText);
+        CurrentIndex = 0;
+        PeekCurrent = false;
+        if (Sentences.Count > 0) ShowEditor = false;
+        await SaveDraftAsync();
+    }
+
+    private async Task ApplyAndPlay()
+    {
+        await ApplyTextOnly();
+        if (Sentences.Count > 0)
+        {
+            await PlayFromCurrent();
+        }
+    }
+
+    private async Task SaveCurrentText()
+    {
+        if (string.IsNullOrWhiteSpace(RawText)) return;
+        var parsed = SplitIntoSentences(RawText);
+        if (parsed.Count == 0) return;
+
+        var title = string.IsNullOrWhiteSpace(CurrentTitle)
+            ? (parsed[0].Length > 42 ? parsed[0][..42] + "…" : parsed[0])
+            : CurrentTitle.Trim();
+
+        SavedTexts.RemoveAll(x => x.Title.Equals(title, StringComparison.OrdinalIgnoreCase));
+        SavedTexts.Insert(0, new SavedListeningText
+        {
+            Title = title,
+            Text = RawText.Trim(),
+            SentenceCount = parsed.Count,
+            SavedAt = DateTime.UtcNow
+        });
+
+        CurrentTitle = title;
+        Sentences = parsed;
+        await PersistSavedTextsAsync();
+        await SaveDraftAsync();
+        SaveMessage = $"Сохранено: «{title}» ({parsed.Count} фраз).";
+    }
+
+    private async Task LoadSavedText(SavedListeningText item)
+    {
+        await StopPlayback();
+        CurrentTitle = item.Title;
+        RawText = item.Text;
+        Sentences = SplitIntoSentences(RawText);
+        CurrentIndex = 0;
+        PeekCurrent = false;
+        ShowEditor = false;
+        QuickAddIndex = null;
+        SaveMessage = null;
+        await SaveDraftAsync();
+    }
+
+    private async Task DeleteSavedText(Guid id)
+    {
+        SavedTexts.RemoveAll(x => x.Id == id);
+        await PersistSavedTextsAsync();
+    }
+
+    private async Task ClearText()
+    {
+        await StopPlayback();
+        CurrentTitle = string.Empty;
+        RawText = string.Empty;
+        Sentences.Clear();
+        CurrentIndex = 0;
+        ShowEditor = true;
+        SaveMessage = null;
+        QuickAddIndex = null;
+        await SaveDraftAsync();
+    }
+
+    private async Task LoadSampleText()
+    {
+        CurrentTitle = "В веломастерской (B1)";
+        RawText =
+            "Guten Tag! Ich wollte mal fragen, ob Sie an meinem Fahrrad einen Powermeter nachrüsten können.\n" +
+            "Ich schätze, dafür müssten wahrscheinlich auch die vorderen Kettenblätter ausgetauscht werden.\n" +
+            "Momentan habe ich eine Shimano-Kurbel dran, aber ich bin mir nicht ganz sicher, ob die überhaupt kompatibel ist.\n" +
+            "Könnten Sie kurz einen Blick darauf werfen und mir sagen, was das ungefähr kosten würde und wie lange es dauert?";
+        await ApplyTextOnly();
+    }
+
+    private async Task PlayFromCurrent()
+    {
+        if (Sentences.Count == 0) return;
+        SpeechError = null;
+        CurrentIndex = Math.Clamp(CurrentIndex, 0, Sentences.Count - 1);
+        IsPlaying = true;
+        IsPaused = false;
+        await SpeakCurrentInternalAsync();
+    }
+
+    private async Task PlaySentenceAt(int index)
+    {
+        if (index < 0 || index >= Sentences.Count) return;
+        SpeechError = null;
+        CurrentIndex = index;
+        PeekCurrent = false;
+        IsPlaying = true;
+        IsPaused = false;
+        await SpeakCurrentInternalAsync();
+    }
+
+    private async Task RepeatCurrentSentence()
+    {
+        if (Sentences.Count == 0) return;
+        await PlaySentenceAt(CurrentIndex);
+    }
+
+    private async Task PrevSentence()
+    {
+        if (CurrentIndex <= 0) return;
+        CurrentIndex--;
+        PeekCurrent = false;
+        if (IsPlaying && !IsPaused) await SpeakCurrentInternalAsync();
+    }
+
+    private async Task NextSentence()
+    {
+        if (CurrentIndex >= Sentences.Count - 1) return;
+        CurrentIndex++;
+        PeekCurrent = false;
+        if (IsPlaying && !IsPaused) await SpeakCurrentInternalAsync();
+    }
+
+    private async Task PausePlayback()
+    {
+        if (!IsPlaying || IsPaused) return;
+        IsPaused = true;
+        try { await JS.InvokeVoidAsync("deutschTts.pause"); } catch { }
+    }
+
+    private async Task ResumePlayback()
+    {
+        if (!IsPlaying)
+        {
+            await PlayFromCurrent();
+            return;
+        }
+        IsPaused = false;
+        var resumed = false;
+        try { resumed = await JS.InvokeAsync<bool>("deutschTts.resume"); } catch { }
+        if (!resumed)
+        {
+            await SpeakCurrentInternalAsync();
+        }
+    }
+
+    private async Task StopPlayback()
+    {
+        IsPlaying = false;
+        IsPaused = false;
+        try { await JS.InvokeVoidAsync("deutschTts.stop"); } catch { }
+    }
+
+    private async Task SpeakCurrentInternalAsync()
+    {
+        if (_dotNetRef == null || Sentences.Count == 0) return;
+        var text = Sentences[CurrentIndex];
+        try
+        {
+            var ok = await JS.InvokeAsync<bool>("deutschTts.speakSentence",
+                _dotNetRef, CurrentIndex, text, SelectedVoiceUri, Rate, GapMs);
+            if (!ok)
+            {
+                IsPlaying = false;
+                IsPaused = false;
+                SpeechError = "Не удалось запустить озвучку в браузере.";
+            }
+        }
+        catch (Exception ex)
+        {
+            IsPlaying = false;
+            IsPaused = false;
+            SpeechError = ex.Message;
+        }
+    }
+
+    // --- Быстрое добавление фразы в «Предложения A1» ---
+    private void OpenQuickAdd(int index)
+    {
+        if (QuickAddIndex == index)
+        {
+            QuickAddIndex = null;
+            return;
+        }
+        QuickAddIndex = index;
+        QuickDe = Sentences[index];
+        QuickRu = string.Empty;
+        QuickTopic = CurrentTitle.Trim();
+        QuickStatus = null;
+        QuickIsError = false;
+    }
+
+    private void SaveQuickCard()
+    {
+        QuickStatus = null;
+        QuickIsError = false;
+        if (string.IsNullOrWhiteSpace(QuickRu) || string.IsNullOrWhiteSpace(QuickDe))
+        {
+            QuickIsError = true;
+            QuickStatus = "Введите русский перевод и немецкую фразу.";
+            return;
+        }
+
+        var topics = string.IsNullOrWhiteSpace(QuickTopic) ? Array.Empty<string>() : new[] { QuickTopic.Trim() };
+        var ok = Flashcards.AddSentenceCard(QuickRu, QuickDe, topics);
+        if (!ok)
+        {
+            QuickIsError = true;
+            QuickStatus = "Такая карточка уже есть в «Предложениях».";
+            return;
+        }
+
+        QuickStatus = "✓ Добавлено в «Предложения A1» (сохраняется в облако).";
+        QuickRu = string.Empty;
+    }
+
+    private void OnQuickKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !e.ShiftKey)
+        {
+            SaveQuickCard();
+        }
+    }
+
+    private RenderFragment RenderQuickAddForm() => @<div class="bg-light rounded p-2">
+        <div class="small fw-semibold mb-2">Добавить фразу в тренажёр «Предложения A1»</div>
+        <div class="row g-2">
+            <div class="col-md-5">
+                <input type="text"
+                       class="form-control form-control-sm"
+                       placeholder="Русский перевод (вопрос)…"
+                       @bind="QuickRu"
+                       @bind:event="oninput"
+                       @onkeydown="OnQuickKeyDown" />
+            </div>
+            <div class="col-md-5">
+                <input type="text"
+                       class="form-control form-control-sm"
+                       placeholder="Немецкий (можно укоротить)…"
+                       @bind="QuickDe"
+                       @bind:event="oninput"
+                       @onkeydown="OnQuickKeyDown" />
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="button" class="btn btn-sm btn-primary flex-grow-1" @onclick="SaveQuickCard">
+                    + Добавить
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuickAddIndex = null">
+                    ✕
+                </button>
+            </div>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(QuickStatus))
+        {
+            <div class="small mt-1 @(QuickIsError ? "text-danger" : "text-success")">@QuickStatus</div>
+        }
+    </div>;
+
+    // --- Разбиение немецкого текста на предложения ---
+    private static readonly Regex AbbrevGuard = new(
+        @"\b(z\.?\s*B|d\.?\s*h|u\.?\s*a|usw|ca|Nr|Str|Hr|Fr|Dr|Prof|Mio|Mrd|bzw|etc|evtl|ggf|inkl|zzgl|v\.?\s*a)\.$",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex OrdinalGuard = new(@"\b\d+\.$", RegexOptions.Compiled);
+
+    private static List<string> SplitIntoSentences(string raw)
+    {
+        var result = new List<string>();
+        if (string.IsNullOrWhiteSpace(raw)) return result;
+
+        var paragraphs = raw.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var para in paragraphs)
+        {
+            var trimmed = Regex.Replace(para.Trim(), @"\s+", " ");
+            if (string.IsNullOrWhiteSpace(trimmed)) continue;
+
+            var start = 0;
+            for (var i = 0; i < trimmed.Length; i++)
+            {
+                var ch = trimmed[i];
+                if (ch != '.' && ch != '!' && ch != '?') continue;
+
+                // Пропускаем многоточие / повторяющуюся пунктуацию
+                while (i + 1 < trimmed.Length && (trimmed[i + 1] == '.' || trimmed[i + 1] == '!' || trimmed[i + 1] == '?'))
+                    i++;
+
+                // Захватываем закрывающие кавычки / скобки сразу после знака
+                var end = i;
+                while (end + 1 < trimmed.Length && (trimmed[end + 1] == '"' || trimmed[end + 1] == '»' || trimmed[end + 1] == '“' || trimmed[end + 1] == ')' || trimmed[end + 1] == '”'))
+                    end++;
+
+                var atEnd = end + 1 >= trimmed.Length;
+                var followedBySpace = !atEnd && char.IsWhiteSpace(trimmed[end + 1]);
+                if (!atEnd && !followedBySpace) continue;
+
+                var candidate = trimmed[start..(end + 1)].Trim();
+                if (!atEnd && ch == '.' && (AbbrevGuard.IsMatch(candidate) || OrdinalGuard.IsMatch(candidate)))
+                    continue;
+
+                if (!string.IsNullOrWhiteSpace(candidate))
+                    AddWithLengthLimit(result, candidate);
+
+                start = end + 1;
+                while (start < trimmed.Length && char.IsWhiteSpace(trimmed[start]))
+                    start++;
+                i = start - 1;
+            }
+
+            if (start < trimmed.Length)
+            {
+                var tail = trimmed[start..].Trim();
+                if (!string.IsNullOrWhiteSpace(tail))
+                    AddWithLengthLimit(result, tail);
+            }
+        }
+
+        return result;
+    }
+
+    private static void AddWithLengthLimit(List<string> target, string sentence)
+    {
+        // Chrome Web Speech API может обрывать слишком длинные реплики (> ~260 символов),
+        // поэтому очень длинные предложения мягко режем по «;» или «,».
+        const int maxLen = 240;
+        var rest = sentence.Trim();
+        while (rest.Length > maxLen)
+        {
+            var cut = rest.LastIndexOf(';', maxLen);
+            if (cut < 60) cut = rest.LastIndexOf(',', maxLen);
+            if (cut < 60) cut = rest.LastIndexOf(' ', maxLen);
+            if (cut < 40) break;
+
+            target.Add(rest[..(cut + 1)].Trim());
+            rest = rest[(cut + 1)..].Trim();
+        }
+        if (!string.IsNullOrWhiteSpace(rest))
+            target.Add(rest);
+    }
+
+    public void Dispose()
+    {
+        try { _ = JS.InvokeVoidAsync("deutschTts.unregister"); } catch { }
+        try { _dotNetRef?.Dispose(); } catch { }
+        _dotNetRef = null;
+    }
+}
