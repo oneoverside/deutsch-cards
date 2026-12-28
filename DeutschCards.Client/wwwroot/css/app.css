@@ -81,6 +81,14 @@ h1:focus {
     padding: 0.6rem 0.9rem;
 }
 
+.form-select {
+    padding-right: 2.25rem;
+}
+
+.form-select.form-select-sm {
+    padding: 0.35rem 2.1rem 0.35rem 0.7rem;
+}
+
 .form-control:focus, .form-select:focus {
     border-color: var(--lid-brand-2);
 }

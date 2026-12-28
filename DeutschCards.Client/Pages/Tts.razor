@@ -6,32 +6,38 @@
 @inject ClientFlashcardService Flashcards
 @implements IDisposable
 
-<PageTitle>Аудирование (TTS)</PageTitle>
+<PageTitle>Аудиокниги и аудирование (TTS)</PageTitle>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
-        <h4 class="mb-0">Аудирование (TTS)</h4>
+        <h4 class="mb-0">Аудиокниги и аудирование (TTS)</h4>
         <p class="text-muted small mb-0">
-            Вставьте немецкий текст и слушайте через локальный <strong>Qwen3-TTS (GPU)</strong> или встроенный браузерный TTS.
+            Многоголосая озвучка сценариев и текстов на <strong>Qwen3-TTS (RTX 3060 Ti)</strong> в цельные MP3-блоки с синхронным текстом.
         </p>
     </div>
 
-    <div class="btn-group btn-group-sm" role="group" aria-label="Движок озвучки">
+    <div class="btn-group btn-group-sm" role="group">
         <button type="button"
-                class="btn @(Engine == TtsEngine.LocalQwen ? "btn-primary" : "btn-outline-secondary")"
-                @onclick="() => SetEngineAsync(TtsEngine.LocalQwen)">
-            🖥 Локальный Qwen3-TTS
+                class="btn @(ActiveTab == TtsTab.CreateBook ? "btn-primary" : "btn-outline-secondary")"
+                @onclick="() => SwitchTabAsync(TtsTab.CreateBook)">
+            🎬 Создать аудиокнигу
         </button>
         <button type="button"
-                class="btn @(Engine == TtsEngine.Browser ? "btn-primary" : "btn-outline-secondary")"
-                @onclick="() => SetEngineAsync(TtsEngine.Browser)">
+                class="btn @(ActiveTab == TtsTab.Library ? "btn-primary" : "btn-outline-secondary")"
+                @onclick="() => SwitchTabAsync(TtsTab.Library)">
+            🎧 Мои аудиокниги (@Books.Count)
+        </button>
+        <button type="button"
+                class="btn @(ActiveTab == TtsTab.BrowserQuick ? "btn-primary" : "btn-outline-secondary")"
+                @onclick="() => SwitchTabAsync(TtsTab.BrowserQuick)">
             🌐 Браузерный TTS
         </button>
     </div>
 </div>
 
-@if (Engine == TtsEngine.LocalQwen)
+@if (ActiveTab != TtsTab.BrowserQuick)
 {
+    <!-- Панель статуса локального GPU-сервера Qwen3-TTS -->
     <div class="card shadow-sm border-0 mb-3">
         <div class="card-body p-3">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -41,6 +47,10 @@
                         <span class="badge bg-success">● Подключён</span>
                         <span class="small fw-semibold">@ShortModelName(LocalHealth.Model)</span>
                         <span class="small text-muted">· @LocalHealth.Gpu</span>
+                        @if (LocalHealth.Ffmpeg)
+                        {
+                            <span class="badge bg-light text-secondary border">MP3</span>
+                        }
                     }
                     else if (LocalHealth.Loading)
                     {
@@ -49,14 +59,12 @@
                     }
                     else
                     {
-                        <span class="badge bg-secondary">○ Сервер не запущен</span>
-                        <span class="small text-muted">
-                            Запустите локально: <code>.\local-tts\start.ps1</code>
-                        </span>
+                        <span class="badge bg-secondary">○ Локальный сервер не запущен</span>
+                        <span class="small text-muted">Запустите на ПК: <code>.\local-tts\start.ps1</code></span>
                     }
                 </div>
 
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
                     @if (LocalHealth.AvailableModels.Count > 1 && (LocalHealth.Loaded || LocalHealth.Loading))
                     {
                         <select class="form-select form-select-sm" style="width: auto;"
@@ -69,8 +77,8 @@
                             }
                         </select>
                     }
-                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CheckLocalServerAsync">
-                        🔄 Проверить
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="RefreshServerAndLibraryAsync">
+                        🔄 Обновить
                     </button>
                 </div>
             </div>
@@ -83,475 +91,471 @@
     </div>
 }
 
-<div class="row g-3">
-    <!-- Левая колонка: редактор, плеер и фразы -->
-    <div class="col-lg-8">
-        <!-- Редактор текста (сворачиваемый) -->
-        <div class="card shadow-sm border-0 mb-3">
+@if (ActiveTab == TtsTab.CreateBook)
+{
+    @if (ActiveJob != null && ActiveJob.Status == "running")
+    {
+        var pct = ActiveJob.TotalSegments > 0 ? (ActiveJob.DoneSegments * 100) / ActiveJob.TotalSegments : 0;
+        <div class="card shadow-sm border-0 mb-3 border-start border-4 border-primary">
             <div class="card-body p-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="card-title mb-0 fw-semibold">
-                        @(string.IsNullOrWhiteSpace(CurrentTitle) ? "Текст для аудирования" : CurrentTitle)
-                    </h6>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div>
+                        <span class="fw-semibold">⏳ Генерация: «@ActiveJob.Title»</span>
+                        <span class="badge bg-primary ms-2">Блок @ActiveJob.CurrentPart</span>
+                        @if (ActiveJob.PartsReady > 0)
+                        {
+                            <span class="badge bg-success ms-1">Готово MP3: @ActiveJob.PartsReady</span>
+                        }
+                    </div>
                     <div class="d-flex gap-2">
-                        @if (Sentences.Count == 0)
+                        @if (ActiveJob.PartsReady > 0)
                         {
-                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="LoadSampleText">
-                                Пример текста
+                            <button type="button" class="btn btn-sm btn-success" @onclick="() => OpenBookInLibraryAsync(ActiveJob.BookId)">
+                                🎧 Слушать готовые части
                             </button>
                         }
-                        @if (Sentences.Count > 0)
-                        {
-                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => ShowEditor = !ShowEditor">
-                                @(ShowEditor ? "Свернуть редактор" : "✎ Редактировать текст")
-                            </button>
-                        }
+                        <button type="button" class="btn btn-sm btn-outline-danger" @onclick="CancelActiveJobAsync">
+                            ✕ Остановить
+                        </button>
                     </div>
                 </div>
 
-                @if (ShowEditor || Sentences.Count == 0)
-                {
+                <div class="progress mb-2" style="height: 8px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: @pct%"></div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between small text-muted">
+                    <span>Озвучено реплик: <strong>@ActiveJob.DoneSegments</strong> из @ActiveJob.TotalSegments (@pct%)</span>
+                    <span>Прошло: @FmtDuration(ActiveJob.ElapsedSec) · Осталось: ~@FmtDuration(ActiveJob.EtaSec)</span>
+                </div>
+            </div>
+        </div>
+    }
+    else if (ActiveJob != null && ActiveJob.Status == "done")
+    {
+        <div class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <span>✓ Аудиокнига <strong>«@ActiveJob.Title»</strong> готова! Создано MP3-блоков: <strong>@ActiveJob.PartsReady</strong>.</span>
+            <button type="button" class="btn btn-sm btn-success" @onclick="() => OpenBookInLibraryAsync(ActiveJob.BookId)">
+                🎧 Открыть и слушать
+            </button>
+        </div>
+    }
+    else if (ActiveJob != null && ActiveJob.Status == "error")
+    {
+        <div class="alert alert-danger py-2 small mb-3">Ошибка генерации: @ActiveJob.Error</div>
+    }
+
+    <div class="row g-3">
+        <!-- Левая колонка: ввод сценария -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <h6 class="card-title mb-0 fw-semibold">Сценарий / текст для аудиокниги</h6>
+                        <div class="d-flex flex-wrap gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="LoadMultiSpeakerSample">
+                                Пример сценария
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" @onclick="CopySubtitlePromptAsync">
+                                @(PromptCopied ? "✓ Промпт скопирован" : "📋 Промпт для ИИ (субтитры → книга)")
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="mb-2">
                         <input type="text"
                                class="form-control form-control-sm"
-                               placeholder="Название / глава (необязательно, напр.: Веломастерская — Глава 1)"
-                               @bind="CurrentTitle" />
+                               placeholder="Название книги / серии (напр.: Dark S01E01 — Аудиокнига)"
+                               @bind="BookTitle" />
                     </div>
+
                     <div class="mb-2">
-                        <textarea class="form-control"
-                                  rows="6"
-                                  placeholder="Вставьте сюда немецкий текст…"
-                                  @bind="RawText"
-                                  @bind:event="oninput"></textarea>
+                        <textarea class="form-control font-monospace"
+                                  style="font-size: 0.85rem;"
+                                  rows="14"
+                                  placeholder="Вставьте размеченный сценарий от ИИ или обычный немецкий текст:&#10;&#10;[Erzähler] Es war ein kalter Abend in Berlin.&#10;[Jonas | nervös] Hallo? Ist hier noch jemand?&#10;[Lisa | fröhlich] Hey, komm rein!"
+                                  @bind="ScriptRaw"
+                                  @bind:event="oninput"
+                                  @bind:after="OnScriptChanged"></textarea>
                     </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button"
-                                class="btn btn-sm btn-primary px-3"
-                                disabled="@string.IsNullOrWhiteSpace(RawText)"
-                                @onclick="ApplyAndPlay">
-                            ▶ Загрузить и слушать
-                        </button>
-                        <button type="button"
-                                class="btn btn-sm btn-outline-primary"
-                                disabled="@string.IsNullOrWhiteSpace(RawText)"
-                                @onclick="ApplyTextOnly">
-                            Разбить на фразы
-                        </button>
-                        <button type="button"
-                                class="btn btn-sm btn-outline-secondary"
-                                disabled="@string.IsNullOrWhiteSpace(RawText)"
-                                @onclick="SaveCurrentText">
-                            💾 Сохранить в список
-                        </button>
-                        @if (!string.IsNullOrWhiteSpace(RawText))
-                        {
-                            <button type="button" class="btn btn-sm btn-outline-danger ms-auto" @onclick="ClearText">
-                                Очистить
-                            </button>
-                        }
-                    </div>
-                    @if (!string.IsNullOrWhiteSpace(SaveMessage))
-                    {
-                        <div class="small text-success mt-2">@SaveMessage</div>
-                    }
-                }
-            </div>
-        </div>
 
-        @if (Sentences.Count > 0)
-        {
-            <!-- Панель управления воспроизведением -->
-            <div class="card shadow-sm border-0 mb-3">
-                <div class="card-body p-3">
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                        <span class="small fw-semibold text-secondary">
-                            Фраза @(CurrentIndex + 1) из @Sentences.Count
-                            @if (IsSynthesizing)
-                            {
-                                <span class="badge bg-info text-dark ms-1">⏳ Генерация аудио…</span>
-                            }
-                            else if (IsPlaying)
-                            {
-                                <span class="badge bg-primary ms-1">@(IsPaused ? "Пауза" : "Читает…")</span>
-                            }
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted">
+                        <span>
+                            Форматы ролей: <code>[Роль] Текст</code>, <code>[Роль | эмоция] Текст</code> или <code>Роль: Текст</code>.
                         </span>
-
-                        <div class="btn-group btn-group-sm" role="group" aria-label="Режим текста">
-                            <button type="button"
-                                    class="btn @(ViewMode == TextViewMode.Hidden ? "btn-dark" : "btn-outline-secondary")"
-                                    @onclick="() => SetViewMode(TextViewMode.Hidden)">
-                                🙈 Скрыть текст
-                            </button>
-                            <button type="button"
-                                    class="btn @(ViewMode == TextViewMode.CurrentOnly ? "btn-dark" : "btn-outline-secondary")"
-                                    @onclick="() => SetViewMode(TextViewMode.CurrentOnly)">
-                                🎯 Текущая фраза
-                            </button>
-                            <button type="button"
-                                    class="btn @(ViewMode == TextViewMode.Full ? "btn-dark" : "btn-outline-secondary")"
-                                    @onclick="() => SetViewMode(TextViewMode.Full)">
-                                📄 Весь текст
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="progress mb-3" style="height: 6px;">
-                        <div class="progress-bar"
-                             role="progressbar"
-                             style="width: @(((CurrentIndex + 1) * 100) / Math.Max(1, Sentences.Count))%"></div>
-                    </div>
-
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                        <button type="button"
-                                class="btn btn-outline-secondary"
-                                disabled="@(CurrentIndex <= 0)"
-                                title="Предыдущая фраза"
-                                @onclick="PrevSentence">
-                            ⏮
-                        </button>
-
-                        @if (!IsPlaying)
+                        @if (ParsedSegments.Count > 0)
                         {
-                            <button type="button"
-                                    class="btn btn-primary px-4"
-                                    disabled="@(Engine == TtsEngine.LocalQwen && !LocalHealth.Loaded)"
-                                    @onclick="PlayFromCurrent">
-                                ▶ Слушать
-                            </button>
-                        }
-                        else if (IsPaused)
-                        {
-                            <button type="button" class="btn btn-primary px-4" @onclick="ResumePlayback">
-                                ▶ Продолжить
-                            </button>
-                        }
-                        else
-                        {
-                            <button type="button" class="btn btn-warning px-4" @onclick="PausePlayback">
-                                ⏸ Пауза
-                            </button>
-                        }
-
-                        <button type="button"
-                                class="btn btn-outline-primary"
-                                disabled="@(Engine == TtsEngine.LocalQwen && !LocalHealth.Loaded)"
-                                title="Повторить текущую фразу"
-                                @onclick="RepeatCurrentSentence">
-                            ↺ Повтор
-                        </button>
-
-                        <button type="button"
-                                class="btn btn-outline-secondary"
-                                disabled="@(CurrentIndex >= Sentences.Count - 1)"
-                                title="Следующая фраза"
-                                @onclick="NextSentence">
-                            ⏭
-                        </button>
-
-                        <button type="button"
-                                class="btn btn-outline-danger"
-                                disabled="@(!IsPlaying && !IsSynthesizing)"
-                                title="Остановить"
-                                @onclick="StopPlayback">
-                            ⏹
-                        </button>
-
-                        @if (Engine == TtsEngine.LocalQwen)
-                        {
-                            if (!IsExporting)
-                            {
-                                <button type="button"
-                                        class="btn btn-outline-success ms-auto"
-                                        disabled="@(!LocalHealth.Loaded)"
-                                        title="Озвучить весь текст через Qwen3-TTS и скачать единый WAV-файл"
-                                        @onclick="ExportChapterWavAsync">
-                                    ⬇ Скачать главу (.wav)
-                                </button>
-                            }
-                            else
-                            {
-                                <button type="button"
-                                        class="btn btn-outline-danger ms-auto"
-                                        @onclick="CancelExportAsync">
-                                    ✕ Отмена (@ExportDone/@ExportTotal)
-                                </button>
-                            }
-                        }
-                    </div>
-
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                        <div class="form-check mb-0">
-                            <input class="form-check-input" type="checkbox" id="loopSentenceCheck" @bind="LoopSingleSentence" />
-                            <label class="form-check-label small" for="loopSentenceCheck">
-                                🔁 Повторять текущую фразу по кругу
-                            </label>
-                        </div>
-
-                        @if (IsExporting)
-                        {
-                            <span class="small text-primary fw-semibold">
-                                Сборка аудиокниги: фраза @(Math.Min(ExportDone + 1, ExportTotal)) из @ExportTotal…
+                            <span>
+                                <strong>@ParsedSegments.Count</strong> фраз · оценка: <strong>~@EstimatedMinutes мин</strong>
+                                (@EstimatedPartsCount MP3-бл.)
                             </span>
                         }
                     </div>
-
-                    @if (!string.IsNullOrWhiteSpace(SpeechError))
-                    {
-                        <div class="alert alert-danger py-2 small mb-3">@SpeechError</div>
-                    }
-
-                    <!-- Настройки голоса, стиля, скорости и паузы -->
-                    <div class="row g-2 pt-2 border-top">
-                        @if (Engine == TtsEngine.LocalQwen)
-                        {
-                            <div class="col-md-4">
-                                <label class="form-label small fw-semibold mb-1">Голос Qwen3</label>
-                                <select class="form-select form-select-sm" @bind="SelectedQwenSpeaker" @bind:after="SavePrefsAsync">
-                                    @if (LocalHealth.Speakers.Count == 0)
-                                    {
-                                        <option value="Ryan">Ryan</option>
-                                        <option value="Serena">Serena</option>
-                                        <option value="Aiden">Aiden</option>
-                                    }
-                                    else
-                                    {
-                                        @foreach (var sp in LocalHealth.Speakers)
-                                        {
-                                            <option value="@sp">@sp</option>
-                                        }
-                                    }
-                                </select>
-                            </div>
-
-                            <div class="col-md-8">
-                                <label class="form-label small fw-semibold mb-1">Стиль / интонация (instruct)</label>
-                                <input type="text"
-                                       class="form-control form-control-sm"
-                                       list="qwen-style-presets"
-                                       placeholder="Например: Speak naturally like a calm German audiobook narrator."
-                                       @bind="QwenInstruct"
-                                       @bind:after="SavePrefsAsync" />
-                                <datalist id="qwen-style-presets">
-                                    <option value="Speak naturally and clearly like a calm German audiobook narrator." />
-                                    <option value="Speak casually in lively conversational German with natural pauses." />
-                                    <option value="Speak slowly and very clearly for a German learner." />
-                                    <option value="Speak with warm emotion and expressive storytelling tone." />
-                                </datalist>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="col-md-5">
-                                <label class="form-label small fw-semibold mb-1">Немецкий голос (браузер)</label>
-                                <select class="form-select form-select-sm" @bind="SelectedVoiceUri" @bind:after="SavePrefsAsync">
-                                    @if (Voices.Count == 0)
-                                    {
-                                        <option value="">По умолчанию (de-DE)</option>
-                                    }
-                                    else
-                                    {
-                                        @foreach (var v in Voices)
-                                        {
-                                            <option value="@v.Uri">
-                                                @(v.IsNatural ? "★ " : "")@v.Name (@v.Lang)
-                                            </option>
-                                        }
-                                    }
-                                </select>
-                                @if (!HasNaturalVoice)
-                                {
-                                    <div class="form-text" style="font-size: 0.72rem;">
-                                        Совет: в Microsoft Edge бесплатно доступны нейросетевые голоса <strong>Microsoft Natural</strong>.
-                                    </div>
-                                }
-                            </div>
-                        }
-
-                        <div class="col-6 col-md-4">
-                            <label class="form-label small fw-semibold mb-1">Скорость: @Rate.ToString("0.00")×</label>
-                            <div class="d-flex flex-wrap gap-1">
-                                @foreach (var r in new[] { 0.75, 0.85, 1.0, 1.15, 1.3 })
-                                {
-                                    var rr = r;
-                                    <button type="button"
-                                            class="btn btn-sm py-0 px-2 @(Math.Abs(Rate - rr) < 0.01 ? "btn-dark" : "btn-outline-secondary")"
-                                            @onclick="() => SetRateAsync(rr)">
-                                        @rr.ToString("0.##")×
-                                    </button>
-                                }
-                            </div>
-                        </div>
-
-                        <div class="col-6 col-md-4">
-                            <label class="form-label small fw-semibold mb-1" title="Пауза между фразами — удобно для повторения вслух">Пауза после фразы</label>
-                            <select class="form-select form-select-sm" @bind="GapMs" @bind:after="SavePrefsAsync">
-                                <option value="0">Без паузы</option>
-                                <option value="400">0.4 сек (аудиокнига)</option>
-                                <option value="1000">1 сек</option>
-                                <option value="2500">2.5 сек (повтор вслух)</option>
-                                <option value="4500">4.5 сек (повтор вслух)</option>
-                            </select>
-                        </div>
-
-                        @if (Engine == TtsEngine.LocalQwen)
-                        {
-                            <div class="col-md-4">
-                                <label class="form-label small fw-semibold mb-1">Адрес сервера</label>
-                                <input type="text"
-                                       class="form-control form-control-sm"
-                                       @bind="LocalServerUrl"
-                                       @bind:after="OnServerUrlChangedAsync" />
-                            </div>
-                        }
-                    </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Отображение фраз в зависимости от режима -->
-            @if (ViewMode == TextViewMode.Hidden)
+        <!-- Правая колонка: кастинг актёров и настройки MP3 -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-3">
+                    <h6 class="card-title fw-semibold mb-2">Актёры озвучки (@RoleCounts.Count)</h6>
+
+                    @if (RoleCounts.Count == 0)
+                    {
+                        <div class="text-muted small">
+                            Вставьте текст слева — здесь автоматически появятся все найденные персонажи, и вы сможете раздать им разные голоса Qwen3.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-2 mb-3" style="max-height: 360px; overflow-y: auto;">
+                            @foreach (var rc in RoleCounts)
+                            {
+                                var roleName = rc.Role;
+                                var cfg = GetOrCreateCast(roleName);
+                                <div class="border rounded p-2 bg-light">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="fw-semibold small">
+                                            <span class="badge @RoleBadgeClass(roleName) me-1">@roleName</span>
+                                        </span>
+                                        <span class="text-muted" style="font-size: 0.75rem;">@rc.Count фраз</span>
+                                    </div>
+                                    <div class="row g-1">
+                                        <div class="col-5">
+                                            <select class="form-select form-select-sm"
+                                                    value="@cfg.Voice"
+                                                    @onchange="e => cfg.Voice = e.Value?.ToString() ?? cfg.Voice">
+                                                @foreach (var sp in AvailableQwenSpeakers)
+                                                {
+                                                    <option value="@sp">@SpeakerLabel(sp)</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-7">
+                                            <input type="text"
+                                                   class="form-control form-control-sm"
+                                                   placeholder="Стиль (опц., напр. calm narrator)"
+                                                   @bind="cfg.Instruct" />
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="row g-2 pt-2 border-top mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">Длина 1 MP3-блока</label>
+                            <select class="form-select form-select-sm" @bind="TargetPartMinutes">
+                                <option value="5">~5 минут</option>
+                                <option value="10">~10 минут (рек.)</option>
+                                <option value="15">~15 минут</option>
+                                <option value="20">~20 минут</option>
+                                <option value="0">Одним целым файлом</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold mb-1">Пауза при смене героя</label>
+                            <select class="form-select form-select-sm" @bind="PauseSwitchSpeakerMs">
+                                <option value="300">0.3 сек (быстро)</option>
+                                <option value="500">0.5 сек (норма)</option>
+                                <option value="800">0.8 сек (размеренно)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(CreateError))
+                    {
+                        <div class="alert alert-danger py-2 small mb-2">@CreateError</div>
+                    }
+
+                    <button type="button"
+                            class="btn btn-primary w-100"
+                            disabled="@(ParsedSegments.Count == 0 || !LocalHealth.Loaded || (ActiveJob != null && ActiveJob.Status == "running"))"
+                            @onclick="StartAudiobookGenerationAsync">
+                        🎬 Сгенерировать аудиокнигу (@(LocalHealth.Ffmpeg ? "MP3" : "WAV"))
+                    </button>
+
+                    @if (!LocalHealth.Loaded)
+                    {
+                        <div class="form-text text-center mt-1">
+                            Дождитесь зелёного статуса «● Подключён» у локального сервера Qwen3-TTS.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (ActiveTab == TtsTab.Library)
+{
+    <div class="row g-3">
+        <!-- Список книг -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="card-title mb-0 fw-semibold">Готовые аудиокниги (@Books.Count)</h6>
+                        <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none" @onclick="RefreshLibraryAsync">
+                            Обновить
+                        </button>
+                    </div>
+
+                    @if (Books.Count == 0)
+                    {
+                        <div class="text-muted small py-3">
+                            Пока нет сгенерированных аудиокниг. Создайте первую на вкладке «Создать аудиокнигу» — MP3 сохранятся в <code>local-tts/library/</code>.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var b in Books)
+                            {
+                                var bookItem = b;
+                                var isSelected = SelectedBook?.Id == bookItem.Id;
+                                <div class="list-group-item px-2 py-2 rounded @(isSelected ? "bg-primary bg-opacity-10" : "")">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div class="min-w-0 flex-grow-1" style="cursor: pointer;" @onclick="() => SelectBookAsync(bookItem.Id)">
+                                            <div class="fw-semibold small text-truncate">@bookItem.Title</div>
+                                            <div class="text-muted" style="font-size: 0.75rem;">
+                                                @bookItem.PartCount MP3 · @FmtDuration(bookItem.TotalDurationSec)
+                                                @if (bookItem.Status == "generating")
+                                                {
+                                                    <span class="badge bg-warning text-dark ms-1">генерируется…</span>
+                                                }
+                                            </div>
+                                        </div>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger py-0 px-2"
+                                                title="Удалить аудиокнигу"
+                                                @onclick="() => DeleteBookAsync(bookItem.Id)">
+                                            ✕
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Плеер выбранной книги + раскрывающийся синхронный текст -->
+        <div class="col-lg-8">
+            @if (SelectedBook == null)
             {
                 <div class="card shadow-sm border-0">
-                    <div class="card-body p-4 text-center">
-                        <div class="text-muted small mb-2">Режим «только на слух» — фраза @(CurrentIndex + 1) из @Sentences.Count</div>
-                        @if (PeekCurrent)
-                        {
-                            <div class="fs-5 fw-semibold my-3">@Sentences[CurrentIndex]</div>
-                            <div class="d-flex justify-content-center gap-2">
-                                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => PeekCurrent = false">
-                                    Скрыть обратно
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => OpenQuickAdd(CurrentIndex)">
-                                    + В карточки «Предложения»
-                                </button>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="py-3 text-muted">Слушайте внимательно…</div>
-                            <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => PeekCurrent = true">
-                                👁 Подсмотреть текущую фразу
-                            </button>
-                        }
-
-                        @if (QuickAddIndex == CurrentIndex)
-                        {
-                            <div class="text-start mt-3 pt-3 border-top">
-                                @RenderQuickAddForm()
-                            </div>
-                        }
+                    <div class="card-body p-5 text-center text-muted">
+                        Выберите аудиокнигу слева, чтобы слушать цельные MP3-блоки и при желании разворачивать синхронный текст.
                     </div>
                 </div>
             }
-            else if (ViewMode == TextViewMode.CurrentOnly)
+            else if (SelectedBook.Parts.Count == 0)
             {
                 <div class="card shadow-sm border-0">
-                    <div class="card-body p-4">
-                        <div class="d-flex justify-content-between align-items-start gap-2">
-                            <div class="fs-5 fw-semibold">@Sentences[CurrentIndex]</div>
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-primary flex-shrink-0"
-                                    title="Добавить в тренажёр предложений"
-                                    @onclick="() => OpenQuickAdd(CurrentIndex)">
-                                + В карточки
-                            </button>
-                        </div>
-                        @if (QuickAddIndex == CurrentIndex)
-                        {
-                            <div class="mt-3 pt-3 border-top">
-                                @RenderQuickAddForm()
-                            </div>
-                        }
+                    <div class="card-body p-4 text-center text-muted">
+                        Для книги «@SelectedBook.Title» пока ещё собирается первый MP3-блок… Нажмите «Обновить» чуть позже.
                     </div>
                 </div>
             }
             else
             {
-                <div class="card shadow-sm border-0">
-                    <div class="list-group list-group-flush">
-                        @for (var i = 0; i < Sentences.Count; i++)
-                        {
-                            var idx = i;
-                            var isCurrent = idx == CurrentIndex;
-                            <div class="list-group-item px-3 py-2 @(isCurrent ? "bg-primary bg-opacity-10 border-start border-4 border-primary" : "")">
-                                <div class="d-flex justify-content-between align-items-start gap-2">
-                                    <div class="flex-grow-1" style="cursor: pointer;" @onclick="() => PlaySentenceAt(idx)">
-                                        <span class="badge @(isCurrent ? "bg-primary" : "bg-light text-secondary border") me-2">@(idx + 1)</span>
-                                        <span class="@(isCurrent ? "fw-semibold" : "")">@Sentences[idx]</span>
-                                    </div>
-                                    <div class="d-flex gap-1 flex-shrink-0">
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-secondary"
-                                                disabled="@(Engine == TtsEngine.LocalQwen && !LocalHealth.Loaded)"
-                                                title="Прослушать эту фразу"
-                                                @onclick="() => PlaySentenceAt(idx)">
-                                            ▶
-                                        </button>
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-primary"
-                                                title="Добавить в тренажёр предложений"
-                                                @onclick="() => OpenQuickAdd(idx)">
-                                            +
-                                        </button>
-                                    </div>
+                var part = SelectedBook.Parts[Math.Clamp(SelectedPartIdx, 0, SelectedBook.Parts.Count - 1)];
+                var audioUrl = PartAudioUrl(SelectedBook.Id, part.Filename, download: false);
+                var dlUrl = PartAudioUrl(SelectedBook.Id, part.Filename, download: true);
+
+                <div class="card shadow-sm border-0 mb-3">
+                    <div class="card-body p-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <div>
+                                <h5 class="mb-0">@SelectedBook.Title</h5>
+                                <div class="small text-muted">
+                                    Всего: @SelectedBook.Parts.Count MP3 · @FmtDuration(SelectedBook.Parts.Sum(p => p.DurationSec))
                                 </div>
-                                @if (QuickAddIndex == idx)
+                            </div>
+                            <a class="btn btn-sm btn-outline-success" href="@dlUrl" download>
+                                ⬇ Скачать @part.Filename
+                            </a>
+                        </div>
+
+                        <!-- Список цельных MP3-блоков -->
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            @for (var pi = 0; pi < SelectedBook.Parts.Count; pi++)
+                            {
+                                var partIndex = pi;
+                                var p = SelectedBook.Parts[pi];
+                                <button type="button"
+                                        class="btn btn-sm @(partIndex == SelectedPartIdx ? "btn-dark" : "btn-outline-secondary")"
+                                        @onclick="() => SelectPartAsync(partIndex, autoPlay: false)">
+                                    Часть @p.Index <span class="opacity-75 ms-1">(@FmtDuration(p.DurationSec))</span>
+                                </button>
+                            }
+                        </div>
+
+                        <!-- Цельный MP3 плеер -->
+                        <audio id="audiobook-audio"
+                               @key="@($"{SelectedBook.Id}_{part.Filename}")"
+                               controls
+                               preload="metadata"
+                               class="w-100 mb-2"
+                               src="@audioUrl"></audio>
+
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="d-flex flex-wrap align-items-center gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => SkipBookAsync(-5)">
+                                    ↺ -5 с
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary me-2" @onclick="() => SkipBookAsync(10)">
+                                    ↻ +10 с
+                                </button>
+
+                                <span class="small text-muted me-1">Скорость:</span>
+                                @foreach (var r in new[] { 0.75, 0.85, 1.0, 1.15, 1.3 })
                                 {
-                                    <div class="mt-2 pt-2 border-top">
-                                        @RenderQuickAddForm()
+                                    var rr = r;
+                                    <button type="button"
+                                            class="btn btn-sm py-0 px-2 @(Math.Abs(BookRate - rr) < 0.01 ? "btn-dark" : "btn-outline-secondary")"
+                                            @onclick="() => SetBookRateAsync(rr)">
+                                        @rr.ToString("0.##")×
+                                    </button>
+                                }
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="checkbox" id="autoNextPartCheck" @bind="AutoNextPart" />
+                                    <label class="form-check-label small" for="autoNextPartCheck">Автопереход</label>
+                                </div>
+
+                                <button type="button"
+                                        class="btn btn-sm @(ShowBookTranscript ? "btn-primary" : "btn-outline-primary")"
+                                        @onclick="ToggleBookTranscriptAsync">
+                                    @(ShowBookTranscript ? "🙈 Скрыть текст" : $"📄 Развернуть текст ({part.Segments.Count})")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (ShowBookTranscript)
+                {
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <span class="small fw-semibold text-secondary">
+                                    Текст части @part.Index (клик по фразе перематывает MP3)
+                                </span>
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="checkbox" id="autoScrollCheck"
+                                           @bind="BookAutoScroll" @bind:after="UpdateBookPlayerOptionsAsync" />
+                                    <label class="form-check-label small" for="autoScrollCheck">Автопрокрутка</label>
+                                </div>
+                            </div>
+
+                            <div class="list-group list-group-flush" style="max-height: 520px; overflow-y: auto;">
+                                @for (var si = 0; si < part.Segments.Count; si++)
+                                {
+                                    var segIdx = si;
+                                    var seg = part.Segments[si];
+                                    var isActive = segIdx == ActiveBookSegmentIndex;
+                                    <div id="book-seg-@segIdx"
+                                         class="list-group-item px-2 py-2 @(isActive ? "bg-primary bg-opacity-10 border-start border-4 border-primary" : "")">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <div class="flex-grow-1" style="cursor: pointer;" @onclick="() => SeekToSegmentAsync(seg.StartSec)">
+                                                <div class="d-flex align-items-center flex-wrap gap-1 mb-1">
+                                                    <span class="text-muted font-monospace" style="font-size: 0.72rem;">@FmtDuration(seg.StartSec)</span>
+                                                    <span class="badge @RoleBadgeClass(seg.Role)" style="font-size: 0.7rem;">@seg.Role</span>
+                                                    @if (!string.IsNullOrWhiteSpace(seg.Emotion))
+                                                    {
+                                                        <span class="badge bg-light text-secondary border" style="font-size: 0.68rem;">@seg.Emotion</span>
+                                                    }
+                                                </div>
+                                                <div class="@(isActive ? "fw-semibold" : "")">@seg.Text</div>
+                                            </div>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-primary flex-shrink-0"
+                                                    title="Добавить эту фразу в тренажёр «Предложения A1»"
+                                                    @onclick="() => OpenQuickAdd(segIdx, seg.Text, SelectedBook.Title)">
+                                                +
+                                            </button>
+                                        </div>
+
+                                        @if (QuickAddIndex == segIdx)
+                                        {
+                                            <div class="mt-2 pt-2 border-top">
+                                                @RenderQuickAddForm()
+                                            </div>
+                                        }
                                     </div>
                                 }
                             </div>
-                        }
+                        </div>
                     </div>
-                </div>
+                }
             }
-        }
-    </div>
-
-    <!-- Правая колонка: сохранённые тексты -->
-    <div class="col-lg-4">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-3">
-                <h6 class="card-title fw-semibold mb-2">Сохранённые тексты (@SavedTexts.Count)</h6>
-                @if (SavedTexts.Count == 0)
-                {
-                    <div class="text-muted small">
-                        Пока пусто. Вставьте текст слева и нажмите «Сохранить в список», чтобы возвращаться к нему позже.
-                    </div>
-                }
-                else
-                {
-                    <div class="list-group list-group-flush">
-                        @foreach (var item in SavedTexts)
-                        {
-                            var saved = item;
-                            <div class="list-group-item px-0 py-2">
-                                <div class="d-flex justify-content-between align-items-start gap-2">
-                                    <div class="min-w-0 flex-grow-1" style="cursor: pointer;" @onclick="() => LoadSavedText(saved)">
-                                        <div class="fw-semibold small text-truncate">@saved.Title</div>
-                                        <div class="text-muted" style="font-size: 0.75rem;">
-                                            @saved.SentenceCount фраз · @saved.SavedAt.ToLocalTime().ToString("dd.MM HH:mm")
-                                        </div>
-                                    </div>
-                                    <button type="button"
-                                            class="btn btn-sm btn-outline-danger py-0 px-2"
-                                            title="Удалить"
-                                            @onclick="() => DeleteSavedText(saved.Id)">
-                                        ✕
-                                    </button>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                }
-            </div>
         </div>
     </div>
-</div>
+}
+else
+{
+    <!-- Запасная вкладка: быстрый бесплатный браузерный TTS (работает без ПК / с телефона) -->
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body p-3">
+            <h6 class="card-title fw-semibold mb-2">Быстрое аудирование в браузере (Web Speech API)</h6>
+            <textarea class="form-control mb-2" rows="5" placeholder="Вставьте немецкий текст…"
+                      @bind="BrowserRawText" @bind:event="oninput"></textarea>
+            <div class="row g-2 align-items-end mb-2">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold mb-1">Голос браузера</label>
+                    <select class="form-select form-select-sm" @bind="SelectedVoiceUri">
+                        @if (Voices.Count == 0)
+                        {
+                            <option value="">По умолчанию (de-DE)</option>
+                        }
+                        else
+                        {
+                            @foreach (var v in Voices)
+                            {
+                                <option value="@v.Uri">@(v.IsNatural ? "★ " : "")@v.Name (@v.Lang)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1">Скорость: @BrowserRate.ToString("0.##")×</label>
+                    <input type="range" class="form-range" min="0.7" max="1.3" step="0.05" @bind="BrowserRate" />
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    @if (!BrowserPlaying)
+                    {
+                        <button type="button" class="btn btn-sm btn-primary flex-grow-1"
+                                disabled="@string.IsNullOrWhiteSpace(BrowserRawText)"
+                                @onclick="StartBrowserPlayAsync">
+                            ▶ Слушать
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-sm btn-danger flex-grow-1" @onclick="StopBrowserPlayAsync">
+                            ⏹ Стоп (@(BrowserIdx + 1)/@BrowserSentences.Count)
+                        </button>
+                    }
+                </div>
+            </div>
+            @if (BrowserSentences.Count > 0)
+            {
+                <div class="border rounded p-2 bg-light small">
+                    <strong>Сейчас читает:</strong> @BrowserSentences[Math.Clamp(BrowserIdx, 0, BrowserSentences.Count - 1)]
+                </div>
+            }
+        </div>
+    </div>
+}
 
 @code {
-    private enum TtsEngine { LocalQwen, Browser }
-    private enum TextViewMode { Hidden, CurrentOnly, Full }
+    private enum TtsTab { CreateBook, Library, BrowserQuick }
 
     public sealed class VoiceInfo
     {
@@ -572,77 +576,114 @@
         public List<string> AvailableModels { get; set; } = new();
         public string Device { get; set; } = string.Empty;
         public string Gpu { get; set; } = string.Empty;
+        public bool Ffmpeg { get; set; }
         public List<string> Speakers { get; set; } = new();
         public List<string> Languages { get; set; } = new();
     }
 
-    private sealed class SavedListeningText
+    public sealed class ScriptSegmentDto
     {
-        public Guid Id { get; set; } = Guid.NewGuid();
-        public string Title { get; set; } = string.Empty;
+        public string Role { get; set; } = "Erzähler";
+        public string Emotion { get; set; } = string.Empty;
         public string Text { get; set; } = string.Empty;
-        public int SentenceCount { get; set; }
-        public DateTime SavedAt { get; set; } = DateTime.UtcNow;
     }
 
-    private sealed class TtsPrefs
+    public sealed class CastConfigDto
     {
-        public string Engine { get; set; } = "local";
-        public string VoiceUri { get; set; } = string.Empty;
-        public string LocalServerUrl { get; set; } = "http://127.0.0.1:8765";
-        public string QwenSpeaker { get; set; } = "Ryan";
-        public string QwenInstruct { get; set; } = "Speak naturally and clearly like a calm German audiobook narrator.";
-        public string LocalModel { get; set; } = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice";
-        public double Rate { get; set; } = 1.0;
-        public int GapMs { get; set; } = 400;
+        public string Voice { get; set; } = "ryan";
+        public string Instruct { get; set; } = string.Empty;
     }
 
-    private const string TextsStorageKey = "deutschcards_tts_texts_v1";
-    private const string PrefsStorageKey = "deutschcards_tts_prefs_v2";
-    private const string DraftStorageKey = "deutschcards_tts_draft_v1";
-
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    public sealed class AudiobookJobDto
     {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = true
-    };
+        public string JobId { get; set; } = string.Empty;
+        public string BookId { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public int DoneSegments { get; set; }
+        public int TotalSegments { get; set; }
+        public int CurrentPart { get; set; }
+        public int PartsReady { get; set; }
+        public double ElapsedSec { get; set; }
+        public double EtaSec { get; set; }
+        public string? Error { get; set; }
+    }
+
+    public sealed class AudiobookSummaryDto
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string CreatedAt { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public double TotalDurationSec { get; set; }
+        public int PartCount { get; set; }
+    }
+
+    public sealed class AudiobookDetailDto
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public List<AudiobookPartDto> Parts { get; set; } = new();
+    }
+
+    public sealed class AudiobookPartDto
+    {
+        public int Index { get; set; }
+        public string Filename { get; set; } = string.Empty;
+        public double DurationSec { get; set; }
+        public List<TimelineSegmentDto> Segments { get; set; } = new();
+    }
+
+    public sealed class TimelineSegmentDto
+    {
+        public double StartSec { get; set; }
+        public double EndSec { get; set; }
+        public string Role { get; set; } = string.Empty;
+        public string Emotion { get; set; } = string.Empty;
+        public string Text { get; set; } = string.Empty;
+    }
+
+    private sealed class RoleCountItem
+    {
+        public string Role { get; set; } = string.Empty;
+        public int Count { get; set; }
+    }
 
     private DotNetObjectReference<Tts>? _dotNetRef;
     private System.Threading.Timer? _healthPollTimer;
+    private System.Threading.Timer? _jobPollTimer;
+    private bool _needAttachPlayer;
+    private bool _autoPlayOnAttach;
 
-    private TtsEngine Engine { get; set; } = TtsEngine.LocalQwen;
+    private TtsTab ActiveTab { get; set; } = TtsTab.CreateBook;
     private string LocalServerUrl { get; set; } = "http://127.0.0.1:8765";
     private LocalHealthInfo LocalHealth { get; set; } = new();
     private string SelectedLocalModel { get; set; } = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice";
-    private string SelectedQwenSpeaker { get; set; } = "Ryan";
-    private string QwenInstruct { get; set; } = "Speak naturally and clearly like a calm German audiobook narrator.";
 
-    private string CurrentTitle { get; set; } = string.Empty;
-    private string RawText { get; set; } = string.Empty;
-    private bool ShowEditor { get; set; } = true;
-    private List<string> Sentences { get; set; } = new();
-    private int CurrentIndex { get; set; }
-    private bool IsPlaying { get; set; }
-    private bool IsSynthesizing { get; set; }
-    private bool IsPaused { get; set; }
-    private bool LoopSingleSentence { get; set; }
-    private TextViewMode ViewMode { get; set; } = TextViewMode.Full;
-    private bool PeekCurrent { get; set; }
-    private string? SpeechError { get; set; }
-    private string? SaveMessage { get; set; }
+    // Создание аудиокниги
+    private string BookTitle { get; set; } = string.Empty;
+    private string ScriptRaw { get; set; } = string.Empty;
+    private List<ScriptSegmentDto> ParsedSegments { get; set; } = new();
+    private List<RoleCountItem> RoleCounts { get; set; } = new();
+    private Dictionary<string, CastConfigDto> CastMap { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    private int TargetPartMinutes { get; set; } = 10;
+    private int PauseSwitchSpeakerMs { get; set; } = 500;
+    private string? CreateError { get; set; }
+    private bool PromptCopied { get; set; }
+    private AudiobookJobDto? ActiveJob { get; set; }
 
-    private bool IsExporting { get; set; }
-    private int ExportDone { get; set; }
-    private int ExportTotal { get; set; }
+    // Библиотека и плеер аудиокниг
+    private List<AudiobookSummaryDto> Books { get; set; } = new();
+    private AudiobookDetailDto? SelectedBook { get; set; }
+    private int SelectedPartIdx { get; set; }
+    private double BookRate { get; set; } = 1.0;
+    private bool AutoNextPart { get; set; } = true;
+    private bool ShowBookTranscript { get; set; }
+    private bool BookAutoScroll { get; set; } = true;
+    private int ActiveBookSegmentIndex { get; set; } = -1;
 
-    private List<VoiceInfo> Voices { get; set; } = new();
-    private string SelectedVoiceUri { get; set; } = string.Empty;
-    private double Rate { get; set; } = 1.0;
-    private int GapMs { get; set; } = 400;
-
-    private List<SavedListeningText> SavedTexts { get; set; } = new();
-
-    // Быстрое добавление фразы в тренажёр «Предложения»
+    // Быстрое добавление фразы в тренажёр «Предложения A1»
     private int? QuickAddIndex { get; set; }
     private string QuickDe { get; set; } = string.Empty;
     private string QuickRu { get; set; } = string.Empty;
@@ -650,7 +691,23 @@
     private string? QuickStatus { get; set; }
     private bool QuickIsError { get; set; }
 
-    private bool HasNaturalVoice => Voices.Any(v => v.IsNatural);
+    // Запасной браузерный TTS
+    private List<VoiceInfo> Voices { get; set; } = new();
+    private string SelectedVoiceUri { get; set; } = string.Empty;
+    private string BrowserRawText { get; set; } = string.Empty;
+    private List<string> BrowserSentences { get; set; } = new();
+    private int BrowserIdx { get; set; }
+    private bool BrowserPlaying { get; set; }
+    private double BrowserRate { get; set; } = 0.95;
+
+    private static readonly string[] DefaultSpeakers =
+        ["ryan", "serena", "aiden", "vivian", "dylan", "ono_anna", "eric", "sohee", "uncle_fu"];
+
+    private List<string> AvailableQwenSpeakers =>
+        LocalHealth.Speakers.Count > 0 ? LocalHealth.Speakers : DefaultSpeakers.ToList();
+
+    private int EstimatedMinutes => Math.Max(1, (int)Math.Round(ParsedSegments.Sum(s => s.Text.Length) / 900.0));
+    private int EstimatedPartsCount => TargetPartMinutes <= 0 ? 1 : Math.Max(1, (int)Math.Ceiling(EstimatedMinutes / (double)TargetPartMinutes));
 
     private static string ShortModelName(string id)
     {
@@ -659,35 +716,101 @@
         return idx >= 0 ? id[(idx + 1)..] : id;
     }
 
+    private static string SpeakerLabel(string sp) => sp.ToLowerInvariant() switch
+    {
+        "ryan" => "ryan (муж.)",
+        "aiden" => "aiden (муж.)",
+        "dylan" => "dylan (муж.)",
+        "eric" => "eric (муж.)",
+        "uncle_fu" => "uncle_fu (муж., глуб.)",
+        "serena" => "serena (жен.)",
+        "vivian" => "vivian (жен.)",
+        "ono_anna" => "ono_anna (жен.)",
+        "sohee" => "sohee (жен.)",
+        _ => sp
+    };
+
+    private static string FmtDuration(double seconds)
+    {
+        var t = TimeSpan.FromSeconds(Math.Max(0, seconds));
+        return t.TotalHours >= 1
+            ? $"{(int)t.TotalHours}:{(int)t.Minutes:00}:{(int)t.Seconds:00}"
+            : $"{(int)t.TotalMinutes:00}:{(int)t.Seconds:00}";
+    }
+
+    private static readonly string[] RoleColors =
+    [
+        "bg-secondary", "bg-primary", "bg-success", "bg-info text-dark", "bg-warning text-dark", "bg-danger", "bg-dark"
+    ];
+
+    private string RoleBadgeClass(string role)
+    {
+        if (role.Equals("Erzähler", StringComparison.OrdinalIgnoreCase) || role.Equals("Диктор", StringComparison.OrdinalIgnoreCase))
+            return "bg-secondary";
+        var hash = Math.Abs(StringComparer.OrdinalIgnoreCase.GetHashCode(role));
+        return RoleColors[1 + (hash % (RoleColors.Length - 1))];
+    }
+
+    private string PartAudioUrl(string bookId, string filename, bool download)
+    {
+        var baseUrl = LocalServerUrl.TrimEnd('/');
+        var url = $"{baseUrl}/audiobooks/{Uri.EscapeDataString(bookId)}/parts/{Uri.EscapeDataString(filename)}";
+        return download ? url + "?download=1" : url;
+    }
+
     protected override async Task OnInitializedAsync()
     {
         await Flashcards.InitAsync();
-        await LoadLocalStateAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender) return;
-
-        try
+        if (firstRender)
         {
-            _dotNetRef = DotNetObjectReference.Create(this);
-            var list = await JS.InvokeAsync<List<VoiceInfo>>("deutschTts.register", _dotNetRef);
-            ApplyVoices(list);
-        }
-        catch { }
+            try
+            {
+                _dotNetRef = DotNetObjectReference.Create(this);
+                var list = await JS.InvokeAsync<List<VoiceInfo>>("deutschTts.register", _dotNetRef);
+                Voices = list ?? new();
+                if (Voices.Count > 0) SelectedVoiceUri = Voices[0].Uri;
+            }
+            catch { }
 
-        await CheckLocalServerAsync();
-        StateHasChanged();
+            await RefreshServerAndLibraryAsync();
+            StateHasChanged();
+            return;
+        }
+
+        if (_needAttachPlayer && SelectedBook != null && SelectedBook.Parts.Count > 0 && _dotNetRef != null)
+        {
+            _needAttachPlayer = false;
+            var autoPlay = _autoPlayOnAttach;
+            _autoPlayOnAttach = false;
+            var part = SelectedBook.Parts[Math.Clamp(SelectedPartIdx, 0, SelectedBook.Parts.Count - 1)];
+            try
+            {
+                await JS.InvokeVoidAsync("deutschTts.attachBookPlayer",
+                    _dotNetRef, "audiobook-audio", part.Segments, BookRate, BookAutoScroll, autoPlay);
+            }
+            catch { }
+        }
     }
 
-    private void ApplyVoices(List<VoiceInfo>? list)
+    private async Task SwitchTabAsync(TtsTab tab)
     {
-        Voices = list ?? new();
-        if (Voices.Count > 0 && (string.IsNullOrWhiteSpace(SelectedVoiceUri) || !Voices.Any(v => v.Uri == SelectedVoiceUri)))
+        ActiveTab = tab;
+        if (tab == TtsTab.Library)
         {
-            SelectedVoiceUri = Voices[0].Uri;
+            await RefreshLibraryAsync();
+            if (SelectedBook != null && SelectedBook.Parts.Count > 0)
+                _needAttachPlayer = true;
         }
+    }
+
+    private async Task RefreshServerAndLibraryAsync()
+    {
+        await CheckLocalServerAsync();
+        await RefreshLibraryAsync();
     }
 
     private async Task CheckLocalServerAsync()
@@ -700,8 +823,6 @@
                 LocalHealth = info;
                 if (!string.IsNullOrWhiteSpace(info.Model))
                     SelectedLocalModel = info.Model;
-                if (info.Speakers.Count > 0 && !info.Speakers.Contains(SelectedQwenSpeaker, StringComparer.OrdinalIgnoreCase))
-                    SelectedQwenSpeaker = info.Speakers.FirstOrDefault(s => s.Equals("Ryan", StringComparison.OrdinalIgnoreCase)) ?? info.Speakers[0];
             }
         }
         catch
@@ -709,14 +830,23 @@
             LocalHealth = new LocalHealthInfo { Status = "offline" };
         }
 
-        if (LocalHealth.Loading)
+        if (LocalHealth.Loading) StartHealthPolling();
+        else StopHealthPolling();
+    }
+
+    private async Task RefreshLibraryAsync()
+    {
+        try
         {
-            StartHealthPolling();
+            var list = await JS.InvokeAsync<List<AudiobookSummaryDto>>("deutschTts.listAudiobooks", LocalServerUrl);
+            Books = list ?? new();
+            if (SelectedBook != null)
+            {
+                var updated = await JS.InvokeAsync<AudiobookDetailDto?>("deutschTts.getAudiobook", LocalServerUrl, SelectedBook.Id);
+                if (updated != null) SelectedBook = updated;
+            }
         }
-        else
-        {
-            StopHealthPolling();
-        }
+        catch { }
     }
 
     private void StartHealthPolling()
@@ -742,9 +872,7 @@
     {
         var next = e.Value?.ToString();
         if (string.IsNullOrWhiteSpace(next) || next == SelectedLocalModel) return;
-        await StopPlayback();
         SelectedLocalModel = next;
-        await SavePrefsAsync();
         try
         {
             var info = await JS.InvokeAsync<LocalHealthInfo>("deutschTts.switchLocalModel", LocalServerUrl, next);
@@ -754,454 +882,325 @@
         catch { }
     }
 
-    private async Task OnServerUrlChangedAsync()
-    {
-        await SavePrefsAsync();
-        await CheckLocalServerAsync();
-    }
+    // --- Парсинг многоголосого сценария ---
+    private static readonly Regex BracketRoleRx = new(@"^\[\s*([^|\]]+?)(?:\s*\|\s*([^\]]+))?\s*\]\s*(.*)$", RegexOptions.Compiled);
+    private static readonly Regex ColonRoleRx = new(@"^([A-ZÄÖÜА-ЯЁ][A-Za-zÄÖÜäöüßА-Яа-яЁё0-9 _-]{1,24})\s*:\s+(.+)$", RegexOptions.Compiled);
 
-    private async Task SetEngineAsync(TtsEngine engine)
+    private void OnScriptChanged()
     {
-        if (Engine == engine) return;
-        await StopPlayback();
-        SpeechError = null;
-        Engine = engine;
-        await SavePrefsAsync();
-        if (engine == TtsEngine.LocalQwen)
+        CreateError = null;
+        ParsedSegments = ParseScript(ScriptRaw);
+        RoleCounts = ParsedSegments
+            .GroupBy(s => s.Role, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new RoleCountItem { Role = g.First().Role, Count = g.Count() })
+            .OrderByDescending(x => x.Role.Equals("Erzähler", StringComparison.OrdinalIgnoreCase) ? int.MaxValue : x.Count)
+            .ToList();
+
+        foreach (var rc in RoleCounts)
         {
-            await CheckLocalServerAsync();
+            GetOrCreateCast(rc.Role);
         }
     }
 
-    [JSInvokable]
-    public void OnVoicesUpdated(List<VoiceInfo> list)
+    private CastConfigDto GetOrCreateCast(string role)
     {
-        ApplyVoices(list);
-        InvokeAsync(StateHasChanged);
-    }
+        if (CastMap.TryGetValue(role, out var existing))
+            return existing;
 
-    [JSInvokable]
-    public void OnLocalAudioReady(int idx)
-    {
-        if (idx == CurrentIndex)
+        var speakers = AvailableQwenSpeakers;
+        string picked;
+        string defaultInstruct = string.Empty;
+
+        if (role.Equals("Erzähler", StringComparison.OrdinalIgnoreCase) || role.Equals("Диктор", StringComparison.OrdinalIgnoreCase))
         {
-            IsSynthesizing = false;
-            InvokeAsync(StateHasChanged);
-            // Пока играет текущая фраза, фоново предзагружаем следующую (бесшовное чтение!)
-            PrefetchNextSentence();
-        }
-    }
-
-    [JSInvokable]
-    public async Task OnSentenceFinished(int finishedIndex)
-    {
-        if (!IsPlaying || IsPaused || finishedIndex != CurrentIndex) return;
-
-        if (LoopSingleSentence)
-        {
-            await SpeakCurrentInternalAsync();
-            return;
-        }
-
-        if (CurrentIndex + 1 < Sentences.Count)
-        {
-            CurrentIndex++;
-            PeekCurrent = false;
-            StateHasChanged();
-            await SpeakCurrentInternalAsync();
+            picked = speakers.FirstOrDefault(s => s.Equals("ryan", StringComparison.OrdinalIgnoreCase)) ?? speakers[0];
+            defaultInstruct = "Calm, clear German audiobook narrator.";
         }
         else
         {
-            IsPlaying = false;
-            IsSynthesizing = false;
-            IsPaused = false;
-            StateHasChanged();
+            // Пытаемся угадать женское имя по окончанию (a / e / i) для приятного авто-кастинга
+            var lower = role.Trim().ToLowerInvariant();
+            var likelyFemale = lower.EndsWith('a') || lower.EndsWith('e') || lower.Contains("frau") || lower.Contains("mutter") || lower.Contains("mädchen");
+            var preferredPool = likelyFemale
+                ? new[] { "serena", "vivian", "ono_anna", "sohee" }
+                : new[] { "aiden", "dylan", "eric", "uncle_fu", "ryan" };
+
+            var usedVoices = CastMap.Values.Select(v => v.Voice).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            picked = preferredPool.FirstOrDefault(p => speakers.Contains(p, StringComparer.OrdinalIgnoreCase) && !usedVoices.Contains(p))
+                     ?? speakers.FirstOrDefault(s => !usedVoices.Contains(s))
+                     ?? speakers[CastMap.Count % speakers.Count];
         }
+
+        var cfg = new CastConfigDto { Voice = picked, Instruct = defaultInstruct };
+        CastMap[role] = cfg;
+        return cfg;
     }
 
-    [JSInvokable]
-    public void OnSpeechError(string err)
+    private static List<ScriptSegmentDto> ParseScript(string raw)
     {
-        IsPlaying = false;
-        IsSynthesizing = false;
-        IsPaused = false;
-        SpeechError = $"Ошибка озвучки: {err}";
-        InvokeAsync(StateHasChanged);
-    }
+        var result = new List<ScriptSegmentDto>();
+        if (string.IsNullOrWhiteSpace(raw)) return result;
 
-    [JSInvokable]
-    public void OnExportProgress(int done, int total)
-    {
-        ExportDone = done;
-        ExportTotal = total;
-        InvokeAsync(StateHasChanged);
-    }
+        var currentRole = "Erzähler";
+        var currentEmotion = string.Empty;
 
-    [JSInvokable]
-    public void OnExportError(string err)
-    {
-        IsExporting = false;
-        SpeechError = $"Ошибка экспорта WAV: {err}";
-        InvokeAsync(StateHasChanged);
-    }
-
-    private void PrefetchNextSentence()
-    {
-        if (Engine != TtsEngine.LocalQwen || !LocalHealth.Loaded || LoopSingleSentence) return;
-        var nextIdx = CurrentIndex + 1;
-        if (nextIdx >= Sentences.Count) return;
-        try
+        var lines = raw.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var rawLine in lines)
         {
-            _ = JS.InvokeVoidAsync("deutschTts.prefetchLocal",
-                LocalServerUrl, Sentences[nextIdx], SelectedQwenSpeaker, QwenInstruct, SelectedLocalModel);
-        }
-        catch { }
-    }
+            var line = rawLine.Trim();
+            if (string.IsNullOrWhiteSpace(line)) continue;
 
-    private async Task ExportChapterWavAsync()
-    {
-        if (Sentences.Count == 0 || !LocalHealth.Loaded || _dotNetRef == null) return;
-        SpeechError = null;
-        IsExporting = true;
-        ExportDone = 0;
-        ExportTotal = Sentences.Count;
-        StateHasChanged();
+            var role = currentRole;
+            var emotion = currentEmotion;
+            var content = line;
 
-        var safeName = Regex.Replace(string.IsNullOrWhiteSpace(CurrentTitle) ? "deutsch_chapter" : CurrentTitle.Trim(), @"[^\p{L}\p{N}_-]+", "_");
-        if (string.IsNullOrWhiteSpace(safeName)) safeName = "deutsch_chapter";
-
-        try
-        {
-            await JS.InvokeAsync<bool>("deutschTts.exportLocalChapter",
-                _dotNetRef, LocalServerUrl, Sentences, SelectedQwenSpeaker, QwenInstruct, SelectedLocalModel, GapMs, safeName + ".wav");
-        }
-        catch (Exception ex)
-        {
-            SpeechError = ex.Message;
-        }
-        finally
-        {
-            IsExporting = false;
-            StateHasChanged();
-        }
-    }
-
-    private async Task CancelExportAsync()
-    {
-        try { await JS.InvokeVoidAsync("deutschTts.cancelExport"); } catch { }
-        IsExporting = false;
-    }
-
-    private async Task LoadLocalStateAsync()
-    {
-        try
-        {
-            var prefsJson = await JS.InvokeAsync<string?>("localStorage.getItem", PrefsStorageKey);
-            if (!string.IsNullOrWhiteSpace(prefsJson))
+            var mBracket = BracketRoleRx.Match(line);
+            if (mBracket.Success)
             {
-                var p = JsonSerializer.Deserialize<TtsPrefs>(prefsJson, JsonOptions);
-                if (p != null)
-                {
-                    Engine = p.Engine == "browser" ? TtsEngine.Browser : TtsEngine.LocalQwen;
-                    SelectedVoiceUri = p.VoiceUri ?? string.Empty;
-                    if (!string.IsNullOrWhiteSpace(p.LocalServerUrl)) LocalServerUrl = p.LocalServerUrl;
-                    if (!string.IsNullOrWhiteSpace(p.QwenSpeaker)) SelectedQwenSpeaker = p.QwenSpeaker;
-                    if (p.QwenInstruct != null) QwenInstruct = p.QwenInstruct;
-                    if (!string.IsNullOrWhiteSpace(p.LocalModel)) SelectedLocalModel = p.LocalModel;
-                    Rate = Math.Clamp(p.Rate, 0.5, 2.0);
-                    GapMs = Math.Clamp(p.GapMs, 0, 10000);
-                }
-            }
-
-            var textsJson = await JS.InvokeAsync<string?>("localStorage.getItem", TextsStorageKey);
-            if (!string.IsNullOrWhiteSpace(textsJson))
-            {
-                var loaded = JsonSerializer.Deserialize<List<SavedListeningText>>(textsJson, JsonOptions);
-                if (loaded != null) SavedTexts = loaded;
-            }
-
-            var draftJson = await JS.InvokeAsync<string?>("localStorage.getItem", DraftStorageKey);
-            if (!string.IsNullOrWhiteSpace(draftJson))
-            {
-                var d = JsonSerializer.Deserialize<SavedListeningText>(draftJson, JsonOptions);
-                if (d != null && !string.IsNullOrWhiteSpace(d.Text))
-                {
-                    CurrentTitle = d.Title;
-                    RawText = d.Text;
-                    Sentences = SplitIntoSentences(RawText);
-                    ShowEditor = Sentences.Count == 0;
-                }
-            }
-        }
-        catch { }
-    }
-
-    private async Task SavePrefsAsync()
-    {
-        try
-        {
-            var p = new TtsPrefs
-            {
-                Engine = Engine == TtsEngine.Browser ? "browser" : "local",
-                VoiceUri = SelectedVoiceUri,
-                LocalServerUrl = LocalServerUrl,
-                QwenSpeaker = SelectedQwenSpeaker,
-                QwenInstruct = QwenInstruct,
-                LocalModel = SelectedLocalModel,
-                Rate = Rate,
-                GapMs = GapMs
-            };
-            await JS.InvokeVoidAsync("localStorage.setItem", PrefsStorageKey, JsonSerializer.Serialize(p, JsonOptions));
-        }
-        catch { }
-    }
-
-    private async Task SaveDraftAsync()
-    {
-        try
-        {
-            var d = new SavedListeningText { Title = CurrentTitle, Text = RawText, SentenceCount = Sentences.Count };
-            await JS.InvokeVoidAsync("localStorage.setItem", DraftStorageKey, JsonSerializer.Serialize(d, JsonOptions));
-        }
-        catch { }
-    }
-
-    private async Task PersistSavedTextsAsync()
-    {
-        try
-        {
-            await JS.InvokeVoidAsync("localStorage.setItem", TextsStorageKey, JsonSerializer.Serialize(SavedTexts, JsonOptions));
-        }
-        catch { }
-    }
-
-    private async Task SetRateAsync(double newRate)
-    {
-        Rate = newRate;
-        await SavePrefsAsync();
-        if (Engine == TtsEngine.LocalQwen)
-        {
-            try { await JS.InvokeVoidAsync("deutschTts.setLocalRate", Rate); } catch { }
-        }
-        else if (IsPlaying && !IsPaused)
-        {
-            await SpeakCurrentInternalAsync();
-        }
-    }
-
-    private void SetViewMode(TextViewMode mode)
-    {
-        ViewMode = mode;
-        PeekCurrent = false;
-    }
-
-    private async Task ApplyTextOnly()
-    {
-        await StopPlayback();
-        SaveMessage = null;
-        SpeechError = null;
-        QuickAddIndex = null;
-        Sentences = SplitIntoSentences(RawText);
-        CurrentIndex = 0;
-        PeekCurrent = false;
-        if (Sentences.Count > 0) ShowEditor = false;
-        await SaveDraftAsync();
-    }
-
-    private async Task ApplyAndPlay()
-    {
-        await ApplyTextOnly();
-        if (Sentences.Count > 0 && (Engine == TtsEngine.Browser || LocalHealth.Loaded))
-        {
-            await PlayFromCurrent();
-        }
-    }
-
-    private async Task SaveCurrentText()
-    {
-        if (string.IsNullOrWhiteSpace(RawText)) return;
-        var parsed = SplitIntoSentences(RawText);
-        if (parsed.Count == 0) return;
-
-        var title = string.IsNullOrWhiteSpace(CurrentTitle)
-            ? (parsed[0].Length > 42 ? parsed[0][..42] + "…" : parsed[0])
-            : CurrentTitle.Trim();
-
-        SavedTexts.RemoveAll(x => x.Title.Equals(title, StringComparison.OrdinalIgnoreCase));
-        SavedTexts.Insert(0, new SavedListeningText
-        {
-            Title = title,
-            Text = RawText.Trim(),
-            SentenceCount = parsed.Count,
-            SavedAt = DateTime.UtcNow
-        });
-
-        CurrentTitle = title;
-        Sentences = parsed;
-        await PersistSavedTextsAsync();
-        await SaveDraftAsync();
-        SaveMessage = $"Сохранено: «{title}» ({parsed.Count} фраз).";
-    }
-
-    private async Task LoadSavedText(SavedListeningText item)
-    {
-        await StopPlayback();
-        CurrentTitle = item.Title;
-        RawText = item.Text;
-        Sentences = SplitIntoSentences(RawText);
-        CurrentIndex = 0;
-        PeekCurrent = false;
-        ShowEditor = false;
-        QuickAddIndex = null;
-        SaveMessage = null;
-        await SaveDraftAsync();
-    }
-
-    private async Task DeleteSavedText(Guid id)
-    {
-        SavedTexts.RemoveAll(x => x.Id == id);
-        await PersistSavedTextsAsync();
-    }
-
-    private async Task ClearText()
-    {
-        await StopPlayback();
-        CurrentTitle = string.Empty;
-        RawText = string.Empty;
-        Sentences.Clear();
-        CurrentIndex = 0;
-        ShowEditor = true;
-        SaveMessage = null;
-        QuickAddIndex = null;
-        await SaveDraftAsync();
-    }
-
-    private async Task LoadSampleText()
-    {
-        CurrentTitle = "В веломастерской (B1)";
-        RawText =
-            "Guten Tag! Ich wollte mal fragen, ob Sie an meinem Fahrrad einen Powermeter nachrüsten können.\n" +
-            "Ich schätze, dafür müssten wahrscheinlich auch die vorderen Kettenblätter ausgetauscht werden.\n" +
-            "Momentan habe ich eine Shimano-Kurbel dran, aber ich bin mir nicht ganz sicher, ob die überhaupt kompatibel ist.\n" +
-            "Könnten Sie kurz einen Blick darauf werfen und mir sagen, was das ungefähr kosten würde und wie lange es dauert?";
-        await ApplyTextOnly();
-    }
-
-    private async Task PlayFromCurrent()
-    {
-        if (Sentences.Count == 0) return;
-        SpeechError = null;
-        CurrentIndex = Math.Clamp(CurrentIndex, 0, Sentences.Count - 1);
-        IsPlaying = true;
-        IsPaused = false;
-        await SpeakCurrentInternalAsync();
-    }
-
-    private async Task PlaySentenceAt(int index)
-    {
-        if (index < 0 || index >= Sentences.Count) return;
-        if (Engine == TtsEngine.LocalQwen && !LocalHealth.Loaded) return;
-        SpeechError = null;
-        CurrentIndex = index;
-        PeekCurrent = false;
-        IsPlaying = true;
-        IsPaused = false;
-        await SpeakCurrentInternalAsync();
-    }
-
-    private async Task RepeatCurrentSentence()
-    {
-        if (Sentences.Count == 0) return;
-        await PlaySentenceAt(CurrentIndex);
-    }
-
-    private async Task PrevSentence()
-    {
-        if (CurrentIndex <= 0) return;
-        CurrentIndex--;
-        PeekCurrent = false;
-        if (IsPlaying && !IsPaused) await SpeakCurrentInternalAsync();
-    }
-
-    private async Task NextSentence()
-    {
-        if (CurrentIndex >= Sentences.Count - 1) return;
-        CurrentIndex++;
-        PeekCurrent = false;
-        if (IsPlaying && !IsPaused) await SpeakCurrentInternalAsync();
-    }
-
-    private async Task PausePlayback()
-    {
-        if (!IsPlaying || IsPaused) return;
-        IsPaused = true;
-        try { await JS.InvokeVoidAsync("deutschTts.pause"); } catch { }
-    }
-
-    private async Task ResumePlayback()
-    {
-        if (!IsPlaying)
-        {
-            await PlayFromCurrent();
-            return;
-        }
-        IsPaused = false;
-        var resumed = false;
-        try { resumed = await JS.InvokeAsync<bool>("deutschTts.resume"); } catch { }
-        if (!resumed)
-        {
-            await SpeakCurrentInternalAsync();
-        }
-    }
-
-    private async Task StopPlayback()
-    {
-        IsPlaying = false;
-        IsSynthesizing = false;
-        IsPaused = false;
-        try { await JS.InvokeVoidAsync("deutschTts.stop"); } catch { }
-    }
-
-    private async Task SpeakCurrentInternalAsync()
-    {
-        if (_dotNetRef == null || Sentences.Count == 0) return;
-        var text = Sentences[CurrentIndex];
-        try
-        {
-            bool ok;
-            if (Engine == TtsEngine.LocalQwen)
-            {
-                IsSynthesizing = true;
-                StateHasChanged();
-                ok = await JS.InvokeAsync<bool>("deutschTts.speakLocalSentence",
-                    _dotNetRef, CurrentIndex, LocalServerUrl, text, SelectedQwenSpeaker, QwenInstruct, SelectedLocalModel, Rate, GapMs);
+                role = mBracket.Groups[1].Value.Trim();
+                emotion = mBracket.Groups[2].Success ? mBracket.Groups[2].Value.Trim() : string.Empty;
+                content = mBracket.Groups[3].Value.Trim();
+                currentRole = role;
+                currentEmotion = emotion;
+                if (string.IsNullOrWhiteSpace(content)) continue;
             }
             else
             {
-                IsSynthesizing = false;
-                ok = await JS.InvokeAsync<bool>("deutschTts.speakSentence",
-                    _dotNetRef, CurrentIndex, text, SelectedVoiceUri, Rate, GapMs);
+                var mColon = ColonRoleRx.Match(line);
+                if (mColon.Success)
+                {
+                    role = mColon.Groups[1].Value.Trim();
+                    emotion = string.Empty;
+                    content = mColon.Groups[2].Value.Trim();
+                    currentRole = role;
+                    currentEmotion = string.Empty;
+                }
             }
 
-            if (!ok)
+            foreach (var sent in SplitIntoSentences(content))
             {
-                IsPlaying = false;
-                IsSynthesizing = false;
-                IsPaused = false;
-                SpeechError = "Не удалось запустить озвучку.";
+                result.Add(new ScriptSegmentDto { Role = role, Emotion = emotion, Text = sent });
             }
+        }
+
+        return result;
+    }
+
+    private void LoadMultiSpeakerSample()
+    {
+        BookTitle = "Веломастерская в Берлине (Сцена 1)";
+        ScriptRaw =
+            "[Erzähler] Es war ein regnerischer Dienstagabend in Berlin. Jonas schob sein Rennrad in die kleine Werkstatt an der Ecke.\n" +
+            "[Mechaniker | müde, freundlich] N'Abend! Na, was fehlt dem guten Stück denn heute?\n" +
+            "[Jonas | etwas unsicher] Guten Abend! Ich wollte mal fragen, ob Sie an meinem Rad einen Powermeter nachrüsten können.\n" +
+            "[Erzähler] Der Mechaniker wischte sich die Hände an einem Lappen ab und kniete sich neben die Kurbel.\n" +
+            "[Mechaniker | nachdenklich] Hm, mal schauen. Du hast hier eine ältere Shimano-Kurbel dran. Dafür müssten wahrscheinlich auch die vorderen Kettenblätter ausgetauscht werden.\n" +
+            "[Lisa | fröhlich] Hey Jonas, wusste ich doch, dass ich dich hier finde! Hast du dich endlich entschieden?\n" +
+            "[Jonas | lachend] Na ja, wenn es nicht ein Vermögen kostet, dann ja. Was würde das ungefähr kosten und wie lange dauert es?";
+        OnScriptChanged();
+    }
+
+    private async Task CopySubtitlePromptAsync()
+    {
+        const string prompt =
+            "Преврати эти субтитры в заготовку для немецкой многоголосой аудиокниги (Hörspiel) уровня B1–B2.\n" +
+            "Правила:\n" +
+            "1. Добавь короткие связки от рассказчика [Erzähler], чтобы сцена была полностью понятна на слух без видео.\n" +
+            "2. Сохраняй живую разговорную немецкую речь героев (Perfekt, частицы halt, doch, mal, na ja, eigentlich).\n" +
+            "3. Каждую реплику оформляй строго в формате:\n" +
+            "   [Erzähler] Текст рассказчика.\n" +
+            "   [ИмяГероя | эмоция на англ. 1–2 слова] Реплика героя.\n" +
+            "4. ВАЖНО для озвучки: все числа, даты, суммы и сокращения пиши полностью словами по-немецки (например, вместо \"15 €\" пиши \"fünfzehn Euro\", вместо \"z. B.\" пиши \"zum Beispiel\").\n" +
+            "5. Не добавляй никаких пояснений от себя — выводи только готовый немецкий сценарий.";
+        PromptCopied = await JS.InvokeAsync<bool>("deutschTts.copyText", prompt);
+    }
+
+    // --- Запуск фоновой генерации MP3-аудиокниги ---
+    private async Task StartAudiobookGenerationAsync()
+    {
+        CreateError = null;
+        if (ParsedSegments.Count == 0)
+        {
+            CreateError = "Сначала вставьте текст сценария.";
+            return;
+        }
+
+        var castPayload = new Dictionary<string, CastConfigDto>();
+        foreach (var rc in RoleCounts)
+        {
+            castPayload[rc.Role] = GetOrCreateCast(rc.Role);
+        }
+
+        var payload = new
+        {
+            title = string.IsNullOrWhiteSpace(BookTitle) ? "Немецкая аудиокнига" : BookTitle.Trim(),
+            segments = ParsedSegments,
+            cast = castPayload,
+            language = "German",
+            targetMinutes = TargetPartMinutes,
+            pauseSameSpeakerMs = 320,
+            pauseSwitchSpeakerMs = PauseSwitchSpeakerMs,
+            normalize = true,
+            model = SelectedLocalModel
+        };
+
+        try
+        {
+            ActiveJob = await JS.InvokeAsync<AudiobookJobDto>("deutschTts.startAudiobookJob", LocalServerUrl, payload);
+            StartJobPolling();
+            await RefreshLibraryAsync();
         }
         catch (Exception ex)
         {
-            IsPlaying = false;
-            IsSynthesizing = false;
-            IsPaused = false;
-            SpeechError = ex.Message;
+            CreateError = $"Не удалось запустить генерацию: {ex.Message}";
+        }
+    }
+
+    private void StartJobPolling()
+    {
+        StopJobPolling();
+        _jobPollTimer = new System.Threading.Timer(async _ =>
+        {
+            if (ActiveJob == null) { StopJobPolling(); return; }
+            await InvokeAsync(async () =>
+            {
+                try
+                {
+                    var prevReady = ActiveJob.PartsReady;
+                    ActiveJob = await JS.InvokeAsync<AudiobookJobDto>("deutschTts.getAudiobookJob", LocalServerUrl, ActiveJob.JobId);
+                    if (ActiveJob.PartsReady != prevReady || ActiveJob.Status != "running")
+                    {
+                        await RefreshLibraryAsync();
+                    }
+                    if (ActiveJob.Status != "running")
+                    {
+                        StopJobPolling();
+                    }
+                }
+                catch { }
+                StateHasChanged();
+            });
+        }, null, 1500, 1500);
+    }
+
+    private void StopJobPolling()
+    {
+        try { _jobPollTimer?.Dispose(); } catch { }
+        _jobPollTimer = null;
+    }
+
+    private async Task CancelActiveJobAsync()
+    {
+        if (ActiveJob == null) return;
+        try
+        {
+            ActiveJob = await JS.InvokeAsync<AudiobookJobDto>("deutschTts.cancelAudiobookJob", LocalServerUrl, ActiveJob.JobId);
+        }
+        catch { }
+    }
+
+    // --- Библиотека и синхронный MP3 плеер ---
+    private async Task OpenBookInLibraryAsync(string bookId)
+    {
+        ActiveTab = TtsTab.Library;
+        await RefreshLibraryAsync();
+        await SelectBookAsync(bookId);
+    }
+
+    private async Task SelectBookAsync(string bookId)
+    {
+        QuickAddIndex = null;
+        ActiveBookSegmentIndex = -1;
+        SelectedPartIdx = 0;
+        try
+        {
+            SelectedBook = await JS.InvokeAsync<AudiobookDetailDto?>("deutschTts.getAudiobook", LocalServerUrl, bookId);
+            if (SelectedBook != null && SelectedBook.Parts.Count > 0)
+            {
+                _needAttachPlayer = true;
+                _autoPlayOnAttach = false;
+            }
+        }
+        catch { }
+    }
+
+    private Task SelectPartAsync(int partIndex, bool autoPlay)
+    {
+        if (SelectedBook == null || partIndex < 0 || partIndex >= SelectedBook.Parts.Count)
+            return Task.CompletedTask;
+        SelectedPartIdx = partIndex;
+        ActiveBookSegmentIndex = -1;
+        QuickAddIndex = null;
+        _needAttachPlayer = true;
+        _autoPlayOnAttach = autoPlay;
+        return Task.CompletedTask;
+    }
+
+    private async Task DeleteBookAsync(string bookId)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("deutschTts.deleteAudiobook", LocalServerUrl, bookId);
+            if (SelectedBook?.Id == bookId)
+            {
+                SelectedBook = null;
+                await JS.InvokeVoidAsync("deutschTts.detachBookPlayer");
+            }
+            await RefreshLibraryAsync();
+        }
+        catch { }
+    }
+
+    private async Task SetBookRateAsync(double r)
+    {
+        BookRate = r;
+        await UpdateBookPlayerOptionsAsync();
+    }
+
+    private async Task UpdateBookPlayerOptionsAsync()
+    {
+        try { await JS.InvokeVoidAsync("deutschTts.setBookPlayerOptions", BookRate, BookAutoScroll); } catch { }
+    }
+
+    private async Task SkipBookAsync(double deltaSec)
+    {
+        try { await JS.InvokeVoidAsync("deutschTts.skipBookPlayer", deltaSec); } catch { }
+    }
+
+    private async Task SeekToSegmentAsync(double sec)
+    {
+        try { await JS.InvokeVoidAsync("deutschTts.seekBookPlayer", sec, true); } catch { }
+    }
+
+    private Task ToggleBookTranscriptAsync()
+    {
+        ShowBookTranscript = !ShowBookTranscript;
+        return Task.CompletedTask;
+    }
+
+    [JSInvokable]
+    public void OnBookSegmentChanged(int segIndex)
+    {
+        ActiveBookSegmentIndex = segIndex;
+        InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public async Task OnBookPartEnded()
+    {
+        if (!AutoNextPart || SelectedBook == null) return;
+        if (SelectedPartIdx + 1 < SelectedBook.Parts.Count)
+        {
+            await InvokeAsync(async () =>
+            {
+                await SelectPartAsync(SelectedPartIdx + 1, autoPlay: true);
+                StateHasChanged();
+            });
         }
     }
 
     // --- Быстрое добавление фразы в «Предложения A1» ---
-    private void OpenQuickAdd(int index)
+    private void OpenQuickAdd(int index, string deText, string defaultTopic)
     {
         if (QuickAddIndex == index)
         {
@@ -1209,9 +1208,9 @@
             return;
         }
         QuickAddIndex = index;
-        QuickDe = Sentences[index];
+        QuickDe = deText;
         QuickRu = string.Empty;
-        QuickTopic = CurrentTitle.Trim();
+        QuickTopic = defaultTopic.Trim();
         QuickStatus = null;
         QuickIsError = false;
     }
@@ -1242,10 +1241,7 @@
 
     private void OnQuickKeyDown(KeyboardEventArgs e)
     {
-        if (e.Key == "Enter" && !e.ShiftKey)
-        {
-            SaveQuickCard();
-        }
+        if (e.Key == "Enter" && !e.ShiftKey) SaveQuickCard();
     }
 
     private RenderFragment RenderQuickAddForm() => @<div class="bg-light rounded p-2">
@@ -1268,12 +1264,8 @@
                        @onkeydown="OnQuickKeyDown" />
             </div>
             <div class="col-md-2 d-flex gap-1">
-                <button type="button" class="btn btn-sm btn-primary flex-grow-1" @onclick="SaveQuickCard">
-                    + Добавить
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuickAddIndex = null">
-                    ✕
-                </button>
+                <button type="button" class="btn btn-sm btn-primary flex-grow-1" @onclick="SaveQuickCard">+ Добавить</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => QuickAddIndex = null">✕</button>
             </div>
         </div>
         @if (!string.IsNullOrWhiteSpace(QuickStatus))
@@ -1281,6 +1273,62 @@
             <div class="small mt-1 @(QuickIsError ? "text-danger" : "text-success")">@QuickStatus</div>
         }
     </div>;
+
+    // --- Запасной браузерный TTS ---
+    [JSInvokable]
+    public void OnVoicesUpdated(List<VoiceInfo> list)
+    {
+        Voices = list ?? new();
+        if (Voices.Count > 0 && string.IsNullOrWhiteSpace(SelectedVoiceUri))
+            SelectedVoiceUri = Voices[0].Uri;
+        InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public async Task OnSentenceFinished(int finishedIndex)
+    {
+        if (!BrowserPlaying || finishedIndex != BrowserIdx) return;
+        if (BrowserIdx + 1 < BrowserSentences.Count)
+        {
+            BrowserIdx++;
+            StateHasChanged();
+            await SpeakBrowserCurrentAsync();
+        }
+        else
+        {
+            BrowserPlaying = false;
+            StateHasChanged();
+        }
+    }
+
+    [JSInvokable]
+    public void OnSpeechError(string err)
+    {
+        BrowserPlaying = false;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private async Task StartBrowserPlayAsync()
+    {
+        BrowserSentences = SplitIntoSentences(BrowserRawText);
+        if (BrowserSentences.Count == 0) return;
+        BrowserIdx = 0;
+        BrowserPlaying = true;
+        await SpeakBrowserCurrentAsync();
+    }
+
+    private async Task SpeakBrowserCurrentAsync()
+    {
+        if (_dotNetRef == null || BrowserSentences.Count == 0) return;
+        await JS.InvokeAsync<bool>("deutschTts.speakSentence",
+            _dotNetRef, BrowserIdx, BrowserSentences[BrowserIdx], SelectedVoiceUri, BrowserRate, 350);
+    }
+
+    private async Task StopBrowserPlayAsync()
+    {
+        BrowserPlaying = false;
+        try { await JS.InvokeVoidAsync("deutschTts.stop"); } catch { }
+    }
 
     // --- Разбиение немецкого текста на предложения ---
     private static readonly Regex AbbrevGuard = new(
@@ -1362,6 +1410,7 @@
     public void Dispose()
     {
         StopHealthPolling();
+        StopJobPolling();
         try { _ = JS.InvokeVoidAsync("deutschTts.unregister"); } catch { }
         try { _dotNetRef?.Dispose(); } catch { }
         _dotNetRef = null;
