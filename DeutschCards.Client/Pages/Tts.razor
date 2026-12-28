@@ -1044,13 +1044,37 @@ else
                 }
             }
 
-            foreach (var sent in SplitIntoSentences(content))
+            var chunks = GroupSentencesIntoChunks(SplitIntoSentences(content), maxChars: 240);
+            foreach (var chunk in chunks)
             {
-                result.Add(new ScriptSegmentDto { Role = role, Emotion = emotion, Text = sent });
+                result.Add(new ScriptSegmentDto { Role = role, Emotion = emotion, Text = chunk });
             }
         }
 
         return (result, castHints);
+    }
+
+    private static List<string> GroupSentencesIntoChunks(List<string> sentences, int maxChars)
+    {
+        var chunks = new List<string>();
+        if (sentences.Count == 0) return chunks;
+
+        var current = sentences[0];
+        for (var i = 1; i < sentences.Count; i++)
+        {
+            var next = sentences[i];
+            if (current.Length + 1 + next.Length <= maxChars)
+            {
+                current = current + " " + next;
+            }
+            else
+            {
+                chunks.Add(current);
+                current = next;
+            }
+        }
+        chunks.Add(current);
+        return chunks;
     }
 
     private void LoadMultiSpeakerSample()
@@ -1079,10 +1103,11 @@ else
             "1. В самом начале выведи шапку кастинга для всех ролей строго в формате:\n" +
             "   @cast Erzähler: male, adult | calm clear German audiobook narrator\n" +
             "   @cast ИмяГероя: male/female, old/adult/teen/child | краткое описание голоса на англ.\n" +
-            "2. Добавляй короткие описания сцен от [Erzähler], чтобы всё было понятно на слух без видео.\n" +
+            "2. Добавляй живые описания сцен, мимики и действий от [Erzähler | тон сцены на англ.], чтобы всё было понятно на слух без видео.\n" +
             "3. Каждую реплику оформляй строго в формате:\n" +
-            "   [Erzähler] Текст рассказчика.\n" +
-            "   [ИмяГероя | эмоция на англ. 1–2 слова] Реплика героя.\n" +
+            "   [Erzähler | quiet mysterious tone] Текст рассказчика.\n" +
+            "   [ИмяГероя | подробная режиссёрская ремарка 3–6 слов на англ.] Реплика героя.\n" +
+            "   ВАЖНО: модель озвучки не видит предыдущие строки, поэтому всегда переноси контекст сцены в ремарку (например: \"groaning in pain, weak voice\", \"whispering nervously\", \"shouting in total panic\", \"slurring drunk, slurred speech\", \"laughing awkwardly\").\n" +
             "4. ВАЖНО для озвучки: все числа, даты, суммы и сокращения пиши полностью словами по-немецки (вместо \"15 €\" — \"fünfzehn Euro\", вместо \"z. B.\" — \"zum Beispiel\").\n" +
             "5. Не добавляй пояснений от себя — выводи только готовую шапку @cast и сценарий.";
         PromptCopied = await JS.InvokeAsync<bool>("deutschTts.copyText", prompt);
