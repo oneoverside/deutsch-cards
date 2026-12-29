@@ -444,12 +444,24 @@ else
                         else
                         {
                             <div class="alert alert-danger mb-3">
-                                <div class="fw-semibold mb-1">✕ Ошибка — вернётся позже в этой сессии</div>
-                                @if (!string.IsNullOrWhiteSpace(UserAnswer))
+                                <div class="fw-semibold mb-2">✕ Ошибка — вернётся позже в этой сессии</div>
+                                @if (UserParts.Count > 0)
                                 {
-                                    <div class="small text-muted mb-1">Ваш ответ: <strong>@UserAnswer</strong></div>
+                                    <div class="small text-muted mb-1">Ваш ответ:</div>
+                                    <div class="fs-5 mb-2">
+                                        @foreach (var p in UserParts)
+                                        {
+                                            <span class="@(p.Ok ? "text-success fw-semibold" : "text-danger fw-semibold text-decoration-underline") me-1">@p.Word</span>
+                                        }
+                                    </div>
                                 }
-                                <div class="fs-5 fw-semibold">@cur.De</div>
+                                <div class="small text-muted mb-1">Правильно:</div>
+                                <div class="fs-5">
+                                    @foreach (var p in CorrectParts)
+                                    {
+                                        <span class="@(p.Ok ? "text-success fw-semibold" : "text-danger fw-semibold") me-1">@p.Word</span>
+                                    }
+                                </div>
                             </div>
                         }
 
@@ -606,6 +618,8 @@ else
     private string UserAnswer { get; set; } = string.Empty;
     private bool AnswerChecked { get; set; }
     private bool AnswerExact { get; set; }
+    private List<(string Word, bool Ok)> CorrectParts { get; set; } = new();
+    private List<(string Word, bool Ok)> UserParts { get; set; } = new();
     private bool LastAttemptCompleted { get; set; }
     private int LastEarnedScore { get; set; }
     private bool LastScoreRecorded { get; set; }
@@ -816,7 +830,7 @@ else
     {
         if (CurrentKata == null || AnswerChecked) return;
         LastAnswerSecs = Math.Max(0, (DateTime.UtcNow - CardShownAtUtc).TotalSeconds);
-        AnswerExact = Normalize(UserAnswer) == Normalize(CurrentKata.De);
+        (CorrectParts, UserParts, AnswerExact) = DiffSentences(CurrentKata.De, UserAnswer);
         var limit = FastLimitSecs(CurrentKata);
         var stat = GetSessionStat(CurrentKata.Id);
 
@@ -907,10 +921,59 @@ else
         if (e.Key == "Enter") NextCard();
     }
 
-    private static string Normalize(string s)
+    private static string NormWord(string w)
     {
-        var clean = Regex.Replace(s.Trim().ToLowerInvariant(), @"[^\p{L}\p{N}\s]", " ");
-        return Regex.Replace(clean, @"\s+", " ").Trim();
+        // Нижний регистр, ä→a, ö→o, ü→u, ß→ss. Знаки препинания в середине (напр. запятая) сохраняются.
+        var sb = new System.Text.StringBuilder(w.Length);
+        foreach (var ch in w.ToLowerInvariant())
+        {
+            switch (ch)
+            {
+                case 'ä': sb.Append('a'); break;
+                case 'ö': sb.Append('o'); break;
+                case 'ü': sb.Append('u'); break;
+                case 'ß': sb.Append("ss"); break;
+                default:
+                    sb.Append(ch);
+                    break;
+            }
+        }
+        return sb.ToString();
+    }
+
+    private static (List<(string Word, bool Ok)> correct, List<(string Word, bool Ok)> user, bool exact)
+        DiffSentences(string correctRaw, string userRaw)
+    {
+        // Знаки препинания в самом конце предложения не считаются (только в середине).
+        var cTrim = correctRaw.Trim().TrimEnd('.', '!', '?', ';', ':').Trim();
+        var uTrim = userRaw.Trim().TrimEnd('.', '!', '?', ';', ':').Trim();
+
+        var cDisp = correctRaw.Trim().Split([' '], StringSplitOptions.RemoveEmptyEntries);
+        var uDisp = userRaw.Trim().Split([' '], StringSplitOptions.RemoveEmptyEntries);
+
+        var cKeyWords = cTrim.Split([' '], StringSplitOptions.RemoveEmptyEntries);
+        var uKeyWords = uTrim.Split([' '], StringSplitOptions.RemoveEmptyEntries);
+
+        var cKey = cKeyWords.Select(NormWord).ToArray();
+        var uKey = uKeyWords.Select(NormWord).ToArray();
+
+        // Прямое пословное сравнение: 1-е с 1-м, 2-е со 2-м и т.д.
+        var cParts = new List<(string Word, bool Ok)>(cDisp.Length);
+        var uParts = new List<(string Word, bool Ok)>(uDisp.Length);
+
+        for (var i = 0; i < cDisp.Length; i++)
+        {
+            var ok = i < cKey.Length && i < uKey.Length && cKey[i] == uKey[i];
+            cParts.Add((cDisp[i], ok));
+        }
+        for (var i = 0; i < uDisp.Length; i++)
+        {
+            var ok = i < uKey.Length && i < cKey.Length && uKey[i] == cKey[i];
+            uParts.Add((uDisp[i], ok));
+        }
+
+        var exact = cKey.Length == uKey.Length && cKey.Length > 0 && Enumerable.Range(0, cKey.Length).All(i => cKey[i] == uKey[i]);
+        return (cParts, uParts, exact);
     }
 
     private static string FormatLastChecked(DateTime? utc)
