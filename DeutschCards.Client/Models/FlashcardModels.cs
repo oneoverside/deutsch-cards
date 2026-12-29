@@ -24,6 +24,7 @@ public class FlashcardDataStore
     public Dictionary<string, TelcMark> TelcMarks { get; set; } = new();
     public TelcTiming TelcTiming { get; set; } = new();
     public List<TelcCard> SentenceCards { get; set; } = new();
+    public Dictionary<string, KataProgress> KataStates { get; set; } = new();
 }
 
 /// <summary>Незаконченное повторение: карточки или LiD-тест. По завершении удаляется.</summary>
@@ -112,6 +113,26 @@ public class BaseWordEntry
     public string Ru { get; set; } = string.Empty;
     public string Chance { get; set; } = string.Empty;
     public int LearnedKatas { get; set; }
+}
+
+/// <summary>Ката-предложение (статическая база katas.json).</summary>
+public class KataItem
+{
+    public string Id { get; set; } = string.Empty;
+    public string Group { get; set; } = string.Empty;
+    public string Branch { get; set; } = string.Empty;
+    public string AgeLevel { get; set; } = string.Empty;
+    public string Ru { get; set; } = string.Empty;
+    public string De { get; set; } = string.Empty;
+    public List<string> Tags { get; set; } = new();
+}
+
+/// <summary>Прогресс пользователя по одной кате: номер ящика (0..5) и дата последней проверки.</summary>
+public class KataProgress
+{
+    /// <summary>0=Новые, 1=Тренирую, 2=Подучил, 3=Хорошо знаю, 4=Автоматизм, 5=Архив.</summary>
+    public int Box { get; set; }
+    public DateTime? LastCheckedUtc { get; set; }
 }
 
 /// <summary>FSRS-состояние памяти по одному направлению карточки telc.</summary>

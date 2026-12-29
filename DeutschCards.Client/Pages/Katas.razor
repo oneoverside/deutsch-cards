@@ -1,0 +1,591 @@
+@page "/katas"
+@using System.Text.RegularExpressions
+@using DeutschCards.Client.Models
+@using DeutschCards.Client.Services
+@inject ClientFlashcardService Flashcards
+@implements IDisposable
+
+<PageTitle>Каты — метод ящиков</PageTitle>
+
+@if (!_loaded)
+{
+    <div class="text-center py-5 text-muted">Загрузка кат…</div>
+}
+else
+{
+    <h4 class="mb-1">Каты — метод ящиков</h4>
+    <p class="text-muted small mb-3">
+        Всего кат: <strong>@AllKatas.Count</strong> ·
+        Выучено (Автоматизм + Архив): <strong>@(BoxCount(4) + BoxCount(5))</strong>.
+        Перемещение между ящиками — только вручную. В ящиках начиная с «Подучил» сортировка идёт по дате последней проверки (давно не проверявшиеся — сверху).
+    </p>
+
+    @if (!IsChecking)
+    {
+        <!-- 6 ящиков -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            @for (int b = 0; b < BoxNames.Length; b++)
+            {
+                var boxIdx = b;
+                var active = SelectedBox == boxIdx;
+                <button class="btn btn-sm @(active ? BoxActiveBtnClass(boxIdx) : "btn-outline-secondary")"
+                        @onclick="() => SelectBox(boxIdx)">
+                    @BoxNames[boxIdx]
+                    <span class="badge @(active ? "bg-white text-dark" : "bg-light text-dark border") ms-1">@BoxCount(boxIdx)</span>
+                </button>
+            }
+        </div>
+
+        <!-- Панель действий выбранного ящика -->
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body p-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <div>
+                        <span class="fw-semibold">@BoxNames[SelectedBox]</span>
+                        <span class="text-muted small ms-2">
+                            @if (SelectedBox == 0)
+                            {
+                                <span>Бэклог новых кат — выберите порцию и перенесите в «Тренирую».</span>
+                            }
+                            else if (SelectedBox == 1)
+                            {
+                                <span>Активные каты в работе.</span>
+                            }
+                            else
+                            {
+                                <span>Отсортировано по дате последней проверки (сначала самые давние).</span>
+                            }
+                        </span>
+                    </div>
+
+                    @if (SelectedBox == 0)
+                    {
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-sm btn-primary"
+                                    disabled="@(FilteredBoxKatas.Count == 0)"
+                                    @onclick="() => TakeNewToTraining(10)">
+                                + Взять 10 в «Тренирую»
+                            </button>
+                            <button class="btn btn-sm btn-outline-primary"
+                                    disabled="@(FilteredBoxKatas.Count == 0)"
+                                    @onclick="() => TakeNewToTraining(20)">
+                                + Взять 20
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <select class="form-select form-select-sm" style="width: auto;" @bind="CheckLimit">
+                                <option value="10">10 шт.</option>
+                                <option value="20">20 шт.</option>
+                                <option value="50">50 шт.</option>
+                                <option value="0">Все (@FilteredBoxKatas.Count)</option>
+                            </select>
+                            <div class="form-check form-check-inline mb-0 small">
+                                <input class="form-check-input" type="checkbox" id="kataShuffle" @bind="CheckShuffle" />
+                                <label class="form-check-label" for="kataShuffle">Вперемешку</label>
+                            </div>
+                            <button class="btn btn-sm btn-primary px-3"
+                                    disabled="@(FilteredBoxKatas.Count == 0)"
+                                    @onclick="StartCheck">
+                                ▶ Проверить ящик
+                            </button>
+                        </div>
+                    }
+                </div>
+
+                <!-- Фильтры -->
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <input type="text" class="form-control form-control-sm" style="max-width: 280px;"
+                           placeholder="Поиск (русский, немецкий, #тег)…"
+                           @bind="SearchQuery" @bind:event="oninput" />
+                    <select class="form-select form-select-sm" style="width: auto;" @bind="AgeFilter">
+                        <option value="">Все уровни</option>
+                        @foreach (var lvl in AgeLevels)
+                        {
+                            <option value="@lvl">@lvl</option>
+                        }
+                    </select>
+                    @if (AvailableGroups.Count > 1)
+                    {
+                        <select class="form-select form-select-sm" style="width: auto;" @bind="GroupFilter">
+                            <option value="">Все группы</option>
+                            @foreach (var g in AvailableGroups)
+                            {
+                                <option value="@g">@g</option>
+                            }
+                        </select>
+                    }
+                    <span class="text-muted small">
+                        Показано: <strong>@FilteredBoxKatas.Count</strong> из @BoxCount(SelectedBox)
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        @if (FilteredBoxKatas.Count == 0)
+        {
+            <div class="text-muted py-5 text-center">
+                В этом ящике пока нет подходящих кат.
+            </div>
+        }
+        else
+        {
+            <div class="card shadow-sm border-0">
+                <div class="list-group list-group-flush">
+                    @foreach (var kata in FilteredBoxKatas)
+                    {
+                        var st = GetState(kata.Id);
+                        <div class="list-group-item px-3 py-2">
+                            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                                <div class="min-w-0 flex-grow-1">
+                                    <div class="fw-semibold">@kata.Ru</div>
+                                    <div class="text-muted">@kata.De</div>
+                                    <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                                        @if (!string.IsNullOrEmpty(kata.AgeLevel))
+                                        {
+                                            <span class="badge @AgeBadgeClass(kata.AgeLevel)">@kata.AgeLevel</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(kata.Branch))
+                                        {
+                                            <span class="badge bg-light text-secondary border">@kata.Branch</span>
+                                        }
+                                        <span class="text-muted small ms-1">
+                                            Проверка: @FormatLastChecked(st.LastCheckedUtc)
+                                        </span>
+                                    </div>
+                                    @if (kata.Tags.Count > 0)
+                                    {
+                                        <div class="text-muted mt-1" style="font-size: 0.78rem;">
+                                            @string.Join(" ", kata.Tags.Select(t => "#" + t))
+                                        </div>
+                                    }
+                                </div>
+
+                                <!-- Ручное перемещение между ящиками -->
+                                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                    <button class="btn btn-sm btn-outline-secondary"
+                                            disabled="@(st.Box <= 0)"
+                                            title="В предыдущий ящик"
+                                            @onclick="() => MoveKata(kata.Id, st.Box - 1)">
+                                        ←
+                                    </button>
+                                    <select class="form-select form-select-sm" style="width: auto;"
+                                            value="@st.Box"
+                                            @onchange="e => OnBoxSelectChanged(kata.Id, e)">
+                                        @for (int b = 0; b < BoxNames.Length; b++)
+                                        {
+                                            <option value="@b">@BoxNames[b]</option>
+                                        }
+                                    </select>
+                                    <button class="btn btn-sm btn-outline-primary"
+                                            disabled="@(st.Box >= BoxNames.Length - 1)"
+                                            title="В следующий ящик"
+                                            @onclick="() => MoveKata(kata.Id, st.Box + 1)">
+                                        →
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+    else if (CheckFinished)
+    {
+        <div class="card shadow-sm border-0 mx-auto" style="max-width: 600px;">
+            <div class="card-body p-4 text-center">
+                <h4 class="mb-2">Проверка завершена</h4>
+                <p class="text-muted mb-3">
+                    Ящик «<strong>@BoxNames[SelectedBox]</strong>» · Проверено: <strong>@CheckQueue.Count</strong>
+                </p>
+                <div class="d-flex justify-content-center gap-4 mb-4">
+                    <div>
+                        <div class="fs-3 fw-bold text-success">@CheckCorrectCount</div>
+                        <div class="small text-muted">Точно</div>
+                    </div>
+                    <div>
+                        <div class="fs-3 fw-bold text-danger">@CheckWrongCount</div>
+                        <div class="small text-muted">С ошибкой</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary px-4" @onclick="ExitCheck">Вернуться к ящикам</button>
+            </div>
+        </div>
+    }
+    else if (CurrentKata != null)
+    {
+        var cur = CurrentKata;
+        var curState = GetState(cur.Id);
+
+        <div class="mx-auto" style="max-width: 650px;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-semibold text-secondary">
+                    Ящик «@BoxNames[SelectedBox]» · @(CheckIndex + 1) из @CheckQueue.Count
+                </span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="ExitCheck">Выйти</button>
+            </div>
+
+            <div class="progress mb-3" style="height: 6px;">
+                <div class="progress-bar" role="progressbar"
+                     style="width: @(((CheckIndex + (AnswerChecked ? 1 : 0)) * 100) / Math.Max(1, CheckQueue.Count))%"></div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small text-muted">Переведите на немецкий:</span>
+                        <div class="d-flex gap-1">
+                            @if (!string.IsNullOrEmpty(cur.AgeLevel))
+                            {
+                                <span class="badge @AgeBadgeClass(cur.AgeLevel)">@cur.AgeLevel</span>
+                            }
+                            @if (!string.IsNullOrEmpty(cur.Branch))
+                            {
+                                <span class="badge bg-light text-secondary border">@cur.Branch</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="fs-4 fw-semibold mb-3">@cur.Ru</div>
+
+                    @if (!AnswerChecked)
+                    {
+                        <input @key="_inputSeq"
+                               @ref="_inputRef"
+                               type="text"
+                               class="form-control form-control-lg mb-3"
+                               placeholder="Введите перевод на немецком…"
+                               @bind="UserAnswer"
+                               @bind:event="oninput"
+                               @onkeydown="OnInputKeyDown" />
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary px-4" @onclick="CheckAnswer">Проверить (Enter)</button>
+                            <button class="btn btn-outline-secondary" @onclick="RevealWithoutTyping">Не знаю</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert @(AnswerExact ? "alert-success" : "alert-warning") mb-3">
+                            <div class="fw-semibold mb-1">
+                                @(AnswerExact ? "✓ Точно!" : "✕ Есть расхождение")
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(UserAnswer))
+                            {
+                                <div class="small text-muted mb-1">Ваш ответ: <strong>@UserAnswer</strong></div>
+                            }
+                            <div class="fs-5 fw-semibold">@cur.De</div>
+                        </div>
+
+                        <!-- Ручное перемещение карточки прямо на экране проверки -->
+                        <div class="border rounded p-3 bg-light mb-3">
+                            <div class="small text-muted mb-2">
+                                Текущий ящик: <strong>@BoxNames[curState.Box]</strong> — перенести вручную?
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                @if (curState.Box > 0)
+                                {
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            @onclick="() => MoveCurrentAndStay(curState.Box - 1)">
+                                        ← В «@BoxNames[curState.Box - 1]»
+                                    </button>
+                                }
+                                @if (curState.Box < BoxNames.Length - 1)
+                                {
+                                    <button class="btn btn-sm btn-success"
+                                            @onclick="() => MoveCurrentAndNext(curState.Box + 1)">
+                                        → В «@BoxNames[curState.Box + 1]» и дальше
+                                    </button>
+                                }
+                            </div>
+                        </div>
+
+                        <div tabindex="0" @ref="_nextRef" @onkeydown="OnNextKeyDown">
+                            <button class="btn btn-primary w-100" @onclick="NextCard">
+                                @(CheckIndex + 1 < CheckQueue.Count ? "Оставить и дальше (Enter)" : "Завершить проверку (Enter)")
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private static readonly string[] BoxNames =
+    [
+        "Новые",
+        "Тренирую",
+        "Подучил",
+        "Хорошо знаю",
+        "Автоматизм",
+        "Архив"
+    ];
+
+    private static readonly string[] AgeLevels = ["4 года", "5 лет", "6 лет", "6+"];
+
+    private bool _loaded;
+    private List<KataItem> AllKatas { get; set; } = new();
+    private Dictionary<string, KataProgress> States { get; set; } = new();
+
+    private int SelectedBox { get; set; } = 0;
+    private string SearchQuery { get; set; } = string.Empty;
+    private string AgeFilter { get; set; } = string.Empty;
+    private string GroupFilter { get; set; } = string.Empty;
+
+    // Настройки и состояние проверки
+    private bool IsChecking { get; set; }
+    private bool CheckFinished { get; set; }
+    private int CheckLimit { get; set; } = 20;
+    private bool CheckShuffle { get; set; } = false;
+    private List<KataItem> CheckQueue { get; set; } = new();
+    private int CheckIndex { get; set; }
+    private string UserAnswer { get; set; } = string.Empty;
+    private bool AnswerChecked { get; set; }
+    private bool AnswerExact { get; set; }
+    private int CheckCorrectCount { get; set; }
+    private int CheckWrongCount { get; set; }
+    private int _inputSeq;
+    private ElementReference _inputRef;
+    private ElementReference _nextRef;
+    private bool _focusInput;
+    private bool _focusNext;
+
+    private KataItem? CurrentKata => IsChecking && !CheckFinished && CheckIndex >= 0 && CheckIndex < CheckQueue.Count
+        ? CheckQueue[CheckIndex]
+        : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Flashcards.DataChanged += OnCloudDataChanged;
+        await Flashcards.InitAsync();
+        AllKatas = await Flashcards.GetKatasAsync();
+        States = Flashcards.GetKataStates();
+        // Если уже есть каты в «Тренирую», открываем сразу его
+        if (BoxCount(1) > 0) SelectedBox = 1;
+        _loaded = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusInput && IsChecking && !CheckFinished && !AnswerChecked)
+        {
+            _focusInput = false;
+            try { await _inputRef.FocusAsync(); } catch { }
+        }
+        else if (_focusNext && IsChecking && !CheckFinished && AnswerChecked)
+        {
+            _focusNext = false;
+            try { await _nextRef.FocusAsync(); } catch { }
+        }
+    }
+
+    private void OnCloudDataChanged()
+    {
+        States = Flashcards.GetKataStates();
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Flashcards.DataChanged -= OnCloudDataChanged;
+    }
+
+    private KataProgress GetState(string kataId) =>
+        States.TryGetValue(kataId, out var st) ? st : new KataProgress { Box = 0, LastCheckedUtc = null };
+
+    private int BoxCount(int box) => AllKatas.Count(k => GetState(k.Id).Box == box);
+
+    private List<string> AvailableGroups => AllKatas
+        .Select(k => k.Group)
+        .Where(g => !string.IsNullOrWhiteSpace(g))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToList();
+
+    private List<KataItem> FilteredBoxKatas
+    {
+        get
+        {
+            IEnumerable<KataItem> q = AllKatas.Where(k => GetState(k.Id).Box == SelectedBox);
+            if (!string.IsNullOrWhiteSpace(AgeFilter))
+                q = q.Where(k => string.Equals(k.AgeLevel, AgeFilter, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(GroupFilter))
+                q = q.Where(k => string.Equals(k.Group, GroupFilter, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(SearchQuery))
+            {
+                var s = SearchQuery.Trim();
+                var tagQ = s.TrimStart('#');
+                q = q.Where(k =>
+                    k.Ru.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                    k.De.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                    k.Branch.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                    k.Tags.Any(t => t.Contains(tagQ, StringComparison.OrdinalIgnoreCase)));
+            }
+
+            // Начиная с 3-го ящика (индекс >= 2: Подучил, Хорошо знаю, Автоматизм, Архив) —
+            // сортировка по дате последней проверки (сначала те, что никогда не проверялись или проверялись давно).
+            if (SelectedBox >= 2)
+            {
+                q = q.OrderBy(k => GetState(k.Id).LastCheckedUtc ?? DateTime.MinValue);
+            }
+
+            return q.ToList();
+        }
+    }
+
+    private void SelectBox(int box)
+    {
+        SelectedBox = box;
+        // В «Тренирую» по умолчанию удобно вперемешку; в ящиках >= 2 — строго по дате последней проверки
+        CheckShuffle = box == 1;
+    }
+
+    private void MoveKata(string kataId, int targetBox)
+    {
+        Flashcards.SetKataBox(kataId, targetBox);
+        States = Flashcards.GetKataStates();
+    }
+
+    private void OnBoxSelectChanged(string kataId, ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var box))
+            MoveKata(kataId, box);
+    }
+
+    private void TakeNewToTraining(int count)
+    {
+        var ids = FilteredBoxKatas.Take(count).Select(k => k.Id).ToList();
+        if (ids.Count == 0) return;
+        Flashcards.MoveKatasToBox(ids, 1);
+        States = Flashcards.GetKataStates();
+    }
+
+    private void StartCheck()
+    {
+        var list = FilteredBoxKatas.ToList();
+        if (list.Count == 0) return;
+        if (CheckShuffle)
+            list = list.OrderBy(_ => Random.Shared.Next()).ToList();
+        if (CheckLimit > 0 && list.Count > CheckLimit)
+            list = list.Take(CheckLimit).ToList();
+
+        CheckQueue = list;
+        CheckIndex = 0;
+        CheckCorrectCount = 0;
+        CheckWrongCount = 0;
+        CheckFinished = false;
+        IsChecking = true;
+        PrepareCurrentCard();
+    }
+
+    private void PrepareCurrentCard()
+    {
+        UserAnswer = string.Empty;
+        AnswerChecked = false;
+        AnswerExact = false;
+        _inputSeq++;
+        _focusInput = true;
+    }
+
+    private void CheckAnswer()
+    {
+        if (CurrentKata == null || AnswerChecked) return;
+        AnswerExact = Normalize(UserAnswer) == Normalize(CurrentKata.De);
+        if (AnswerExact) CheckCorrectCount++;
+        else CheckWrongCount++;
+
+        Flashcards.MarkKataChecked(CurrentKata.Id);
+        States = Flashcards.GetKataStates();
+        AnswerChecked = true;
+        _focusNext = true;
+    }
+
+    private void RevealWithoutTyping()
+    {
+        UserAnswer = string.Empty;
+        CheckAnswer();
+    }
+
+    private void MoveCurrentAndStay(int targetBox)
+    {
+        if (CurrentKata == null) return;
+        MoveKata(CurrentKata.Id, targetBox);
+    }
+
+    private void MoveCurrentAndNext(int targetBox)
+    {
+        if (CurrentKata == null) return;
+        MoveKata(CurrentKata.Id, targetBox);
+        NextCard();
+    }
+
+    private void NextCard()
+    {
+        if (CheckIndex + 1 < CheckQueue.Count)
+        {
+            CheckIndex++;
+            PrepareCurrentCard();
+        }
+        else
+        {
+            CheckFinished = true;
+        }
+    }
+
+    private void ExitCheck()
+    {
+        IsChecking = false;
+        CheckFinished = false;
+        States = Flashcards.GetKataStates();
+    }
+
+    private void OnInputKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") CheckAnswer();
+    }
+
+    private void OnNextKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") NextCard();
+    }
+
+    private static string Normalize(string s)
+    {
+        var clean = Regex.Replace(s.Trim().ToLowerInvariant(), @"[^\p{L}\p{N}\s]", " ");
+        return Regex.Replace(clean, @"\s+", " ").Trim();
+    }
+
+    private static string FormatLastChecked(DateTime? utc)
+    {
+        if (utc == null) return "ещё не проверялась";
+        var local = utc.Value.ToLocalTime();
+        var diff = DateTime.UtcNow - utc.Value;
+        if (diff.TotalMinutes < 1) return "только что";
+        if (diff.TotalHours < 1) return $"{(int)diff.TotalMinutes} мин. назад";
+        if (local.Date == DateTime.Now.Date) return $"сегодня {local:HH:mm}";
+        if (diff.TotalDays < 7) return $"{(int)Math.Floor(diff.TotalDays)} дн. назад";
+        return local.ToString("dd.MM HH:mm");
+    }
+
+    private static string BoxActiveBtnClass(int box) => box switch
+    {
+        0 => "btn-secondary",
+        1 => "btn-primary",
+        2 => "btn-info text-white",
+        3 => "btn-warning text-dark",
+        4 => "btn-success",
+        _ => "btn-dark"
+    };
+
+    private static string AgeBadgeClass(string ageLevel) => ageLevel switch
+    {
+        "4 года" => "bg-success-subtle text-success border border-success-subtle",
+        "5 лет" => "bg-info-subtle text-info-emphasis border border-info-subtle",
+        "6 лет" => "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+        "6+" => "bg-dark text-white",
+        _ => "bg-light text-secondary border"
+    };
+}

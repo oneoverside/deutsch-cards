@@ -19,6 +19,7 @@ public class ClientFlashcardService
     private List<TelcCard> _telcCards = new();
     private List<TelcCard> _oralCards = new();
     private Dictionary<string, List<BaseWordEntry>>? _baseWordsCache;
+    private List<KataItem>? _katasCache;
     private bool _initialized;
 
     private const string StoreKey = "deutschcards_store_v1";
@@ -26,7 +27,7 @@ public class ClientFlashcardService
 
     // Версия статичных данных: менять при обновлении JSON в wwwroot/data,
     // иначе браузер отдаст закэшированный старый файл.
-    private const string DataVersion = "v6";
+    private const string DataVersion = "v7";
 
     // Общее облако (Supabase, бесплатный тариф).
     // Publishable-ключ публичный по дизайну — его можно вшивать в клиентский код.
@@ -250,7 +251,7 @@ public class ClientFlashcardService
     // ---------- persistence (localStorage + optional Gist auto-push) ----------
 
     private static bool HasStoreData(FlashcardDataStore s) =>
-        s.Lists.Count > 0 || s.Cards.Count > 0 || s.SentenceCards.Count > 0 || s.TelcMarks.Count > 0 || s.Sessions.Count > 0;
+        s.Lists.Count > 0 || s.Cards.Count > 0 || s.SentenceCards.Count > 0 || s.TelcMarks.Count > 0 || s.Sessions.Count > 0 || s.KataStates.Count > 0;
 
     private FlashcardDataStore CreateStoreSnapshotUnsafe() => new()
     {
@@ -267,7 +268,10 @@ public class ClientFlashcardService
         },
         SentenceCards = _store.SentenceCards
             .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics], AgeLevel = c.AgeLevel })
-            .ToList()
+            .ToList(),
+        KataStates = _store.KataStates.ToDictionary(
+            kv => kv.Key,
+            kv => new KataProgress { Box = kv.Value.Box, LastCheckedUtc = kv.Value.LastCheckedUtc })
     };
 
     private async Task PersistAsync()
@@ -1194,5 +1198,103 @@ public class ClientFlashcardService
 
         _baseWordsCache = result;
         return _baseWordsCache;
+    }
+
+    // ---------- Каты (метод ящиков 0..5, ручное перемещение + дата последней проверки) ----------
+
+    public async Task<List<KataItem>> GetKatasAsync()
+    {
+        if (_katasCache != null) return _katasCache;
+        try
+        {
+            var list = await _http.GetFromJsonAsync<List<KataItem>>($"data/katas.json?v={DataVersion}", JsonOptions);
+            _katasCache = list ?? new List<KataItem>();
+        }
+        catch
+        {
+            _katasCache = new List<KataItem>();
+        }
+        return _katasCache;
+    }
+
+    public Dictionary<string, KataProgress> GetKataStates()
+    {
+        lock (_lock)
+        {
+            return _store.KataStates.ToDictionary(
+                kv => kv.Key,
+                kv => new KataProgress { Box = kv.Value.Box, LastCheckedUtc = kv.Value.LastCheckedUtc });
+        }
+    }
+
+    public void SetKataBox(string kataId, int box)
+    {
+        var clamped = Math.Clamp(box, 0, 5);
+        lock (_lock)
+        {
+            if (!_store.KataStates.TryGetValue(kataId, out var st))
+            {
+                st = new KataProgress();
+                _store.KataStates[kataId] = st;
+            }
+            st.Box = clamped;
+        }
+        PersistFireAndForget();
+    }
+
+    public void MoveKatasToBox(IEnumerable<string> kataIds, int box)
+    {
+        var clamped = Math.Clamp(box, 0, 5);
+        var changed = false;
+        lock (_lock)
+        {
+            foreach (var id in kataIds)
+            {
+                if (string.IsNullOrWhiteSpace(id)) continue;
+                if (!_store.KataStates.TryGetValue(id, out var st))
+                {
+                    st = new KataProgress();
+                    _store.KataStates[id] = st;
+                }
+                if (st.Box != clamped)
+                {
+                    st.Box = clamped;
+                    changed = true;
+                }
+            }
+        }
+        if (changed) PersistFireAndForget();
+    }
+
+    public void MarkKataChecked(string kataId)
+    {
+        lock (_lock)
+        {
+            if (!_store.KataStates.TryGetValue(kataId, out var st))
+            {
+                st = new KataProgress();
+                _store.KataStates[kataId] = st;
+            }
+            st.LastCheckedUtc = DateTime.UtcNow;
+        }
+        PersistFireAndForget();
+    }
+
+    /// <summary>Количество выученных кат (ящики 4 «Автоматизм» и 5 «Архив») по каждому слову-тегу.</summary>
+    public async Task<Dictionary<string, int>> GetLearnedKataCountsByWordAsync()
+    {
+        var katas = await GetKatasAsync();
+        var states = GetKataStates();
+        var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var k in katas)
+        {
+            if (!states.TryGetValue(k.Id, out var st) || st.Box < 4) continue;
+            foreach (var tag in k.Tags)
+            {
+                counts[tag] = counts.TryGetValue(tag, out var c) ? c + 1 : 1;
+            }
+        }
+        return counts;
     }
 }

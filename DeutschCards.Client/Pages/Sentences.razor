@@ -562,11 +562,23 @@ else
     private async Task OpenWordsTabAsync()
     {
         Mode = TelcMode.Words;
-        if (BaseWords.Count == 0 && !_wordsLoading)
+        if (!_wordsLoading)
         {
-            _wordsLoading = true;
-            StateHasChanged();
-            BaseWords = await Flashcards.GetAllBaseWordsAsync();
+            _wordsLoading = BaseWords.Count == 0;
+            if (_wordsLoading) StateHasChanged();
+            var wordsTask = Flashcards.GetAllBaseWordsAsync();
+            var kataCountsTask = Flashcards.GetLearnedKataCountsByWordAsync();
+            await Task.WhenAll(wordsTask, kataCountsTask);
+            BaseWords = wordsTask.Result;
+            var kataCounts = kataCountsTask.Result;
+            foreach (var list in BaseWords.Values)
+            {
+                foreach (var w in list)
+                {
+                    var key = w.Word.Split('/')[0].Trim();
+                    w.LearnedKatas = kataCounts.TryGetValue(key, out var cnt) ? cnt : 0;
+                }
+            }
             _wordsLoading = false;
         }
     }
