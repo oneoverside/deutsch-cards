@@ -162,7 +162,7 @@ else
                                @bind:event="oninput"
                                @onkeydown="OnFormKeyDown" />
                     </div>
-                    <div class="col-md-5">
+                    <div class="col-md-4">
                         <label class="form-label small fw-semibold mb-1">Немецкий (перевод)</label>
                         <input type="text"
                                class="form-control form-control-sm"
@@ -171,8 +171,8 @@ else
                                @bind:event="oninput"
                                @onkeydown="OnFormKeyDown" />
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label small fw-semibold mb-1">Тема (необязательно)</label>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Тема</label>
                         <input type="text"
                                class="form-control form-control-sm"
                                list="sentence-topic-options"
@@ -186,6 +186,16 @@ else
                                 <option value="@t" />
                             }
                         </datalist>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Уровень</label>
+                        <select class="form-select form-select-sm" @bind="FormAgeLevel">
+                            <option value="">Без уровня</option>
+                            @foreach (var lvl in AgeLevels)
+                            {
+                                <option value="@lvl">@lvl</option>
+                            }
+                        </select>
                     </div>
                 </div>
 
@@ -221,6 +231,13 @@ else
                         }
                     </select>
                 }
+                <select class="form-select" style="width: auto;" @bind="TelcAgeFilter">
+                    <option value="">Все уровни</option>
+                    @foreach (var lvl in AgeLevels)
+                    {
+                        <option value="@lvl">@lvl (@AgeCount(lvl))</option>
+                    }
+                </select>
                 <select class="form-select" style="width: auto;" @bind="TelcFilter">
                     <option value="all">Все (@AllCards.Count)</option>
                     <option value="due">Повторить (@DueCount("rude"))</option>
@@ -252,9 +269,13 @@ else
                                 <div class="min-w-0">
                                     <div class="fw-semibold">@card.Ru</div>
                                     <div class="text-muted">@card.De</div>
-                                    @if (card.Topics.Count > 0)
+                                    @if (card.Topics.Count > 0 || !string.IsNullOrWhiteSpace(card.AgeLevel))
                                     {
                                         <div class="d-flex flex-wrap gap-1 mt-1">
+                                            @if (!string.IsNullOrWhiteSpace(card.AgeLevel))
+                                            {
+                                                <span class="badge @AgeBadgeClass(card.AgeLevel)">@card.AgeLevel</span>
+                                            }
                                             @foreach (var topic in card.Topics)
                                             {
                                                 <span class="badge bg-light text-secondary border">@topic</span>
@@ -331,6 +352,16 @@ else
                         </select>
                     </div>
                 }
+                <div class="mb-4" style="max-width: 420px;">
+                    <label class="form-label fw-semibold">Уровень (возраст носителя):</label>
+                    <select class="form-select" @bind="QuizAgeLevel">
+                        <option value="">Все уровни</option>
+                        @foreach (var lvl in AgeLevels)
+                        {
+                            <option value="@lvl">@lvl (@AgeCount(lvl))</option>
+                        }
+                    </select>
+                </div>
                 <div class="card bg-light border-0 mb-4">
                     <div class="card-body p-3">
                         <div class="fw-semibold small mb-1">Лимиты времени на ответ</div>
@@ -396,7 +427,13 @@ else
 
             <div class="card shadow-sm border-0 mb-3">
                 <div class="card-body p-4">
-                    <div class="small text-muted mb-2">Переведите на немецкий:</div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small text-muted">Переведите на немецкий:</span>
+                        @if (!string.IsNullOrWhiteSpace(card.AgeLevel))
+                        {
+                            <span class="badge @AgeBadgeClass(card.AgeLevel)">@card.AgeLevel</span>
+                        }
+                    </div>
                     <div class="telc-big-text mb-3">@card.Ru</div>
 
                     @if (!QuizChecked)
@@ -555,16 +592,32 @@ else
     private string SearchQuery { get; set; } = string.Empty;
     private string TelcFilter { get; set; } = "all";
     private string TelcTopic { get; set; } = string.Empty;
+    private string TelcAgeFilter { get; set; } = string.Empty;
     private bool OnlyUnknown { get; set; }
     private bool OnlyPriority { get; set; }
     private string QuizTopic { get; set; } = string.Empty;
+    private string QuizAgeLevel { get; set; } = string.Empty;
     private string? QuizError { get; set; }
     private Dictionary<string, TelcMark> Marks { get; set; } = new();
+
+    private static readonly string[] AgeLevels = ["4 года", "5 лет", "6 лет", "6+"];
+
+    private int AgeCount(string lvl) => AllCards.Count(c => string.Equals(c.AgeLevel, lvl, StringComparison.OrdinalIgnoreCase));
+
+    private static string AgeBadgeClass(string ageLevel) => ageLevel switch
+    {
+        "4 года" => "bg-success-subtle text-success border border-success-subtle",
+        "5 лет" => "bg-info-subtle text-info-emphasis border border-info-subtle",
+        "6 лет" => "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+        "6+" => "bg-dark text-white",
+        _ => "bg-light text-secondary border"
+    };
 
     // Форма добавления / редактирования карточки
     private string FormRu { get; set; } = string.Empty;
     private string FormDe { get; set; } = string.Empty;
     private string FormTopic { get; set; } = string.Empty;
+    private string FormAgeLevel { get; set; } = string.Empty;
     private string? EditingOriginalDe { get; set; }
     private string? EditingOriginalRu { get; set; }
     private string? FormError { get; set; }
@@ -759,7 +812,7 @@ else
         bool ok;
         if (IsEditing)
         {
-            ok = Flashcards.UpdateSentenceCard(EditingOriginalDe!, EditingOriginalRu!, FormRu, FormDe, topics);
+            ok = Flashcards.UpdateSentenceCard(EditingOriginalDe!, EditingOriginalRu!, FormRu, FormDe, topics, FormAgeLevel);
             if (!ok)
             {
                 FormError = "Такая карточка уже есть в списке.";
@@ -770,7 +823,7 @@ else
         }
         else
         {
-            ok = Flashcards.AddSentenceCard(FormRu, FormDe, topics);
+            ok = Flashcards.AddSentenceCard(FormRu, FormDe, topics, FormAgeLevel);
             if (!ok)
             {
                 FormError = "Такая карточка уже есть в списке.";
@@ -792,6 +845,7 @@ else
         FormRu = card.Ru;
         FormDe = card.De;
         FormTopic = card.Topics.FirstOrDefault() ?? string.Empty;
+        FormAgeLevel = card.AgeLevel;
         _focusFormRu = true;
     }
 
@@ -803,6 +857,7 @@ else
         FormRu = string.Empty;
         FormDe = string.Empty;
         FormTopic = string.Empty;
+        FormAgeLevel = string.Empty;
     }
 
     private void DeleteCard(TelcCard card)
@@ -922,6 +977,8 @@ else
             };
             if (!string.IsNullOrWhiteSpace(TelcTopic))
                 query = query.Where(c => c.Topics.Contains(TelcTopic, StringComparer.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(TelcAgeFilter))
+                query = query.Where(c => string.Equals(c.AgeLevel, TelcAgeFilter, StringComparison.OrdinalIgnoreCase));
             return query.ToList();
         }
     }
@@ -932,6 +989,8 @@ else
         List<TelcCard> pool = AllCards;
         if (!string.IsNullOrWhiteSpace(QuizTopic))
             pool = pool.Where(c => c.Topics.Contains(QuizTopic, StringComparer.OrdinalIgnoreCase)).ToList();
+        if (!string.IsNullOrWhiteSpace(QuizAgeLevel))
+            pool = pool.Where(c => string.Equals(c.AgeLevel, QuizAgeLevel, StringComparison.OrdinalIgnoreCase)).ToList();
         if (OnlyUnknown)
             pool = pool.Where(c => DirR(QuizKey(c), QuizDirection) < Fsrs.DesiredRetention).ToList();
         if (OnlyPriority)
@@ -960,7 +1019,7 @@ else
             .ThenByDescending(x => x.Prio)
             .ThenBy(x => x.R)
             .Take(Math.Clamp(QuizCount, 1, pool.Count))
-            .Select(x => new TelcCard { De = x.Card.De, Ru = x.Card.Ru, Topics = [..x.Card.Topics] }).ToList();
+            .Select(x => new TelcCard { De = x.Card.De, Ru = x.Card.Ru, Topics = [..x.Card.Topics], AgeLevel = x.Card.AgeLevel }).ToList();
         QuizQueue = Enumerable.Range(0, QuizCards.Count).ToList();
         DoneSet.Clear();
         HadMistake.Clear();

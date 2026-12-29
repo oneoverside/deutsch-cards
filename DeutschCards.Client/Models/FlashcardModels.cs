@@ -98,6 +98,8 @@ public class TelcCard
     public string De { get; set; } = string.Empty;
     public string Ru { get; set; } = string.Empty;
     public List<string> Topics { get; set; } = new();
+    /// <summary>Возрастная шкала носителя: "4 года", "5 лет", "6 лет", "6+" (опционально).</summary>
+    public string AgeLevel { get; set; } = string.Empty;
 }
 
 /// <summary>Слово из базового словаря (глаголы, служебные, существительные, прилагательные).</summary>

@@ -266,7 +266,7 @@ public class ClientFlashcardService
             PerDe = _store.TelcTiming.PerDe
         },
         SentenceCards = _store.SentenceCards
-            .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] })
+            .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics], AgeLevel = c.AgeLevel })
             .ToList()
     };
 
@@ -509,12 +509,12 @@ public class ClientFlashcardService
         lock (_lock)
         {
             return _store.SentenceCards
-                .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics] })
+                .Select(c => new TelcCard { De = c.De, Ru = c.Ru, Topics = [..c.Topics], AgeLevel = c.AgeLevel })
                 .ToList();
         }
     }
 
-    public bool AddSentenceCard(string ru, string de, IEnumerable<string>? topics = null)
+    public bool AddSentenceCard(string ru, string de, IEnumerable<string>? topics = null, string? ageLevel = null)
     {
         var cleanRu = ru.Trim();
         var cleanDe = de.Trim();
@@ -526,6 +526,7 @@ public class ClientFlashcardService
             .Where(t => !string.IsNullOrWhiteSpace(t))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+        var cleanAge = (ageLevel ?? string.Empty).Trim();
 
         lock (_lock)
         {
@@ -540,14 +541,15 @@ public class ClientFlashcardService
             {
                 De = cleanDe,
                 Ru = cleanRu,
-                Topics = cleanTopics
+                Topics = cleanTopics,
+                AgeLevel = cleanAge
             });
         }
         PersistFireAndForget();
         return true;
     }
 
-    public bool UpdateSentenceCard(string oldDe, string oldRu, string newRu, string newDe, IEnumerable<string>? topics = null)
+    public bool UpdateSentenceCard(string oldDe, string oldRu, string newRu, string newDe, IEnumerable<string>? topics = null, string? ageLevel = null)
     {
         var cleanRu = newRu.Trim();
         var cleanDe = newDe.Trim();
@@ -559,6 +561,7 @@ public class ClientFlashcardService
             .Where(t => !string.IsNullOrWhiteSpace(t))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+        var cleanAge = (ageLevel ?? string.Empty).Trim();
 
         lock (_lock)
         {
@@ -584,7 +587,8 @@ public class ClientFlashcardService
             {
                 De = cleanDe,
                 Ru = cleanRu,
-                Topics = cleanTopics
+                Topics = cleanTopics,
+                AgeLevel = cleanAge
             };
         }
         PersistFireAndForget();
