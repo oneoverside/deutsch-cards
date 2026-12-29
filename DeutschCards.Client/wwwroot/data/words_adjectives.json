@@ -1,0 +1,1802 @@
+[
+  {
+    "rank": 1,
+    "word": "gut",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "хороший, хорошо",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 2,
+    "word": "ganz",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "целый, весь",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 3,
+    "word": "einfach",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "простой, лёгкий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 4,
+    "word": "gleich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "одинаковый, тот же",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 5,
+    "word": "richtig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "правильный, настоящий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 6,
+    "word": "klar",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "ясный, понятный, чистый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 7,
+    "word": "sicher",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "уверенный, безопасный, надёжный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 8,
+    "word": "schön",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "красивый, приятный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 9,
+    "word": "schnell",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "быстрый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 10,
+    "word": "besonders",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "особенный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 11,
+    "word": "kurz",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "короткий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 12,
+    "word": "möglich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "возможный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 13,
+    "word": "weit",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "далёкий, широкий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 14,
+    "word": "neu",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "новый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 15,
+    "word": "direkt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "прямой, напрямую",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 16,
+    "word": "echt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "настоящий, реальный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 17,
+    "word": "lang",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "длинный, долгий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 18,
+    "word": "schwer",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "тяжёлый, сложный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 19,
+    "word": "wichtig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "важный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 20,
+    "word": "egal",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "безразлично, всё равно",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 21,
+    "word": "hoch",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "высокий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 22,
+    "word": "stark",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "сильный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 23,
+    "word": "bekannt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "известный, знакомый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 24,
+    "word": "leicht",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "лёгкий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 25,
+    "word": "laut",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "громкий, шумный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 26,
+    "word": "ernst",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "серьёзный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 27,
+    "word": "groß",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "большой, высокий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 28,
+    "word": "frei",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "свободный, бесплатный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 29,
+    "word": "super",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "супер, отличный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 30,
+    "word": "voll",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "полный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 31,
+    "word": "alt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "старый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 32,
+    "word": "schlecht",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "плохой, плохо",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 33,
+    "word": "langsam",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "медленный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 34,
+    "word": "toll",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "классный, замечательный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 35,
+    "word": "bereit",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "готовый (к действию)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 36,
+    "word": "falsch",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "неправильный, ложный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 37,
+    "word": "fertig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "готовый; вымотанный (разг.)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 38,
+    "word": "offen",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "открытый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 39,
+    "word": "klein",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "маленький",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 40,
+    "word": "ähnlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "похожий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 41,
+    "word": "früh",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "ранний",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 42,
+    "word": "aktuell",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "актуальный, текущий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 43,
+    "word": "glücklich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "счастливый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 44,
+    "word": "hart",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "жёсткий, твёрдый, тяжёлый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 45,
+    "word": "lustig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "смешной, весёлый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 46,
+    "word": "spät",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "поздний",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 47,
+    "word": "interessant",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "интересный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 48,
+    "word": "cool",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "крутой, классный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 49,
+    "word": "froh",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "радый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 50,
+    "word": "zufrieden",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "довольный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 51,
+    "word": "normal",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "нормальный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 52,
+    "word": "dumm",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "глупый, тупой",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 53,
+    "word": "ruhig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "спокойный, тихий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 54,
+    "word": "kostenlos",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "бесплатный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 55,
+    "word": "jung",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "молодой",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 56,
+    "word": "nett",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "милый, приятный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 57,
+    "word": "geil",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "офигенный, крутой (разг.)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 58,
+    "word": "krank",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "больной",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 59,
+    "word": "schwierig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "сложный, трудный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 60,
+    "word": "halb",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "половинный, полу-",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 61,
+    "word": "komisch",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "странный; смешной",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 62,
+    "word": "praktisch",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "практичный, удобный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 63,
+    "word": "heiß",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "горячий, жаркий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 64,
+    "word": "leer",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "пустой",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 65,
+    "word": "frisch",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "свежий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 66,
+    "word": "kaputt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "сломанный; разбитый/усталый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 67,
+    "word": "teuer",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "дорогой",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 68,
+    "word": "gesund",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "здоровый, полезный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 69,
+    "word": "kalt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "холодный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 70,
+    "word": "nah",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "близкий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 71,
+    "word": "warm",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "тёплый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 72,
+    "word": "müde",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "уставший, сонный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 73,
+    "word": "süß",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "сладкий; милый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 74,
+    "word": "blöd",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "глупый, дурацкий, обидный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 75,
+    "word": "sauber",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "чистый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 76,
+    "word": "leise",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "тихий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 77,
+    "word": "locker",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "расслабленный, свободный, лёгкий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 78,
+    "word": "freundlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "дружелюбный, приветливый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 79,
+    "word": "günstig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "выгодный, недорогой",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 80,
+    "word": "dunkel",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "тёмный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 81,
+    "word": "spannend",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "захватывающий, интересный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 82,
+    "word": "langweilig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "скучный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 83,
+    "word": "verrückt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "сумасшедший, безумный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 84,
+    "word": "fit",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "в форме, бодрый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 85,
+    "word": "krass",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "жёсткий, мощный, крутой (разг.)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 86,
+    "word": "lecker",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "вкусный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 87,
+    "word": "hell",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "светлый, яркий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 88,
+    "word": "entspannt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "расслабленный, спокойный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 89,
+    "word": "billig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "дешёвый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 90,
+    "word": "pünktlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "пунктуальный, вовремя",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 91,
+    "word": "verschieden",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "разный, различный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 92,
+    "word": "eigen",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "собственный",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 93,
+    "word": "nervig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "бесячий, раздражающий",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 94,
+    "word": "gestresst",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "в стрессе, напряжённый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 95,
+    "word": "weiß",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "белый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 96,
+    "word": "genau",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "точный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 97,
+    "word": "online",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "онлайн",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 98,
+    "word": "rund",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "круглый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 99,
+    "word": "fest",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "крепкий, твёрдый, постоянный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 100,
+    "word": "gemeinsam",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "совместный, общий",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 101,
+    "word": "häufig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "частый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 102,
+    "word": "plötzlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "внезапный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 103,
+    "word": "schwarz",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "чёрный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 104,
+    "word": "selten",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "редкий",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 105,
+    "word": "komplett",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "полный, комплектный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 106,
+    "word": "knapp",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "скудный, в обрез, тесный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 107,
+    "word": "reich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "богатый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 108,
+    "word": "rot",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "красный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 109,
+    "word": "ehrlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "честный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 110,
+    "word": "aktiv",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "активный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 111,
+    "word": "stolz",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "гордый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 112,
+    "word": "erfolgreich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "успешный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 113,
+    "word": "regelmäßig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "регулярный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 114,
+    "word": "perfekt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "идеальный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 115,
+    "word": "ständig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "постоянный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 116,
+    "word": "persönlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "личный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 117,
+    "word": "tief",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "глубокий, низкий",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 118,
+    "word": "nötig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "нужный, необходимый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 119,
+    "word": "wahr",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "правдивый, истинный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 120,
+    "word": "schlimm",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "плохой, страшный, ужасный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 121,
+    "word": "verantwortlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "ответственный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 122,
+    "word": "grün",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "зелёный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 123,
+    "word": "arm",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "бедный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 124,
+    "word": "notwendig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "необходимый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 125,
+    "word": "geschlossen",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "закрытый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 126,
+    "word": "öffentlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "общественный, публичный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 127,
+    "word": "unmöglich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "невозможный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 128,
+    "word": "offiziell",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "официальный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 129,
+    "word": "blau",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "синий, голубой",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 130,
+    "word": "traurig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "грустный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 131,
+    "word": "dringend",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "срочный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 132,
+    "word": "gefährlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "опасный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 133,
+    "word": "automatisch",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "автоматический",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 134,
+    "word": "eng",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "узкий, тесный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 135,
+    "word": "single",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "свободен / без пары",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 136,
+    "word": "breit",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "широкий",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 137,
+    "word": "privat",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "личный, частный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 138,
+    "word": "witzig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "остроумный, смешной",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 139,
+    "word": "aufmerksam",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "внимательный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 140,
+    "word": "ewig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "вечный, бесконечно долгий",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 141,
+    "word": "braun",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "коричневый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 142,
+    "word": "verheiratet",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "женат / замужем",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 143,
+    "word": "sinnvoll",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "разумный, имеющий смысл",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 144,
+    "word": "gelb",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "жёлтый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 145,
+    "word": "wach",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "бодрствующий, проснувшийся",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 146,
+    "word": "besetzt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "занято (место/линия/туалет)",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 147,
+    "word": "still",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "тихий, безмолвный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 148,
+    "word": "vorsichtig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "осторожный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 149,
+    "word": "zuständig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "ответственный (в ведомстве/офисе)",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 150,
+    "word": "scharf",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "острый (еда/нож); чёткий (фото)",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 151,
+    "word": "schwach",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "слабый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 152,
+    "word": "unterschiedlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "различный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 153,
+    "word": "dick",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "толстый, густой",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 154,
+    "word": "verfügbar",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "доступный (в наличии)",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 155,
+    "word": "fair",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "честный, справедливый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 156,
+    "word": "typisch",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "типичный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 157,
+    "word": "verliebt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "влюблённый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 158,
+    "word": "peinlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "неловкий, стыдный (кринж)",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 159,
+    "word": "fein",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "мелкий, тонкий",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 160,
+    "word": "technisch",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "технический",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 161,
+    "word": "sauer",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "обиженный/злой (разг.); кислый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 162,
+    "word": "spontan",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "спонтанный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 163,
+    "word": "mega",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "мега, супер (разг.)",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 164,
+    "word": "seltsam",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "странный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 165,
+    "word": "trocken",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "сухой",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 166,
+    "word": "angenehm",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "приятный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 167,
+    "word": "digital",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "цифровой",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 168,
+    "word": "hilfreich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "полезный, помогающий",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 169,
+    "word": "glatt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "гладкий, скользкий",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 170,
+    "word": "grau",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "серый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 171,
+    "word": "bequem",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "удобный, комфортный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 172,
+    "word": "finanziell",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "финансовый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 173,
+    "word": "schrecklich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "ужасный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 174,
+    "word": "ideal",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "идеальный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 175,
+    "word": "einzeln",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "отдельный, одиночный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 176,
+    "word": "erreichbar",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "на связи, доступный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 177,
+    "word": "wütend",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "злой, в ярости",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 178,
+    "word": "unsicher",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "неуверенный, небезопасный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 179,
+    "word": "neugierig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "любопытный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 180,
+    "word": "niedrig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "низкий",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 181,
+    "word": "schlau",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "умный, сообразительный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 182,
+    "word": "fleißig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "прилежный, трудолюбивый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 183,
+    "word": "furchtbar",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "ужасный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 184,
+    "word": "nass",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "мокрый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 185,
+    "word": "nützlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "полезный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 186,
+    "word": "rechtlich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "юридический, правовой",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 187,
+    "word": "klug",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "умный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 188,
+    "word": "unangenehm",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "неприятный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 189,
+    "word": "faul",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "ленивый; тухлый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 190,
+    "word": "flach",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "плоский",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 191,
+    "word": "grob",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "грубый, примерный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 192,
+    "word": "dünn",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "тонкий, худой",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 193,
+    "word": "beruflich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "рабочий, профессиональный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 194,
+    "word": "bunt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "разноцветный, пёстрый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 195,
+    "word": "nervös",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "нервный, волнующийся",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 196,
+    "word": "satt",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "сытый",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 197,
+    "word": "gültig",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "действительный (билет/виза/документ)",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 198,
+    "word": "weich",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "мягкий",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 199,
+    "word": "sinnlos",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "бессмысленный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 200,
+    "word": "kreativ",
+    "article": "",
+    "type": "Прилагательное",
+    "ru": "креативный",
+    "chance": "~90–99% (еженедельно / регулярно)",
+    "learnedKatas": 0
+  }
+]

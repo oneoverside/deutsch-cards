@@ -18,6 +18,7 @@ public class ClientFlashcardService
     private List<LidQuestion> _lidQuestions = new();
     private List<TelcCard> _telcCards = new();
     private List<TelcCard> _oralCards = new();
+    private Dictionary<string, List<BaseWordEntry>>? _baseWordsCache;
     private bool _initialized;
 
     private const string StoreKey = "deutschcards_store_v1";
@@ -25,7 +26,7 @@ public class ClientFlashcardService
 
     // Версия статичных данных: менять при обновлении JSON в wwwroot/data,
     // иначе браузер отдаст закэшированный старый файл.
-    private const string DataVersion = "v5";
+    private const string DataVersion = "v6";
 
     // Общее облако (Supabase, бесплатный тариф).
     // Publishable-ключ публичный по дизайну — его можно вшивать в клиентский код.
@@ -1154,5 +1155,40 @@ public class ClientFlashcardService
             return filtered.OrderBy(_ => Random.Shared.Next()).Take(takeCount)
                 .Select(c => new Flashcard { Id = c.Id, Front = c.Front, Back = c.Back, ListIds = [..c.ListIds], CreatedAt = c.CreatedAt }).ToList();
         }
+    }
+
+    public async Task<Dictionary<string, List<BaseWordEntry>>> GetAllBaseWordsAsync()
+    {
+        if (_baseWordsCache != null) return _baseWordsCache;
+
+        var files = new (string Key, string Path)[]
+        {
+            ("verbs", $"data/words_verbs.json?v={DataVersion}"),
+            ("function", $"data/words_function.json?v={DataVersion}"),
+            ("nouns", $"data/words_nouns.json?v={DataVersion}"),
+            ("adjectives", $"data/words_adjectives.json?v={DataVersion}"),
+        };
+
+        var result = new Dictionary<string, List<BaseWordEntry>>();
+        var tasks = files.Select(async f =>
+        {
+            try
+            {
+                var list = await _http.GetFromJsonAsync<List<BaseWordEntry>>(f.Path, JsonOptions);
+                return (f.Key, list ?? new List<BaseWordEntry>());
+            }
+            catch
+            {
+                return (f.Key, new List<BaseWordEntry>());
+            }
+        });
+
+        foreach (var (key, list) in await Task.WhenAll(tasks))
+        {
+            result[key] = list;
+        }
+
+        _baseWordsCache = result;
+        return _baseWordsCache;
     }
 }

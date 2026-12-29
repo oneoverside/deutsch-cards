@@ -100,6 +100,18 @@ public class TelcCard
     public List<string> Topics { get; set; } = new();
 }
 
+/// <summary>Слово из базового словаря (глаголы, служебные, существительные, прилагательные).</summary>
+public class BaseWordEntry
+{
+    public int Rank { get; set; }
+    public string Word { get; set; } = string.Empty;
+    public string Article { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;
+    public string Ru { get; set; } = string.Empty;
+    public string Chance { get; set; } = string.Empty;
+    public int LearnedKatas { get; set; }
+}
+
 /// <summary>FSRS-состояние памяти по одному направлению карточки telc.</summary>
 public class FsrsState
 {

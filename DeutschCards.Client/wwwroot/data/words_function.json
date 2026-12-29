@@ -1,0 +1,5555 @@
+[
+  {
+    "rank": 1,
+    "word": "der / die / das",
+    "article": "",
+    "type": "Артикль",
+    "ru": "определённый артикль (он/она/оно; также указат. «этот/тот»)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 2,
+    "word": "ein / eine",
+    "article": "",
+    "type": "Артикль",
+    "ru": "неопределённый артикль («какой-то / один»)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 3,
+    "word": "ich",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "я",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 4,
+    "word": "du",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "ты",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 5,
+    "word": "er / sie / es",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "он / она / оно",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 6,
+    "word": "wir",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "мы",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 7,
+    "word": "ihr",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "вы (несколько «ты»)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 8,
+    "word": "sie / Sie",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "они / Вы (вежл.)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 9,
+    "word": "und",
+    "article": "",
+    "type": "Союз",
+    "ru": "и",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 10,
+    "word": "nicht",
+    "article": "",
+    "type": "Отрицание",
+    "ru": "не",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 11,
+    "word": "kein / keine",
+    "article": "",
+    "type": "Отрицание",
+    "ru": "никакой, не (перед существительным)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 12,
+    "word": "in",
+    "article": "",
+    "type": "Предлог",
+    "ru": "в (+ Dat где? / + Akk куда?)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 13,
+    "word": "zu",
+    "article": "",
+    "type": "Предлог / Частица",
+    "ru": "к (+ Dat); слишком; инфинитивная частица",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 14,
+    "word": "mit",
+    "article": "",
+    "type": "Предлог",
+    "ru": "с (+ Dat)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 15,
+    "word": "auf",
+    "article": "",
+    "type": "Предлог",
+    "ru": "на (+ Dat / + Akk)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 16,
+    "word": "für",
+    "article": "",
+    "type": "Предлог",
+    "ru": "для, за (+ Akk)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 17,
+    "word": "von",
+    "article": "",
+    "type": "Предлог",
+    "ru": "от, из, о (+ Dat)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 18,
+    "word": "an",
+    "article": "",
+    "type": "Предлог",
+    "ru": "на (вертикально), у, в (+ Dat / + Akk)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 19,
+    "word": "bei",
+    "article": "",
+    "type": "Предлог",
+    "ru": "у, при (+ Dat)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 20,
+    "word": "aus",
+    "article": "",
+    "type": "Предлог",
+    "ru": "из (+ Dat)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 21,
+    "word": "nach",
+    "article": "",
+    "type": "Предлог",
+    "ru": "после; в (город/страну) (+ Dat)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 22,
+    "word": "aber",
+    "article": "",
+    "type": "Союз",
+    "ru": "но, а",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 23,
+    "word": "oder",
+    "article": "",
+    "type": "Союз",
+    "ru": "или",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 24,
+    "word": "dass",
+    "article": "",
+    "type": "Союз",
+    "ru": "что (придаточное)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 25,
+    "word": "wenn",
+    "article": "",
+    "type": "Союз",
+    "ru": "если; когда (повторяющееся/будущее)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 26,
+    "word": "weil",
+    "article": "",
+    "type": "Союз",
+    "ru": "потому что",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 27,
+    "word": "ja",
+    "article": "",
+    "type": "Частица / Маркер",
+    "ru": "да; ведь, же (модальная частица)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 28,
+    "word": "nein",
+    "article": "",
+    "type": "Отрицание",
+    "ru": "нет",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 29,
+    "word": "ne / nee",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "неа, нет (разг.)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 30,
+    "word": "auch",
+    "article": "",
+    "type": "Наречие / Частица",
+    "ru": "тоже, также",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 31,
+    "word": "so",
+    "article": "",
+    "type": "Наречие / Маркер",
+    "ru": "так, такой; «ну так»",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 32,
+    "word": "wie",
+    "article": "",
+    "type": "Вопрос / Союз",
+    "ru": "как",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 33,
+    "word": "was",
+    "article": "",
+    "type": "Вопрос / Местоимение",
+    "ru": "что; что-то (разг. вместо etwas)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 34,
+    "word": "wer",
+    "article": "",
+    "type": "Вопрос",
+    "ru": "кто",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 35,
+    "word": "wo",
+    "article": "",
+    "type": "Вопрос",
+    "ru": "где",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 36,
+    "word": "wann",
+    "article": "",
+    "type": "Вопрос",
+    "ru": "когда",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 37,
+    "word": "warum",
+    "article": "",
+    "type": "Вопрос",
+    "ru": "почему",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 38,
+    "word": "hier",
+    "article": "",
+    "type": "Наречие",
+    "ru": "здесь, тут",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 39,
+    "word": "da",
+    "article": "",
+    "type": "Наречие / Союз",
+    "ru": "тут, там; так как",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 40,
+    "word": "dort",
+    "article": "",
+    "type": "Наречие",
+    "ru": "там",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 41,
+    "word": "jetzt",
+    "article": "",
+    "type": "Наречие",
+    "ru": "сейчас",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 42,
+    "word": "heute",
+    "article": "",
+    "type": "Наречие",
+    "ru": "сегодня",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 43,
+    "word": "morgen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "завтра",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 44,
+    "word": "gestern",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вчера",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 45,
+    "word": "immer",
+    "article": "",
+    "type": "Наречие",
+    "ru": "всегда",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 46,
+    "word": "nie",
+    "article": "",
+    "type": "Наречие",
+    "ru": "никогда",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 47,
+    "word": "schon",
+    "article": "",
+    "type": "Наречие / Частица",
+    "ru": "уже; ладно/уж (модальная)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 48,
+    "word": "noch",
+    "article": "",
+    "type": "Наречие",
+    "ru": "ещё",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 49,
+    "word": "nur",
+    "article": "",
+    "type": "Частица",
+    "ru": "только",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 50,
+    "word": "sehr",
+    "article": "",
+    "type": "Наречие",
+    "ru": "очень",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 51,
+    "word": "ganz",
+    "article": "",
+    "type": "Наречие",
+    "ru": "совсем, целый; довольно",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 52,
+    "word": "viel / viele",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "много / многие",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 53,
+    "word": "wenig / wenige",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "мало / немногие",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 54,
+    "word": "alles",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "всё",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 55,
+    "word": "alle",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "все",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 56,
+    "word": "etwas",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "что-то, немного",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 57,
+    "word": "nichts",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "ничего",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 58,
+    "word": "man",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "безличное «говорят / можно / принято»",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 59,
+    "word": "mein / dein / sein",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "мой / твой / его",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 60,
+    "word": "unser / euer / ihr",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "наш / ваш / её, их",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 61,
+    "word": "dieser / diese / dieses",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "этот / эта / это",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 62,
+    "word": "sich",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "себя, -ся (возвратное)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 63,
+    "word": "doch",
+    "article": "",
+    "type": "Частица",
+    "ru": "же, ведь; напротив (ответ на отрицание)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 64,
+    "word": "mal",
+    "article": "",
+    "type": "Частица",
+    "ru": "ка, разок (смягчает просьбу: «sag mal»)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 65,
+    "word": "halt",
+    "article": "",
+    "type": "Частица",
+    "ru": "просто, ну уж так (разг. маркер носителя)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 66,
+    "word": "eben",
+    "article": "",
+    "type": "Частица / Наречие",
+    "ru": "именно, просто; только что",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 67,
+    "word": "eigentlich",
+    "article": "",
+    "type": "Наречие / Частица",
+    "ru": "вообще-то, на самом деле",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 68,
+    "word": "irgendwie",
+    "article": "",
+    "type": "Наречие / Маркер",
+    "ru": "как-то, в каком-то смысле",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 69,
+    "word": "also",
+    "article": "",
+    "type": "Маркер речи / Союз",
+    "ru": "итак, ну значит, то есть",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 70,
+    "word": "genau",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "точно, именно",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 71,
+    "word": "klar",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "конечно, ясно",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 72,
+    "word": "okay / ok",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "окей, ладно",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 73,
+    "word": "na ja",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "ну такое, ну ладно",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 74,
+    "word": "echt",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "реально, правда? (разг.)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 75,
+    "word": "wirklich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "действительно, правда",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 76,
+    "word": "natürlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "конечно, естественно",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 77,
+    "word": "vielleicht",
+    "article": "",
+    "type": "Наречие",
+    "ru": "может быть, возможно",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 78,
+    "word": "wieder",
+    "article": "",
+    "type": "Наречие",
+    "ru": "снова, опять",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 79,
+    "word": "gerade",
+    "article": "",
+    "type": "Наречие",
+    "ru": "прямо сейчас; только что",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 80,
+    "word": "gleich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "сейчас (через минуту), сразу; одинаковый",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 81,
+    "word": "dann",
+    "article": "",
+    "type": "Наречие / Союз",
+    "ru": "потом, тогда",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 82,
+    "word": "später",
+    "article": "",
+    "type": "Наречие",
+    "ru": "позже",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 83,
+    "word": "bald",
+    "article": "",
+    "type": "Наречие",
+    "ru": "скоро",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 84,
+    "word": "oft",
+    "article": "",
+    "type": "Наречие",
+    "ru": "часто",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 85,
+    "word": "manchmal",
+    "article": "",
+    "type": "Наречие",
+    "ru": "иногда",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 86,
+    "word": "über",
+    "article": "",
+    "type": "Предлог",
+    "ru": "над, о, через (+ Dat / + Akk)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 87,
+    "word": "unter",
+    "article": "",
+    "type": "Предлог",
+    "ru": "под, среди (+ Dat / + Akk)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 88,
+    "word": "vor",
+    "article": "",
+    "type": "Предлог",
+    "ru": "перед; назад (о времени) (+ Dat / + Akk)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 89,
+    "word": "um",
+    "article": "",
+    "type": "Предлог",
+    "ru": "вокруг; в (о часах) (+ Akk)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 90,
+    "word": "durch",
+    "article": "",
+    "type": "Предлог",
+    "ru": "через, сквозь (+ Akk)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 91,
+    "word": "ohne",
+    "article": "",
+    "type": "Предлог",
+    "ru": "без (+ Akk)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 92,
+    "word": "gegen",
+    "article": "",
+    "type": "Предлог",
+    "ru": "против; около (+ Akk)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 93,
+    "word": "bis",
+    "article": "",
+    "type": "Предлог / Союз",
+    "ru": "до (+ Akk); пока не",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 94,
+    "word": "seit",
+    "article": "",
+    "type": "Предлог",
+    "ru": "с (какого-то времени) (+ Dat)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 95,
+    "word": "als",
+    "article": "",
+    "type": "Союз",
+    "ru": "чем (при сравнении); когда (в прошлом); в качестве",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 96,
+    "word": "ob",
+    "article": "",
+    "type": "Союз",
+    "ru": "ли (косвенный вопрос)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 97,
+    "word": "denn",
+    "article": "",
+    "type": "Союз / Частица",
+    "ru": "так как; же (в вопросах: «was ist denn los?»)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 98,
+    "word": "deshalb",
+    "article": "",
+    "type": "Наречие / Союз",
+    "ru": "поэтому",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 99,
+    "word": "deswegen",
+    "article": "",
+    "type": "Наречие / Союз",
+    "ru": "из-за этого, поэтому",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 100,
+    "word": "trotzdem",
+    "article": "",
+    "type": "Наречие / Союз",
+    "ru": "тем не менее, всё равно",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 101,
+    "word": "sonst",
+    "article": "",
+    "type": "Наречие / Союз",
+    "ru": "иначе, а то; в остальном",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 102,
+    "word": "einfach",
+    "article": "",
+    "type": "Наречие / Частица",
+    "ru": "просто",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 103,
+    "word": "ziemlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "довольно, прилично",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 104,
+    "word": "total",
+    "article": "",
+    "type": "Наречие",
+    "ru": "полностью, жутко (разг.)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 105,
+    "word": "voll",
+    "article": "",
+    "type": "Наречие / Частица",
+    "ru": "очень, реально (разг.: «voll gut»)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 106,
+    "word": "mega",
+    "article": "",
+    "type": "Наречие / Маркер",
+    "ru": "мега, супер (разг.)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 107,
+    "word": "krass",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "жесть, круто, офигеть (разг.)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 108,
+    "word": "leider",
+    "article": "",
+    "type": "Наречие",
+    "ru": "к сожалению",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 109,
+    "word": "sicher",
+    "article": "",
+    "type": "Наречие",
+    "ru": "наверняка, точно",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 110,
+    "word": "bestimmt",
+    "article": "",
+    "type": "Наречие",
+    "ru": "определённо, наверняка",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 111,
+    "word": "wahrscheinlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вероятно, скорее всего",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 112,
+    "word": "gar nicht",
+    "article": "",
+    "type": "Отрицание",
+    "ru": "вообще не, совсем не",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 113,
+    "word": "überhaupt",
+    "article": "",
+    "type": "Частица",
+    "ru": "вообще",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 114,
+    "word": "sowieso",
+    "article": "",
+    "type": "Наречие",
+    "ru": "всё равно, так и так",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 115,
+    "word": "eh",
+    "article": "",
+    "type": "Частица",
+    "ru": "всё равно, и так (разг. аналог sowieso)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 116,
+    "word": "genug",
+    "article": "",
+    "type": "Наречие",
+    "ru": "достаточно, хватит",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 117,
+    "word": "mehr",
+    "article": "",
+    "type": "Наречие",
+    "ru": "больше",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 118,
+    "word": "weniger",
+    "article": "",
+    "type": "Наречие",
+    "ru": "меньше",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 119,
+    "word": "zusammen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вместе",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 120,
+    "word": "allein / alleine",
+    "article": "",
+    "type": "Наречие",
+    "ru": "один, в одиночку",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 121,
+    "word": "alles klar",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "всё ясно, договорились",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 122,
+    "word": "kein Problem",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "без проблем",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 123,
+    "word": "gerne",
+    "article": "",
+    "type": "Маркер речи / Наречие",
+    "ru": "с удовольствием; пожалуйста (в ответ на спасибо)",
+    "chance": "~100% (ежедневно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 124,
+    "word": "nicht nur … sondern auch",
+    "article": "",
+    "type": "Двойной союз",
+    "ru": "не только … но и",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 125,
+    "word": "auf einmal",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вдруг; сразу (за один раз)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 126,
+    "word": "auf jeden Fall",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "в любом случае, сто процентов",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 127,
+    "word": "auf keinen Fall",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "ни в коем случае",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 128,
+    "word": "so ein",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "такой (разг.: «so ein Quatsch»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 129,
+    "word": "so oder so",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "так или иначе",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 130,
+    "word": "aus Versehen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "случайно, по ошибке",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 131,
+    "word": "oder?",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "да? ведь так? (в конце фразы)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 132,
+    "word": "was für ein",
+    "article": "",
+    "type": "Вопрос",
+    "ru": "что за (какой именно)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 133,
+    "word": "am Ende",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в итоге, в конце",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 134,
+    "word": "am liebsten",
+    "article": "",
+    "type": "Наречие",
+    "ru": "охотнее всего",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 135,
+    "word": "zum Glück",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "к счастью",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 136,
+    "word": "bis bald",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "до скорого",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 137,
+    "word": "bis dann",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "до встречи, пока",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 138,
+    "word": "bis gleich",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "до скорого (через пару минут)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 139,
+    "word": "ab",
+    "article": "",
+    "type": "Предлог",
+    "ru": "начиная с (+ Dat)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 140,
+    "word": "ab sofort",
+    "article": "",
+    "type": "Наречие",
+    "ru": "с этого момента, немедленно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 141,
+    "word": "ab und zu",
+    "article": "",
+    "type": "Наречие",
+    "ru": "время от времени",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 142,
+    "word": "damit",
+    "article": "",
+    "type": "Союз / da-слово",
+    "ru": "чтобы; с этим / тем самым",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 143,
+    "word": "selbst / selber",
+    "article": "",
+    "type": "Местоимение / Частица",
+    "ru": "сам; даже",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 144,
+    "word": "zwischen",
+    "article": "",
+    "type": "Предлог",
+    "ru": "между (+ Dat / + Akk)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 145,
+    "word": "dabei",
+    "article": "",
+    "type": "da-слово",
+    "ru": "при этом, с собой",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 146,
+    "word": "sondern",
+    "article": "",
+    "type": "Союз",
+    "ru": "а (после отрицания: «nicht A, sondern B»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 147,
+    "word": "erst",
+    "article": "",
+    "type": "Частица",
+    "ru": "только (о времени/числе: «erst um 8»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 148,
+    "word": "andere / anderer",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "другой",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 149,
+    "word": "wohl",
+    "article": "",
+    "type": "Частица",
+    "ru": "пожалуй, наверное",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 150,
+    "word": "dazu",
+    "article": "",
+    "type": "da-слово",
+    "ru": "к этому, для этого, к тому же",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 151,
+    "word": "dafür",
+    "article": "",
+    "type": "da-слово",
+    "ru": "за это, для этого, зато",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 152,
+    "word": "während",
+    "article": "",
+    "type": "Предлог / Союз",
+    "ru": "во время (+ Gen); в то время как",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 153,
+    "word": "weg",
+    "article": "",
+    "type": "Наречие",
+    "ru": "прочь, нет на месте",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 154,
+    "word": "wegen",
+    "article": "",
+    "type": "Предлог",
+    "ru": "из-за (+ Gen / разг. + Dat)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 155,
+    "word": "etwa",
+    "article": "",
+    "type": "Частица / Наречие",
+    "ru": "примерно; неужели (в вопросах)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 156,
+    "word": "jeder / jede / jedes",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "каждый",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 157,
+    "word": "recht",
+    "article": "",
+    "type": "Наречие",
+    "ru": "довольно, весьма",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 158,
+    "word": "davon",
+    "article": "",
+    "type": "da-слово",
+    "ru": "от этого, об этом, из них",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 159,
+    "word": "fast",
+    "article": "",
+    "type": "Наречие",
+    "ru": "почти",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 160,
+    "word": "zurück",
+    "article": "",
+    "type": "Наречие",
+    "ru": "назад, обратно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 161,
+    "word": "einige",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "несколько, некоторые",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 162,
+    "word": "darauf",
+    "article": "",
+    "type": "da-слово",
+    "ru": "на это, об этом (часто «drauf»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 163,
+    "word": "sogar",
+    "article": "",
+    "type": "Частица",
+    "ru": "даже",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 164,
+    "word": "zwar … aber",
+    "article": "",
+    "type": "Двойной союз",
+    "ru": "хотя и … но",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 165,
+    "word": "allerdings",
+    "article": "",
+    "type": "Наречие / Союз",
+    "ru": "однако, правда",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 166,
+    "word": "jemand",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "кто-то",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 167,
+    "word": "neben",
+    "article": "",
+    "type": "Предлог",
+    "ru": "рядом с (+ Dat / + Akk)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 168,
+    "word": "statt / anstatt",
+    "article": "",
+    "type": "Предлог",
+    "ru": "вместо (+ Gen)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 169,
+    "word": "besonders",
+    "article": "",
+    "type": "Наречие",
+    "ru": "особенно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 170,
+    "word": "ne?",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "да? правда же? (в конце фразы)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 171,
+    "word": "darüber",
+    "article": "",
+    "type": "da-слово",
+    "ru": "об этом, над этим (часто «drüber»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 172,
+    "word": "hin und her",
+    "article": "",
+    "type": "Наречие",
+    "ru": "туда-сюда",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 173,
+    "word": "hin und wieder",
+    "article": "",
+    "type": "Наречие",
+    "ru": "время от времени",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 174,
+    "word": "je … desto",
+    "article": "",
+    "type": "Двойной союз",
+    "ru": "чем … тем",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 175,
+    "word": "außerdem",
+    "article": "",
+    "type": "Наречие / Союз",
+    "ru": "кроме того",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 176,
+    "word": "beide",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "оба, обе",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 177,
+    "word": "daher",
+    "article": "",
+    "type": "da-слово",
+    "ru": "оттуда; поэтому",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 178,
+    "word": "kaum",
+    "article": "",
+    "type": "Наречие",
+    "ru": "едва, почти не",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 179,
+    "word": "daran",
+    "article": "",
+    "type": "da-слово",
+    "ru": "об этом, в этом, над этим (часто «dran»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 180,
+    "word": "anders",
+    "article": "",
+    "type": "Наречие",
+    "ru": "по-другому, иначе",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 181,
+    "word": "eher",
+    "article": "",
+    "type": "Наречие",
+    "ru": "скорее, вернее",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 182,
+    "word": "hinter",
+    "article": "",
+    "type": "Предлог",
+    "ru": "за, позади (+ Dat / + Akk)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 183,
+    "word": "pro",
+    "article": "",
+    "type": "Предлог",
+    "ru": "за, на (единицу: «pro Monat»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 184,
+    "word": "lieber",
+    "article": "",
+    "type": "Наречие",
+    "ru": "лучше, охотнее",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 185,
+    "word": "nachdem",
+    "article": "",
+    "type": "Союз",
+    "ru": "после того как",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 186,
+    "word": "sofort",
+    "article": "",
+    "type": "Наречие",
+    "ru": "немедленно, сразу",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 187,
+    "word": "danach",
+    "article": "",
+    "type": "da-слово",
+    "ru": "после этого, потом",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 188,
+    "word": "damals",
+    "article": "",
+    "type": "Наречие",
+    "ru": "тогда (в прошлом)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 189,
+    "word": "endlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "наконец-то",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 190,
+    "word": "egal",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "всё равно, пофиг",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 191,
+    "word": "alter",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "чувак / офигеть (разг.)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 192,
+    "word": "gegenüber",
+    "article": "",
+    "type": "Предлог",
+    "ru": "напротив; по отношению к (+ Dat)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 193,
+    "word": "oben",
+    "article": "",
+    "type": "Наречие",
+    "ru": "наверху",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 194,
+    "word": "rund",
+    "article": "",
+    "type": "Наречие",
+    "ru": "около, примерно (перед числами)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 195,
+    "word": "los",
+    "article": "",
+    "type": "Частица / Маркер",
+    "ru": "поехали!, что случилось? («was ist los?»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 196,
+    "word": "mehrere",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "несколько",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 197,
+    "word": "niemand",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "никто",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 198,
+    "word": "schließlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в конце концов; ведь",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 199,
+    "word": "früher",
+    "article": "",
+    "type": "Наречие",
+    "ru": "раньше",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 200,
+    "word": "darum",
+    "article": "",
+    "type": "da-слово / Союз",
+    "ru": "поэтому; вокруг этого / об этом",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 201,
+    "word": "bevor",
+    "article": "",
+    "type": "Союз",
+    "ru": "прежде чем",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 202,
+    "word": "raus",
+    "article": "",
+    "type": "Наречие",
+    "ru": "наружу (разг. вместо heraus/hinaus)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 203,
+    "word": "obwohl",
+    "article": "",
+    "type": "Союз",
+    "ru": "хотя",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 204,
+    "word": "wieso",
+    "article": "",
+    "type": "Вопрос",
+    "ru": "почему, с чего бы (разг.)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 205,
+    "word": "innerhalb",
+    "article": "",
+    "type": "Предлог",
+    "ru": "внутри, в течение (+ Gen)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 206,
+    "word": "rein",
+    "article": "",
+    "type": "Наречие",
+    "ru": "внутрь (разг. вместо herein/hinein)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 207,
+    "word": "stimmt",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "верно, точно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 208,
+    "word": "völlig",
+    "article": "",
+    "type": "Наречие",
+    "ru": "полностью, совершенно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 209,
+    "word": "ach komm",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "да ладно тебе",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 210,
+    "word": "ach so",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "а, вон оно что, понятно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 211,
+    "word": "außer",
+    "article": "",
+    "type": "Предлог",
+    "ru": "кроме (+ Dat)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 212,
+    "word": "na gut",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "ну ладно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 213,
+    "word": "na klar",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "ну конечно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 214,
+    "word": "na und?",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "ну и что?",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 215,
+    "word": "trotz",
+    "article": "",
+    "type": "Предлог",
+    "ru": "несмотря на (+ Gen / разг. + Dat)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 216,
+    "word": "vorbei",
+    "article": "",
+    "type": "Наречие",
+    "ru": "мимо; прошло / закончилось",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 217,
+    "word": "dagegen",
+    "article": "",
+    "type": "da-слово",
+    "ru": "против этого; напротив",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 218,
+    "word": "wobei",
+    "article": "",
+    "type": "wo-слово / Союз",
+    "ru": "причём, при этом",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 219,
+    "word": "sowohl … als auch",
+    "article": "",
+    "type": "Двойной союз",
+    "ru": "как … так и",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 220,
+    "word": "per",
+    "article": "",
+    "type": "Предлог",
+    "ru": "через, по («per E-Mail / Karte»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 221,
+    "word": "tatsächlich",
+    "article": "",
+    "type": "Наречие / Маркер",
+    "ru": "на самом деле, действительно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 222,
+    "word": "links",
+    "article": "",
+    "type": "Наречие",
+    "ru": "слева, налево",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 223,
+    "word": "nämlich",
+    "article": "",
+    "type": "Наречие / Союз",
+    "ru": "а именно, дело в том что",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 224,
+    "word": "falls",
+    "article": "",
+    "type": "Союз",
+    "ru": "в случае если",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 225,
+    "word": "rechts",
+    "article": "",
+    "type": "Наречие",
+    "ru": "справа, направо",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 226,
+    "word": "zumindest",
+    "article": "",
+    "type": "Наречие",
+    "ru": "по крайней мере",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 227,
+    "word": "übrigens",
+    "article": "",
+    "type": "Наречие / Маркер",
+    "ru": "кстати",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 228,
+    "word": "mindestens",
+    "article": "",
+    "type": "Наречие",
+    "ru": "как минимум",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 229,
+    "word": "überall",
+    "article": "",
+    "type": "Наречие",
+    "ru": "везде",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 230,
+    "word": "welcher / welche / welches",
+    "article": "",
+    "type": "Вопрос / Местоимение",
+    "ru": "какой, который",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 231,
+    "word": "bereit",
+    "article": "",
+    "type": "Наречие",
+    "ru": "готов",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 232,
+    "word": "fertig",
+    "article": "",
+    "type": "Наречие / Маркер",
+    "ru": "готово, закончено",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 233,
+    "word": "manche",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "некоторые",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 234,
+    "word": "nochmal",
+    "article": "",
+    "type": "Наречие",
+    "ru": "ещё раз",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 235,
+    "word": "plötzlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вдруг, внезапно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 236,
+    "word": "unten",
+    "article": "",
+    "type": "Наречие",
+    "ru": "внизу",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 237,
+    "word": "darin",
+    "article": "",
+    "type": "da-слово",
+    "ru": "в этом, внутри (часто «drin»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 238,
+    "word": "mittlerweile",
+    "article": "",
+    "type": "Наречие",
+    "ru": "тем временем, к настоящему моменту",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 239,
+    "word": "teilweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "частично",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 240,
+    "word": "weder … noch",
+    "article": "",
+    "type": "Двойной союз",
+    "ru": "ни … ни",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 241,
+    "word": "selten",
+    "article": "",
+    "type": "Наречие",
+    "ru": "редко",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 242,
+    "word": "unbedingt",
+    "article": "",
+    "type": "Наречие",
+    "ru": "обязательно, непременно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 243,
+    "word": "wenigstens",
+    "article": "",
+    "type": "Наречие",
+    "ru": "по крайней мере, хотя бы",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 244,
+    "word": "zuerst",
+    "article": "",
+    "type": "Наречие",
+    "ru": "сначала",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 245,
+    "word": "genauso",
+    "article": "",
+    "type": "Наречие",
+    "ru": "точно так же",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 246,
+    "word": "inzwischen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "тем временем, уже",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 247,
+    "word": "komplett",
+    "article": "",
+    "type": "Наречие",
+    "ru": "полностью, целиком",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 248,
+    "word": "knapp",
+    "article": "",
+    "type": "Наречие",
+    "ru": "чуть меньше, почти, впритык",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 249,
+    "word": "entweder … oder",
+    "article": "",
+    "type": "Двойной союз",
+    "ru": "либо … либо",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 250,
+    "word": "ehrlich gesagt",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "честно говоря",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 251,
+    "word": "darunter",
+    "article": "",
+    "type": "da-слово",
+    "ru": "под этим; среди них (часто «drunter»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 252,
+    "word": "irgendwann",
+    "article": "",
+    "type": "Наречие",
+    "ru": "когда-нибудь, как-то раз",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 253,
+    "word": "offenbar",
+    "article": "",
+    "type": "Наречие",
+    "ru": "очевидно, по всей видимости",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 254,
+    "word": "zuletzt",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в последний раз, в конце",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 255,
+    "word": "daraus",
+    "article": "",
+    "type": "da-слово",
+    "ru": "из этого",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 256,
+    "word": "bloß",
+    "article": "",
+    "type": "Частица",
+    "ru": "только, же (усиление: «was soll ich bloß tun?»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 257,
+    "word": "erstmal",
+    "article": "",
+    "type": "Наречие",
+    "ru": "сначала, для начала, пока что (разг.)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 258,
+    "word": "immerhin",
+    "article": "",
+    "type": "Наречие",
+    "ru": "всё-таки, как-никак (уже неплохо)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 259,
+    "word": "sobald",
+    "article": "",
+    "type": "Союз",
+    "ru": "как только",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 260,
+    "word": "solange",
+    "article": "",
+    "type": "Союз",
+    "ru": "пока (в течение времени)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 261,
+    "word": "außerhalb",
+    "article": "",
+    "type": "Предлог",
+    "ru": "вне, за пределами (+ Gen)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 262,
+    "word": "ständig",
+    "article": "",
+    "type": "Наречие",
+    "ru": "постоянно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 263,
+    "word": "draußen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "снаружи, на улице",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 264,
+    "word": "irgendwas",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "что-нибудь, что-то (разг.)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 265,
+    "word": "relativ",
+    "article": "",
+    "type": "Наречие",
+    "ru": "относительно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 266,
+    "word": "dahin",
+    "article": "",
+    "type": "da-слово",
+    "ru": "туда",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 267,
+    "word": "irgendwo",
+    "article": "",
+    "type": "Наречие",
+    "ru": "где-то, где-нибудь",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 268,
+    "word": "täglich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "ежедневно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 269,
+    "word": "hinten",
+    "article": "",
+    "type": "Наречие",
+    "ru": "сзади",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 270,
+    "word": "extrem",
+    "article": "",
+    "type": "Наречие",
+    "ru": "крайне, супер",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 271,
+    "word": "diesmal",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в этот раз",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 272,
+    "word": "hoffentlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "надеюсь",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 273,
+    "word": "vorne",
+    "article": "",
+    "type": "Наречие",
+    "ru": "впереди",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 274,
+    "word": "ungefähr",
+    "article": "",
+    "type": "Наречие",
+    "ru": "примерно, приблизительно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 275,
+    "word": "abends",
+    "article": "",
+    "type": "Наречие",
+    "ru": "по вечерам",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 276,
+    "word": "rum",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вокруг, около (разг. вместо herum)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 277,
+    "word": "davor",
+    "article": "",
+    "type": "da-слово",
+    "ru": "до этого, перед этим",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 278,
+    "word": "extra",
+    "article": "",
+    "type": "Наречие",
+    "ru": "специально; дополнительно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 279,
+    "word": "seitdem",
+    "article": "",
+    "type": "Союз / Наречие",
+    "ru": "с тех пор как",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 280,
+    "word": "halb",
+    "article": "",
+    "type": "Наречие",
+    "ru": "наполовину",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 281,
+    "word": "entlang",
+    "article": "",
+    "type": "Предлог",
+    "ru": "вдоль (+ Akk после сущ. / + Gen)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 282,
+    "word": "meistens",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в основном, чаще всего",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 283,
+    "word": "runter",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вниз (разг.)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 284,
+    "word": "sodass",
+    "article": "",
+    "type": "Союз",
+    "ru": "так что",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 285,
+    "word": "woher",
+    "article": "",
+    "type": "Вопрос",
+    "ru": "откуда",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 286,
+    "word": "daneben",
+    "article": "",
+    "type": "da-слово",
+    "ru": "рядом; мимо",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 287,
+    "word": "jährlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "ежегодно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 288,
+    "word": "morgens",
+    "article": "",
+    "type": "Наречие",
+    "ru": "по утрам",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 289,
+    "word": "nachts",
+    "article": "",
+    "type": "Наречие",
+    "ru": "по ночам",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 290,
+    "word": "anscheinend",
+    "article": "",
+    "type": "Наречие",
+    "ru": "по-видимому, похоже",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 291,
+    "word": "womit",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "с чем, чем",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 292,
+    "word": "worauf",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "на что, чего",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 293,
+    "word": "hm",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "хм (пауза раздумья)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 294,
+    "word": "zufällig",
+    "article": "",
+    "type": "Наречие",
+    "ru": "случайно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 295,
+    "word": "normalerweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "обычно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 296,
+    "word": "via",
+    "article": "",
+    "type": "Предлог",
+    "ru": "через («via WhatsApp»)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 297,
+    "word": "wohin",
+    "article": "",
+    "type": "Вопрос",
+    "ru": "куда",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 298,
+    "word": "quasi",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "как бы, практически (очень часто в речи)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 299,
+    "word": "maximal",
+    "article": "",
+    "type": "Наречие",
+    "ru": "максимально",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 300,
+    "word": "inklusive",
+    "article": "",
+    "type": "Предлог",
+    "ru": "включая (+ Gen/Dat)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 301,
+    "word": "irgendwelche",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "какие-нибудь, какие-то",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 302,
+    "word": "wozu",
+    "article": "",
+    "type": "Вопрос",
+    "ru": "зачем, для чего",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 303,
+    "word": "wofür",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "для чего, за что",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 304,
+    "word": "höchstens",
+    "article": "",
+    "type": "Наречие",
+    "ru": "максимум, от силы",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 305,
+    "word": "wovon",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "о чём, от чего",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 306,
+    "word": "einander",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "друг друга",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 307,
+    "word": "dorthin",
+    "article": "",
+    "type": "Наречие",
+    "ru": "туда",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 308,
+    "word": "woran",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "о чём, над чем, по чему",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 309,
+    "word": "äh / ähm",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "эээ (пауза заполнения)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 310,
+    "word": "sozusagen",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "так сказать",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 311,
+    "word": "vorhin",
+    "article": "",
+    "type": "Наречие",
+    "ru": "недавно (сегодня чуть раньше)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 312,
+    "word": "dazwischen",
+    "article": "",
+    "type": "da-слово",
+    "ru": "между этим",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 313,
+    "word": "neulich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "на днях, недавно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 314,
+    "word": "dauernd",
+    "article": "",
+    "type": "Наречие",
+    "ru": "постоянно, всё время (разг.)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 315,
+    "word": "rüber",
+    "article": "",
+    "type": "Наречие",
+    "ru": "на ту сторону, туда (разг.)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 316,
+    "word": "monatlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "ежемесячно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 317,
+    "word": "drinnen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "внутри, в помещении",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 318,
+    "word": "nirgendwo",
+    "article": "",
+    "type": "Наречие",
+    "ru": "нигде",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 319,
+    "word": "ey",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "эй, слушай (разг.)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 320,
+    "word": "circa / ca.",
+    "article": "",
+    "type": "Наречие",
+    "ru": "примерно (в переписке и речи)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 321,
+    "word": "logisch",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "логично, ясное дело",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 322,
+    "word": "absichtlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "намеренно, специально",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 323,
+    "word": "irgendwer",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "кто-нибудь, кто-то (разг.)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 324,
+    "word": "worüber",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "о чём",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 325,
+    "word": "glücklicherweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "к счастью",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 326,
+    "word": "wöchentlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "еженедельно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 327,
+    "word": "nachmittags",
+    "article": "",
+    "type": "Наречие",
+    "ru": "после обеда",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 328,
+    "word": "mittags",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в обед",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 329,
+    "word": "rauf / hoch",
+    "article": "",
+    "type": "Наречие",
+    "ru": "наверх (разг.)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 330,
+    "word": "boah",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "ого / фух / блин (эмоция)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 331,
+    "word": "vorgestern",
+    "article": "",
+    "type": "Наречие",
+    "ru": "позавчера",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 332,
+    "word": "übermorgen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "послезавтра",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 333,
+    "word": "geradeaus",
+    "article": "",
+    "type": "Наречие",
+    "ru": "прямо",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 334,
+    "word": "gell?",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "да ведь? (юг Германии/Австрия)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 335,
+    "word": "digga",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "бро, чувак (молодёжн. разг.)",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 336,
+    "word": "hierhin",
+    "article": "",
+    "type": "Наречие",
+    "ru": "сюда",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 337,
+    "word": "komischerweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "как ни странно",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 338,
+    "word": "mach’s gut",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "счастливо, пока",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 339,
+    "word": "irgendwohin",
+    "article": "",
+    "type": "Наречие",
+    "ru": "куда-то, куда-нибудь",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 340,
+    "word": "irgendwoher",
+    "article": "",
+    "type": "Наречие",
+    "ru": "откуда-то",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 341,
+    "word": "dahinten",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вон там сзади",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 342,
+    "word": "daoben",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вон там наверху",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 343,
+    "word": "daunten",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вон там внизу",
+    "chance": "~95–99% (еженедельно)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 344,
+    "word": "in Bezug auf",
+    "article": "",
+    "type": "Предлог",
+    "ru": "в отношении (+ Akk)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 345,
+    "word": "nicht mal",
+    "article": "",
+    "type": "Отрицание",
+    "ru": "даже не",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 346,
+    "word": "im Ernst",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "серьёзно?",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 347,
+    "word": "im Gegensatz zu",
+    "article": "",
+    "type": "Предлог",
+    "ru": "в отличие от (+ Dat)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 348,
+    "word": "im Gegenteil",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "наоборот, напротив",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 349,
+    "word": "im Grunde",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "по сути, в сущности",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 350,
+    "word": "im Prinzip",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "в принципе",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 351,
+    "word": "im Vergleich zu",
+    "article": "",
+    "type": "Предлог",
+    "ru": "по сравнению с (+ Dat)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 352,
+    "word": "bei weitem",
+    "article": "",
+    "type": "Наречие",
+    "ru": "намного, далеко (при сравнении)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 353,
+    "word": "nach Hause",
+    "article": "",
+    "type": "Наречие",
+    "ru": "домой",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 354,
+    "word": "nach und nach",
+    "article": "",
+    "type": "Наречие",
+    "ru": "постепенно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 355,
+    "word": "was … angeht",
+    "article": "",
+    "type": "Конструкция",
+    "ru": "что касается …",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 356,
+    "word": "was … betrifft",
+    "article": "",
+    "type": "Конструкция",
+    "ru": "что касается …",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 357,
+    "word": "ja wohl",
+    "article": "",
+    "type": "Частица",
+    "ru": "уж наверняка",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 358,
+    "word": "keine Ahnung",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "понятия не имею",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 359,
+    "word": "ohne dass",
+    "article": "",
+    "type": "Союз",
+    "ru": "без того чтобы",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 360,
+    "word": "erst recht",
+    "article": "",
+    "type": "Наречие",
+    "ru": "тем более",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 361,
+    "word": "sowie",
+    "article": "",
+    "type": "Союз",
+    "ru": "а также (в списках и письмах)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 362,
+    "word": "bereits",
+    "article": "",
+    "type": "Наречие",
+    "ru": "уже (более формально, чем schon)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 363,
+    "word": "einmal / zweimal / dreimal",
+    "article": "",
+    "type": "Наречие",
+    "ru": "один раз / дважды / трижды",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 364,
+    "word": "genau genommen",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "строго говоря",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 365,
+    "word": "jedoch",
+    "article": "",
+    "type": "Союз / Наречие",
+    "ru": "однако, тем не менее",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 366,
+    "word": "darüber hinaus",
+    "article": "",
+    "type": "Наречие",
+    "ru": "помимо этого, сверх того",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 367,
+    "word": "kurz gesagt",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "короче говоря",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 368,
+    "word": "überhaupt nicht",
+    "article": "",
+    "type": "Отрицание",
+    "ru": "совершенно не",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 369,
+    "word": "dank",
+    "article": "",
+    "type": "Предлог",
+    "ru": "благодаря (+ Dat/Gen)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 370,
+    "word": "bisher",
+    "article": "",
+    "type": "Наречие",
+    "ru": "до сих пор",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 371,
+    "word": "zunächst",
+    "article": "",
+    "type": "Наречие",
+    "ru": "сначала, прежде всего",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 372,
+    "word": "laut",
+    "article": "",
+    "type": "Предлог",
+    "ru": "согласно, по словам (+ Dat/Gen)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 373,
+    "word": "dadurch",
+    "article": "",
+    "type": "da-слово",
+    "ru": "благодаря этому, из-за этого",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 374,
+    "word": "aufgrund",
+    "article": "",
+    "type": "Предлог",
+    "ru": "на основании, из-за (+ Gen)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 375,
+    "word": "insgesamt",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в общей сложности, итого",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 376,
+    "word": "zudem",
+    "article": "",
+    "type": "Наречие / Союз",
+    "ru": "к тому же, вдобавок",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 377,
+    "word": "gleichzeitig",
+    "article": "",
+    "type": "Наречие",
+    "ru": "одновременно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 378,
+    "word": "dennoch",
+    "article": "",
+    "type": "Наречие",
+    "ru": "тем не менее, всё же",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 379,
+    "word": "somit",
+    "article": "",
+    "type": "Наречие",
+    "ru": "тем самым, таким образом",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 380,
+    "word": "offen gesagt",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "откровенно говоря",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 381,
+    "word": "unterwegs",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в пути, в дороге",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 382,
+    "word": "indem",
+    "article": "",
+    "type": "Союз",
+    "ru": "тем что, путём того что",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 383,
+    "word": "lediglich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "лишь, всего только (в письмах)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 384,
+    "word": "niemals",
+    "article": "",
+    "type": "Наречие",
+    "ru": "никогда (усиленное)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 385,
+    "word": "vermutlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "предположительно, вероятно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 386,
+    "word": "jedenfalls",
+    "article": "",
+    "type": "Наречие",
+    "ru": "во всяком случае",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 387,
+    "word": "aktuell",
+    "article": "",
+    "type": "Наречие",
+    "ru": "сейчас, актуально",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 388,
+    "word": "derzeit",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в настоящее время",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 389,
+    "word": "bloß nicht",
+    "article": "",
+    "type": "Отрицание",
+    "ru": "только не!",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 390,
+    "word": "entsprechend",
+    "article": "",
+    "type": "Предлог / Наречие",
+    "ru": "соответственно (+ Dat)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 391,
+    "word": "anschließend",
+    "article": "",
+    "type": "Наречие",
+    "ru": "затем, после этого",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 392,
+    "word": "ausschließlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "исключительно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 393,
+    "word": "grundsätzlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в принципе, принципиально",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 394,
+    "word": "zuhause / daheim",
+    "article": "",
+    "type": "Наречие",
+    "ru": "дома",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 395,
+    "word": "längst",
+    "article": "",
+    "type": "Наречие",
+    "ru": "давным-давно, уже давно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 396,
+    "word": "längst nicht",
+    "article": "",
+    "type": "Отрицание",
+    "ru": "далеко не",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 397,
+    "word": "offensichtlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "очевидно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 398,
+    "word": "herum",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вокруг",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 399,
+    "word": "hauptsächlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "главным образом",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 400,
+    "word": "möglicherweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "возможно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 401,
+    "word": "sicherlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "наверняка",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 402,
+    "word": "mitten",
+    "article": "",
+    "type": "Наречие",
+    "ru": "посреди («mitten in der Nacht»)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 403,
+    "word": "unabhängig von",
+    "article": "",
+    "type": "Предлог",
+    "ru": "независимо от (+ Dat)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 404,
+    "word": "ursprünglich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "изначально, первоначально",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 405,
+    "word": "abgesehen davon",
+    "article": "",
+    "type": "Наречие",
+    "ru": "помимо этого, кроме того",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 406,
+    "word": "angeblich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "якобы",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 407,
+    "word": "ansonsten",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в остальном, иначе",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 408,
+    "word": "bislang",
+    "article": "",
+    "type": "Наречие",
+    "ru": "до настоящего времени",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 409,
+    "word": "hierbei",
+    "article": "",
+    "type": "da-/hier-слово",
+    "ru": "при этом",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 410,
+    "word": "weshalb",
+    "article": "",
+    "type": "Вопрос / Союз",
+    "ru": "почему, из-за чего",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 411,
+    "word": "desto besser",
+    "article": "",
+    "type": "Наречие",
+    "ru": "тем лучше",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 412,
+    "word": "stattdessen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вместо этого",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 413,
+    "word": "gemäß",
+    "article": "",
+    "type": "Предлог",
+    "ru": "согласно (+ Dat, офиц.)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 414,
+    "word": "momentan",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в данный момент",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 415,
+    "word": "demnach",
+    "article": "",
+    "type": "Наречие",
+    "ru": "согласно этому, следовательно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 416,
+    "word": "jemals",
+    "article": "",
+    "type": "Наречие",
+    "ru": "когда-либо",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 417,
+    "word": "mittels",
+    "article": "",
+    "type": "Предлог",
+    "ru": "посредством (+ Gen)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 418,
+    "word": "einst",
+    "article": "",
+    "type": "Наречие",
+    "ru": "когда-то",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 419,
+    "word": "solcher / solche / solches",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "такой",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 420,
+    "word": "anstatt dass",
+    "article": "",
+    "type": "Союз",
+    "ru": "вместо того чтобы",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 421,
+    "word": "daraufhin",
+    "article": "",
+    "type": "Наречие",
+    "ru": "после этого, в ответ на это",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 422,
+    "word": "abhängig von",
+    "article": "",
+    "type": "Предлог",
+    "ru": "в зависимости от (+ Dat)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 423,
+    "word": "anfangs",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вначале",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 424,
+    "word": "hierzu",
+    "article": "",
+    "type": "da-/hier-слово",
+    "ru": "по этому поводу, к этому",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 425,
+    "word": "sämtliche",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "все без исключения",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 426,
+    "word": "sofern",
+    "article": "",
+    "type": "Союз",
+    "ru": "если, поскольку (при условии)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 427,
+    "word": "einerseits … andererseits",
+    "article": "",
+    "type": "Двойной союз",
+    "ru": "с одной стороны … с другой стороны",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 428,
+    "word": "eventuell",
+    "article": "",
+    "type": "Наречие",
+    "ru": "возможно, при случае (часто «evtl.»)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 429,
+    "word": "generell",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в целом, вообще",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 430,
+    "word": "scheinbar",
+    "article": "",
+    "type": "Наречие",
+    "ru": "по-видимому, кажуще",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 431,
+    "word": "bezüglich",
+    "article": "",
+    "type": "Предлог",
+    "ru": "относительно, касательно (+ Gen, в письмах)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 432,
+    "word": "umso mehr",
+    "article": "",
+    "type": "Наречие",
+    "ru": "тем более",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 433,
+    "word": "wodurch",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "благодаря чему, вследствие чего",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 434,
+    "word": "nochmals",
+    "article": "",
+    "type": "Наречие",
+    "ru": "ещё раз (в письмах)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 435,
+    "word": "endgültig",
+    "article": "",
+    "type": "Наречие",
+    "ru": "окончательно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 436,
+    "word": "jener / jene / jenes",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "тот / та / то",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 437,
+    "word": "mehrmals",
+    "article": "",
+    "type": "Наречие",
+    "ru": "несколько раз",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 438,
+    "word": "beziehungsweise",
+    "article": "",
+    "type": "Союз",
+    "ru": "соответственно, или точнее (часто «bzw.»)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 439,
+    "word": "heutzutage",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в наши дни, сегодня",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 440,
+    "word": "insofern",
+    "article": "",
+    "type": "Наречие / Союз",
+    "ru": "постольку, в этом смысле",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 441,
+    "word": "rechtzeitig",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вовремя, заблаговременно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 442,
+    "word": "hierfür",
+    "article": "",
+    "type": "da-/hier-слово",
+    "ru": "для этого",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 443,
+    "word": "demnächst",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в ближайшее время",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 444,
+    "word": "ausgerechnet",
+    "article": "",
+    "type": "Частица",
+    "ru": "как назло, именно (в досаде: «ausgerechnet heute!»)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 445,
+    "word": "streng genommen",
+    "article": "",
+    "type": "Маркер речи",
+    "ru": "строго говоря",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 446,
+    "word": "kürzlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "недавно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 447,
+    "word": "hiermit",
+    "article": "",
+    "type": "da-/hier-слово",
+    "ru": "настоящим (в заявлениях: «Hiermit kündige ich…»)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 448,
+    "word": "quer",
+    "article": "",
+    "type": "Наречие",
+    "ru": "поперёк, насквозь («quer durch»)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 449,
+    "word": "samt",
+    "article": "",
+    "type": "Предлог",
+    "ru": "вместе с (+ Dat)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 450,
+    "word": "wonach",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "после чего, чего, чем (пахнет)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 451,
+    "word": "nebenbei",
+    "article": "",
+    "type": "Наречие",
+    "ru": "попутно, между делом",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 452,
+    "word": "dauerhaft",
+    "article": "",
+    "type": "Наречие",
+    "ru": "постоянно, надолго",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 453,
+    "word": "durchschnittlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в среднем",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 454,
+    "word": "langfristig",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в долгосрочной перспективе",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 455,
+    "word": "pünktlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "пунктуально, точно вовремя",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 456,
+    "word": "seither",
+    "article": "",
+    "type": "Наречие",
+    "ru": "с тех пор",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 457,
+    "word": "unterhalb",
+    "article": "",
+    "type": "Предлог",
+    "ru": "ниже, под (+ Gen)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 458,
+    "word": "irgendetwas",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "что-нибудь",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 459,
+    "word": "erstens / zweitens / drittens",
+    "article": "",
+    "type": "Наречие",
+    "ru": "во-первых / во-вторых / в-третьих",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 460,
+    "word": "größtenteils",
+    "article": "",
+    "type": "Наречие",
+    "ru": "по большей части",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 461,
+    "word": "keineswegs",
+    "article": "",
+    "type": "Отрицание",
+    "ru": "вовсе не, нисколько",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 462,
+    "word": "etliche",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "немало, изрядное число",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 463,
+    "word": "kurzfristig",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в последний момент, на короткий срок",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 464,
+    "word": "öfters",
+    "article": "",
+    "type": "Наречие",
+    "ru": "частенько",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 465,
+    "word": "oberhalb",
+    "article": "",
+    "type": "Предлог",
+    "ru": "выше, над (+ Gen)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 466,
+    "word": "vorwärts",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вперёд",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 467,
+    "word": "irgendjemand",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "кто-нибудь",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 468,
+    "word": "vorübergehend",
+    "article": "",
+    "type": "Наречие",
+    "ru": "временно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 469,
+    "word": "zwischendurch",
+    "article": "",
+    "type": "Наречие",
+    "ru": "между делом, время от времени",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 470,
+    "word": "keinesfalls",
+    "article": "",
+    "type": "Наречие",
+    "ru": "ни в коем случае",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 471,
+    "word": "prinzipiell",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в принципе",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 472,
+    "word": "nebenan",
+    "article": "",
+    "type": "Наречие",
+    "ru": "по соседству, в соседней комнате",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 473,
+    "word": "weswegen",
+    "article": "",
+    "type": "Вопрос / Союз",
+    "ru": "по какой причине",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 474,
+    "word": "gegebenenfalls",
+    "article": "",
+    "type": "Наречие",
+    "ru": "при необходимости, возможно (в письмах: «ggf.»)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 475,
+    "word": "folglich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "следовательно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 476,
+    "word": "rückwärts",
+    "article": "",
+    "type": "Наречие",
+    "ru": "назад, задом",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 477,
+    "word": "letztens",
+    "article": "",
+    "type": "Наречие",
+    "ru": "недавно, на днях (разг.)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 478,
+    "word": "jedermann",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "каждый, всякий",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 479,
+    "word": "diesbezüglich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в этом отношении, по этому поводу (в письмах)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 480,
+    "word": "währenddessen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "тем временем",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 481,
+    "word": "derselbe / dieselbe / dasselbe",
+    "article": "",
+    "type": "Местоимение",
+    "ru": "тот же самый",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 482,
+    "word": "allenfalls",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в крайнем случае, от силы",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 483,
+    "word": "zweifellos",
+    "article": "",
+    "type": "Наречие",
+    "ru": "несомненно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 484,
+    "word": "andernfalls",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в противном случае",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 485,
+    "word": "auswärts",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вне дома («auswärts essen»)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 486,
+    "word": "notfalls",
+    "article": "",
+    "type": "Наречие",
+    "ru": "на крайний случай, в случае нужды",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 487,
+    "word": "aufwärts",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вверх, в гору",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 488,
+    "word": "meinetwegen",
+    "article": "",
+    "type": "Наречие / Маркер",
+    "ru": "как хочешь, мне всё равно / из-за меня",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 489,
+    "word": "worin",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "в чём",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 490,
+    "word": "exklusive",
+    "article": "",
+    "type": "Предлог",
+    "ru": "не включая, без",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 491,
+    "word": "woraus",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "из чего",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 492,
+    "word": "abwärts",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вниз, под гору",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 493,
+    "word": "wohingegen",
+    "article": "",
+    "type": "Союз",
+    "ru": "тогда как, в то время как",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 494,
+    "word": "dummerweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "по глупости, как назло",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 495,
+    "word": "wovor",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "чего (бояться), перед чем",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 496,
+    "word": "interessanterweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "что интересно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 497,
+    "word": "zuzüglich",
+    "article": "",
+    "type": "Предлог",
+    "ru": "плюс, с добавлением (в счетах: «zzgl. MwSt.»)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 498,
+    "word": "abzüglich",
+    "article": "",
+    "type": "Предлог",
+    "ru": "за вычетом (в счетах/налогах)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 499,
+    "word": "überraschenderweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "как ни удивительно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 500,
+    "word": "erstaunlicherweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "на удивление",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 501,
+    "word": "seitwärts",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вбок",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 502,
+    "word": "praktischerweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "что удобно",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 503,
+    "word": "sooft",
+    "article": "",
+    "type": "Союз",
+    "ru": "всякий раз как",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 504,
+    "word": "blöderweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "как назло, к досаде (разг.)",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 505,
+    "word": "fairerweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "справедливости ради",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 506,
+    "word": "ehrlicherweise",
+    "article": "",
+    "type": "Наречие",
+    "ru": "честно говоря",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 507,
+    "word": "deinetwegen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "из-за тебя",
+    "chance": "~60–90% (несколько раз/год)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 508,
+    "word": "im Übrigen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "впрочем, кстати",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 509,
+    "word": "des Weiteren",
+    "article": "",
+    "type": "Наречие",
+    "ru": "далее, кроме того (в офиц. письмах)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 510,
+    "word": "als ob",
+    "article": "",
+    "type": "Союз",
+    "ru": "как будто",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 511,
+    "word": "als wenn",
+    "article": "",
+    "type": "Союз",
+    "ru": "как будто (разг.)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 512,
+    "word": "dessen ungeachtet",
+    "article": "",
+    "type": "Наречие",
+    "ru": "несмотря на это",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 513,
+    "word": "kraft",
+    "article": "",
+    "type": "Предлог",
+    "ru": "в силу (+ Gen)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 514,
+    "word": "soweit",
+    "article": "",
+    "type": "Союз",
+    "ru": "насколько",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 515,
+    "word": "durchaus",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вполне, безусловно",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 516,
+    "word": "ehe",
+    "article": "",
+    "type": "Союз",
+    "ru": "прежде чем",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 517,
+    "word": "miteinander",
+    "article": "",
+    "type": "Наречие",
+    "ru": "друг с другом, вместе",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 518,
+    "word": "hingegen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "напротив, зато",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 519,
+    "word": "kostenlos",
+    "article": "",
+    "type": "Наречие",
+    "ru": "бесплатно",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 520,
+    "word": "entgegen",
+    "article": "",
+    "type": "Предлог",
+    "ru": "вопреки, навстречу (+ Dat)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 521,
+    "word": "äußerst",
+    "article": "",
+    "type": "Наречие",
+    "ru": "крайне",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 522,
+    "word": "bar",
+    "article": "",
+    "type": "Наречие",
+    "ru": "наличными («bar zahlen»)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 523,
+    "word": "voraus",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вперёд, заранее («im Voraus»)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 524,
+    "word": "angesichts",
+    "article": "",
+    "type": "Предлог",
+    "ru": "ввиду, перед лицом (+ Gen)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 525,
+    "word": "gratis",
+    "article": "",
+    "type": "Наречие",
+    "ru": "бесплатно",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 526,
+    "word": "zumal",
+    "article": "",
+    "type": "Союз",
+    "ru": "тем более что",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 527,
+    "word": "anhand",
+    "article": "",
+    "type": "Предлог",
+    "ru": "на основе, с помощью (+ Gen)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 528,
+    "word": "drüber",
+    "article": "",
+    "type": "Наречие",
+    "ru": "сверху, над этим",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 529,
+    "word": "weitgehend",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в значительной степени",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 530,
+    "word": "beinahe",
+    "article": "",
+    "type": "Наречие",
+    "ru": "почти, чуть не",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 531,
+    "word": "einschließlich",
+    "article": "",
+    "type": "Предлог",
+    "ru": "включая (+ Gen)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 532,
+    "word": "ferner",
+    "article": "",
+    "type": "Наречие",
+    "ru": "далее, кроме того (в письмах)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 533,
+    "word": "zufolge",
+    "article": "",
+    "type": "Предлог",
+    "ru": "согласно (+ Dat после сущ.)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 534,
+    "word": "auseinander",
+    "article": "",
+    "type": "Наречие",
+    "ru": "врозь, в разные стороны",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 535,
+    "word": "gelegentlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "время от времени, при случае",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 536,
+    "word": "hinsichtlich",
+    "article": "",
+    "type": "Предлог",
+    "ru": "в отношении, касательно (+ Gen)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 537,
+    "word": "umsonst",
+    "article": "",
+    "type": "Наречие",
+    "ru": "бесплатно; напрасно",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 538,
+    "word": "anlässlich",
+    "article": "",
+    "type": "Предлог",
+    "ru": "по случаю (+ Gen)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 539,
+    "word": "seitens",
+    "article": "",
+    "type": "Предлог",
+    "ru": "со стороны (+ Gen, офиц.)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 540,
+    "word": "jenseits",
+    "article": "",
+    "type": "Предлог",
+    "ru": "по ту сторону (+ Gen)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 541,
+    "word": "höchst",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в высшей степени",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 542,
+    "word": "vorerst",
+    "article": "",
+    "type": "Наречие",
+    "ru": "пока что, на данный момент",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 543,
+    "word": "infolge",
+    "article": "",
+    "type": "Предлог",
+    "ru": "вследствие (+ Gen)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 544,
+    "word": "woanders",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в другом месте (разг.)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 545,
+    "word": "binnen",
+    "article": "",
+    "type": "Предлог",
+    "ru": "в течение (срока: «binnen 14 Tagen»)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 546,
+    "word": "untereinander",
+    "article": "",
+    "type": "Наречие",
+    "ru": "между собой",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 547,
+    "word": "nirgends",
+    "article": "",
+    "type": "Наречие",
+    "ru": "нигде",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 548,
+    "word": "weitaus",
+    "article": "",
+    "type": "Наречие",
+    "ru": "гораздо, намного",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 549,
+    "word": "annähernd",
+    "article": "",
+    "type": "Наречие",
+    "ru": "приблизительно",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 550,
+    "word": "überaus",
+    "article": "",
+    "type": "Наречие",
+    "ru": "чрезвычайно",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 551,
+    "word": "gegeneinander",
+    "article": "",
+    "type": "Наречие",
+    "ru": "друг против друга",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 552,
+    "word": "durcheinander",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вперемешку, в беспорядке",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 553,
+    "word": "worum",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "о чём («worum geht es?»)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 554,
+    "word": "mangels",
+    "article": "",
+    "type": "Предлог",
+    "ru": "за неимением (+ Gen, офиц.)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 555,
+    "word": "inmitten",
+    "article": "",
+    "type": "Предлог",
+    "ru": "посреди (+ Gen)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 556,
+    "word": "ehemals",
+    "article": "",
+    "type": "Наречие",
+    "ru": "бывший, некогда",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 557,
+    "word": "hintereinander",
+    "article": "",
+    "type": "Наречие",
+    "ru": "подряд, друг за другом",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 558,
+    "word": "drüben",
+    "article": "",
+    "type": "Наречие",
+    "ru": "на той стороне, там",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 559,
+    "word": "nebeneinander",
+    "article": "",
+    "type": "Наречие",
+    "ru": "рядом друг с другом",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 560,
+    "word": "anderswo",
+    "article": "",
+    "type": "Наречие",
+    "ru": "в другом месте",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 561,
+    "word": "gleichwohl",
+    "article": "",
+    "type": "Наречие",
+    "ru": "тем не менее",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 562,
+    "word": "neuerdings",
+    "article": "",
+    "type": "Наречие",
+    "ru": "с недавних пор",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 563,
+    "word": "zwecks",
+    "article": "",
+    "type": "Предлог",
+    "ru": "с целью, ради (+ Gen, офиц.)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 564,
+    "word": "ungeachtet",
+    "article": "",
+    "type": "Предлог",
+    "ru": "несмотря на (+ Gen)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 565,
+    "word": "ihrerseits",
+    "article": "",
+    "type": "Наречие",
+    "ru": "с их/её стороны",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 566,
+    "word": "hiervon",
+    "article": "",
+    "type": "hier-слово",
+    "ru": "от этого",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 567,
+    "word": "wenngleich",
+    "article": "",
+    "type": "Союз",
+    "ru": "хотя и",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 568,
+    "word": "hierdurch",
+    "article": "",
+    "type": "hier-слово",
+    "ru": "этим, благодаря этому",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 569,
+    "word": "regelrecht",
+    "article": "",
+    "type": "Наречие",
+    "ru": "прямо-таки, по-настоящему",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 570,
+    "word": "drunter",
+    "article": "",
+    "type": "Наречие",
+    "ru": "внизу, под этим",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 571,
+    "word": "buchstäblich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "буквально",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 572,
+    "word": "geschweige denn",
+    "article": "",
+    "type": "Союз",
+    "ru": "не говоря уже о",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 573,
+    "word": "ungleich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "несравненно",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 574,
+    "word": "demzufolge",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вследствие этого, согласно этому",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 575,
+    "word": "obgleich",
+    "article": "",
+    "type": "Союз",
+    "ru": "хотя (книжн.)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 576,
+    "word": "kurzerhand",
+    "article": "",
+    "type": "Наречие",
+    "ru": "недолго думая, сходу",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 577,
+    "word": "meinerseits",
+    "article": "",
+    "type": "Наречие",
+    "ru": "с моей стороны",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 578,
+    "word": "vergebens",
+    "article": "",
+    "type": "Наречие",
+    "ru": "напрасно",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 579,
+    "word": "übereinander",
+    "article": "",
+    "type": "Наречие",
+    "ru": "друг на друге / друг о друге",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 580,
+    "word": "hierauf",
+    "article": "",
+    "type": "hier-слово",
+    "ru": "на это",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 581,
+    "word": "infolgedessen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вследствие этого",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 582,
+    "word": "rückwirkend",
+    "article": "",
+    "type": "Наречие",
+    "ru": "задним числом (налоги/контракт)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 583,
+    "word": "befristet",
+    "article": "",
+    "type": "Наречие",
+    "ru": "срочно / с ограничением срока (виза/контракт)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 584,
+    "word": "indessen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "между тем",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 585,
+    "word": "nichtsdestotrotz",
+    "article": "",
+    "type": "Наречие",
+    "ru": "тем не менее (очень любят немцы в офисе!)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 586,
+    "word": "hierüber",
+    "article": "",
+    "type": "hier-слово",
+    "ru": "об этом",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 587,
+    "word": "wogegen",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "против чего",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 588,
+    "word": "wortwörtlich",
+    "article": "",
+    "type": "Наречие",
+    "ru": "дословно",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 589,
+    "word": "beiderseits",
+    "article": "",
+    "type": "Наречие",
+    "ru": "с обеих сторон",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 590,
+    "word": "zuliebe",
+    "article": "",
+    "type": "Предлог",
+    "ru": "ради (+ Dat после сущ.: «dir zuliebe»)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 591,
+    "word": "immerzu",
+    "article": "",
+    "type": "Наречие",
+    "ru": "беспрестанно",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 592,
+    "word": "mitnichten",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вовсе нет",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 593,
+    "word": "fortwährend",
+    "article": "",
+    "type": "Наречие",
+    "ru": "непрерывно",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 594,
+    "word": "hieran",
+    "article": "",
+    "type": "hier-слово",
+    "ru": "в этом, к этому",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 595,
+    "word": "diesseits",
+    "article": "",
+    "type": "Предлог",
+    "ru": "по эту сторону (+ Gen)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 596,
+    "word": "fristlos",
+    "article": "",
+    "type": "Наречие",
+    "ru": "без соблюдения срока («fristlos kündigen»)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 597,
+    "word": "obschon",
+    "article": "",
+    "type": "Союз",
+    "ru": "хотя (книжн.)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 598,
+    "word": "unbefristet",
+    "article": "",
+    "type": "Наречие",
+    "ru": "бессрочно (контракт/ПМЖ)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 599,
+    "word": "ringsum",
+    "article": "",
+    "type": "Наречие",
+    "ru": "кругом, вокруг",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 600,
+    "word": "dereinst",
+    "article": "",
+    "type": "Наречие",
+    "ru": "когда-нибудь в будущем",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 601,
+    "word": "einstweilen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "пока что, на время",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 602,
+    "word": "worunter",
+    "article": "",
+    "type": "wo-слово",
+    "ru": "под чем, чем (страдать)",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 603,
+    "word": "seinetwegen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "из-за него",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 604,
+    "word": "blindlings",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вслепую, очертя голову",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 605,
+    "word": "unseretwegen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "из-за нас",
+    "chance": "~25–55% (раз в 1–3 года)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 606,
+    "word": "von … wegen",
+    "article": "",
+    "type": "Предлог",
+    "ru": "по причине / со стороны (офиц.)",
+    "chance": "~10–25% (раз в несколько лет)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 607,
+    "word": "um … willen",
+    "article": "",
+    "type": "Предлог",
+    "ru": "ради (+ Gen)",
+    "chance": "~10–25% (раз в несколько лет)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 608,
+    "word": "mitunter",
+    "article": "",
+    "type": "Наречие",
+    "ru": "порой, подчас",
+    "chance": "~10–25% (раз в несколько лет)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 609,
+    "word": "geradezu",
+    "article": "",
+    "type": "Наречие",
+    "ru": "прямо-таки",
+    "chance": "~10–25% (раз в несколько лет)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 610,
+    "word": "indes",
+    "article": "",
+    "type": "Наречие / Союз",
+    "ru": "между тем",
+    "chance": "~10–25% (раз в несколько лет)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 611,
+    "word": "fortan",
+    "article": "",
+    "type": "Наречие",
+    "ru": "отныне, впредь",
+    "chance": "~10–25% (раз в несколько лет)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 612,
+    "word": "bisweilen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "порой, иногда",
+    "chance": "~10–25% (раз в несколько лет)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 613,
+    "word": "schlichtweg",
+    "article": "",
+    "type": "Наречие",
+    "ru": "просто-напросто",
+    "chance": "~10–25% (раз в несколько лет)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 614,
+    "word": "zuweilen",
+    "article": "",
+    "type": "Наречие",
+    "ru": "временами, порой",
+    "chance": "~10–25% (раз в несколько лет)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 615,
+    "word": "sinngemäß",
+    "article": "",
+    "type": "Наречие",
+    "ru": "по смыслу",
+    "chance": "~10–25% (раз в несколько лет)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 616,
+    "word": "respektive",
+    "article": "",
+    "type": "Союз",
+    "ru": "соответственно (редк.)",
+    "chance": "~10–25% (раз в несколько лет)",
+    "learnedKatas": 0
+  },
+  {
+    "rank": 617,
+    "word": "alsbald",
+    "article": "",
+    "type": "Наречие",
+    "ru": "вскоре, незамедлительно",
+    "chance": "~10–25% (раз в несколько лет)",
+    "learnedKatas": 0
+  }
+]
