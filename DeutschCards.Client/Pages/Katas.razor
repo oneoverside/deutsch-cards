@@ -434,11 +434,8 @@ else
                                 </div>
                                 <div class="fs-5 fw-semibold">@cur.De</div>
                                 <div class="small text-muted mt-1">
-                                    Карточка вернётся позже в этой сессии для ускорения (или можно зачесть сейчас).
+                                    Карточка вернётся позже в этой сессии для ускорения.
                                 </div>
-                                <button class="btn btn-sm btn-outline-dark mt-2" @onclick="AcceptSlowAsDone">
-                                    Зачесть сейчас (балл: @ComputeScore(curStats.Errors, curStats.Slows) / 5)
-                                </button>
                             </div>
                         }
                         else
@@ -857,19 +854,6 @@ else
 
         AnswerChecked = true;
         _focusNext = true;
-    }
-
-    private void AcceptSlowAsDone()
-    {
-        if (CurrentKata == null || LastAttemptCompleted || !AnswerExact) return;
-        // Убираем эту карточку из конца очереди (мы её туда положили на шаге CheckAnswer)
-        var items = CheckQueue.ToList();
-        var lastIdx = items.FindLastIndex(x => x.Id == CurrentKata.Id);
-        if (lastIdx >= 0) items.RemoveAt(lastIdx);
-        CheckQueue = new Queue<KataItem>(items);
-
-        var stat = GetSessionStat(CurrentKata.Id);
-        CompleteCurrentCard(stat);
     }
 
     private void CompleteCurrentCard(SessionCardStat stat)
