@@ -17,7 +17,7 @@ else
     <p class="text-muted small mb-3">
         Всего кат: <strong>@AllKatas.Count</strong> ·
         Выучено (Автоматизм + Архив): <strong>@(BoxCount(4) + BoxCount(5))</strong>.
-        Оценка (1–5) записывается не чаще 1 раза в учебные сутки (сброс в 12:00 дня), рейтинг каты = среднее последних 5 оценок. Перемещение между ящиками — только вручную.
+        Рейтинг каты = среднее последних 5 проверок (0–5). Перемещение между ящиками — только вручную.
     </p>
 
     @if (!IsChecking)
@@ -335,10 +335,6 @@ else
                         <div class="fs-3 fw-bold text-success">@SessionAvgScoreText</div>
                         <div class="small text-muted">Средний балл</div>
                     </div>
-                    <div>
-                        <div class="fs-3 fw-bold text-primary">@SessionRecordedCount</div>
-                        <div class="small text-muted">Оценок за сутки</div>
-                    </div>
                 </div>
                 <button class="btn btn-primary px-4" @onclick="ExitCheck">Вернуться к ящикам</button>
             </div>
@@ -419,10 +415,8 @@ else
                                     <span class="badge @RatingBadgeClass(LastEarnedScore) fs-6">Оценка: @LastEarnedScore / 5</span>
                                 </div>
                                 <div class="fs-5 fw-semibold">@cur.De</div>
-                                <div class="small mt-1 @(LastScoreRecorded ? "text-success" : "text-muted")">
-                                    @(LastScoreRecorded
-                                        ? $"Записано в рейтинг (среднее: {curState.AverageScore:0.0} / 5 по {curState.Scores.Count} из 5)"
-                                        : "Оценка за эти учебные сутки уже учтена (сброс в 12:00 дня)")
+                                <div class="small mt-1 text-success">
+                                    Записано в рейтинг (среднее: @curState.AverageScore.ToString("0.0") / 5 по @curState.Scores.Count из 5)
                                 </div>
                             </div>
                         }
@@ -611,7 +605,6 @@ else
     private int SessionTotalCards { get; set; }
     private int SessionDoneCount { get; set; }
     private List<int> SessionScores { get; set; } = new();
-    private int SessionRecordedCount { get; set; }
 
     private string UserAnswer { get; set; } = string.Empty;
     private bool AnswerChecked { get; set; }
@@ -620,7 +613,6 @@ else
     private List<(string Word, bool Ok)> UserParts { get; set; } = new();
     private bool LastAttemptCompleted { get; set; }
     private int LastEarnedScore { get; set; }
-    private bool LastScoreRecorded { get; set; }
     private DateTime CardShownAtUtc { get; set; }
     private double LastAnswerSecs { get; set; }
     private System.Threading.Timer? _uiTimer;
@@ -682,9 +674,6 @@ else
         try { _uiTimer?.Dispose(); } catch { }
         _uiTimer = null;
     }
-
-    /// <summary>Учебные сутки со сбросом в 12:00 дня по локальному времени.</summary>
-    private static string CurrentStudyDay() => DateTime.Now.AddHours(-12).ToString("yyyy-MM-dd");
 
     private double FastLimitSecs(KataItem k) =>
         Math.Max(1.5, KataBaseSecs + KataPerRuSecs * k.Ru.Length + KataPerDeSecs * k.De.Length);
@@ -798,7 +787,6 @@ else
         SessionTotalCards = list.Count;
         SessionDoneCount = 0;
         SessionScores.Clear();
-        SessionRecordedCount = 0;
         CheckFinished = false;
         IsChecking = true;
         StartUiTimer();
@@ -862,16 +850,14 @@ else
     {
         if (CurrentKata == null) return;
         var score = ComputeScore(stat.Errors, stat.Slows);
-        var recorded = Flashcards.RecordKataScore(CurrentKata.Id, score, CurrentStudyDay());
+        Flashcards.RecordKataScore(CurrentKata.Id, score);
         States = Flashcards.GetKataStates();
 
         LastEarnedScore = score;
-        LastScoreRecorded = recorded;
         LastAttemptCompleted = true;
         SessionCompletedIds.Add(CurrentKata.Id);
         SessionDoneCount++;
         SessionScores.Add(score);
-        if (recorded) SessionRecordedCount++;
     }
 
     private void RevealWithoutTyping()
@@ -893,14 +879,13 @@ else
     {
         if (!CheckFinished)
         {
-            var studyDay = CurrentStudyDay();
             foreach (var (kataId, stat) in SessionStats)
             {
                 if (SessionCompletedIds.Contains(kataId)) continue;
                 if (stat.Errors == 0 && stat.Slows == 0) continue;
                 // При выходе без успеха: была хоть 1 ошибка -> 0, только не успевал -> 1
                 var quitScore = stat.Errors > 0 ? 0 : 1;
-                Flashcards.RecordKataScore(kataId, quitScore, studyDay);
+                Flashcards.RecordKataScore(kataId, quitScore);
             }
         }
 

@@ -1293,14 +1293,12 @@ public class ClientFlashcardService
     }
 
     /// <summary>
-    /// Записывает результат проверки каты: всегда обновляет LastCheckedUtc,
-    /// а оценку (0..5) добавляет в окно последних 5 результатов не чаще 1 раза в учебные сутки (сброс в 12:00).
-    /// Возвращает true, если оценка была учтена за эти сутки.
+    /// Записывает результат проверки каты: обновляет LastCheckedUtc
+    /// и добавляет оценку (0..5) в скользящее окно последних 5 результатов.
     /// </summary>
-    public bool RecordKataScore(string kataId, int score, string studyDay)
+    public void RecordKataScore(string kataId, int score)
     {
         var clamped = Math.Clamp(score, 0, 5);
-        var recorded = false;
         lock (_lock)
         {
             if (!_store.KataStates.TryGetValue(kataId, out var st))
@@ -1309,17 +1307,11 @@ public class ClientFlashcardService
                 _store.KataStates[kataId] = st;
             }
             st.LastCheckedUtc = DateTime.UtcNow;
-            if (!string.Equals(st.LastScoredDay, studyDay, StringComparison.Ordinal))
-            {
-                st.Scores.Add(clamped);
-                while (st.Scores.Count > 5)
-                    st.Scores.RemoveAt(0);
-                st.LastScoredDay = studyDay;
-                recorded = true;
-            }
+            st.Scores.Add(clamped);
+            while (st.Scores.Count > 5)
+                st.Scores.RemoveAt(0);
         }
         PersistFireAndForget();
-        return recorded;
     }
 
     /// <summary>
