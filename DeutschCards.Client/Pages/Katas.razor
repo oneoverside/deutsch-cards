@@ -17,7 +17,7 @@ else
     <p class="text-muted small mb-3">
         Всего кат: <strong>@AllKatas.Count</strong> ·
         Выучено (Автоматизм + Архив): <strong>@(BoxCount(4) + BoxCount(5))</strong>.
-        Перемещение между ящиками — только вручную. В ящиках начиная с «Подучил» сортировка идёт по дате последней проверки (давно не проверявшиеся — сверху).
+        Оценка (1–5) записывается не чаще 1 раза в учебные сутки (сброс в 12:00 дня), рейтинг каты = среднее последних 5 оценок. Перемещение между ящиками — только вручную.
     </p>
 
     @if (!IsChecking)
@@ -137,12 +137,19 @@ else
                     @foreach (var kata in FilteredBoxKatas)
                     {
                         var st = GetState(kata.Id);
+                        var avg = st.AverageScore;
+                        var scoresTitle = st.Scores.Count > 0
+                            ? $"Последние оценки ({st.Scores.Count}/5): {string.Join(", ", st.Scores)}"
+                            : "Ещё не оценивалась";
                         <div class="list-group-item px-3 py-2">
                             <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
                                 <div class="min-w-0 flex-grow-1">
                                     <div class="fw-semibold">@kata.Ru</div>
                                     <div class="text-muted">@kata.De</div>
                                     <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                                        <span class="badge @RatingBadgeClass(avg)" title="@scoresTitle">
+                                            @(st.Scores.Count > 0 ? $"★ {avg:0.0} / 5" : "★ 0")
+                                        </span>
                                         @if (!string.IsNullOrEmpty(kata.AgeLevel))
                                         {
                                             <span class="badge @AgeBadgeClass(kata.AgeLevel)">@kata.AgeLevel</span>
@@ -199,16 +206,16 @@ else
             <div class="card-body p-4 text-center">
                 <h4 class="mb-2">Проверка завершена</h4>
                 <p class="text-muted mb-3">
-                    Ящик «<strong>@BoxNames[SelectedBox]</strong>» · Проверено: <strong>@CheckQueue.Count</strong>
+                    Ящик «<strong>@BoxNames[SelectedBox]</strong>» · Пройдено кат: <strong>@SessionTotalCards</strong>
                 </p>
                 <div class="d-flex justify-content-center gap-4 mb-4">
                     <div>
-                        <div class="fs-3 fw-bold text-success">@CheckCorrectCount</div>
-                        <div class="small text-muted">Точно</div>
+                        <div class="fs-3 fw-bold text-success">@SessionAvgScoreText</div>
+                        <div class="small text-muted">Средний балл</div>
                     </div>
                     <div>
-                        <div class="fs-3 fw-bold text-danger">@CheckWrongCount</div>
-                        <div class="small text-muted">С ошибкой</div>
+                        <div class="fs-3 fw-bold text-primary">@SessionRecordedCount</div>
+                        <div class="small text-muted">Оценок за сутки</div>
                     </div>
                 </div>
                 <button class="btn btn-primary px-4" @onclick="ExitCheck">Вернуться к ящикам</button>
@@ -219,24 +226,38 @@ else
     {
         var cur = CurrentKata;
         var curState = GetState(cur.Id);
+        var limit = FastLimitSecs(cur);
+        var elapsed = ElapsedSecs();
+        var curStats = GetSessionStat(cur.Id);
 
-        <div class="mx-auto" style="max-width: 650px;">
+        <div class="mx-auto" style="max-width: 660px;">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="fw-semibold text-secondary">
-                    Ящик «@BoxNames[SelectedBox]» · @(CheckIndex + 1) из @CheckQueue.Count
+                    Ящик «@BoxNames[SelectedBox]» · Готово @SessionDoneCount из @SessionTotalCards
+                </span>
+                <span class="small @(elapsed > limit && !AnswerChecked ? "text-warning fw-semibold" : "text-muted")">
+                    ⏱ @elapsed.ToString("0.0") с / лимит @limit.ToString("0.0") с
                 </span>
                 <button class="btn btn-sm btn-outline-secondary" @onclick="ExitCheck">Выйти</button>
             </div>
 
             <div class="progress mb-3" style="height: 6px;">
                 <div class="progress-bar" role="progressbar"
-                     style="width: @(((CheckIndex + (AnswerChecked ? 1 : 0)) * 100) / Math.Max(1, CheckQueue.Count))%"></div>
+                     style="width: @((SessionDoneCount * 100) / Math.Max(1, SessionTotalCards))%"></div>
             </div>
 
             <div class="card shadow-sm border-0 mb-3">
                 <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="small text-muted">Переведите на немецкий:</span>
+                        <span class="small text-muted">
+                            Переведите на немецкий:
+                            @if (curStats.Errors > 0 || curStats.Slows > 0)
+                            {
+                                <span class="ms-2 text-secondary">
+                                    (попытка @(curStats.Errors + curStats.Slows + 1) · ошибок: @curStats.Errors · долго: @curStats.Slows)
+                                </span>
+                            }
+                        </span>
                         <div class="d-flex gap-1">
                             @if (!string.IsNullOrEmpty(cur.AgeLevel))
                             {
@@ -268,16 +289,47 @@ else
                     }
                     else
                     {
-                        <div class="alert @(AnswerExact ? "alert-success" : "alert-warning") mb-3">
-                            <div class="fw-semibold mb-1">
-                                @(AnswerExact ? "✓ Точно!" : "✕ Есть расхождение")
+                        @if (LastAttemptCompleted)
+                        {
+                            <div class="alert alert-success mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-semibold">✓ Точно и быстро (@LastAnswerSecs.ToString("0.0") с ≤ @limit.ToString("0.0") с)</span>
+                                    <span class="badge @RatingBadgeClass(LastEarnedScore) fs-6">Оценка: @LastEarnedScore / 5</span>
+                                </div>
+                                <div class="fs-5 fw-semibold">@cur.De</div>
+                                <div class="small mt-1 @(LastScoreRecorded ? "text-success" : "text-muted")">
+                                    @(LastScoreRecorded
+                                        ? $"Записано в рейтинг (среднее: {curState.AverageScore:0.0} / 5 по {curState.Scores.Count} из 5)"
+                                        : "Оценка за эти учебные сутки уже учтена (сброс в 12:00 дня)")
+                                </div>
                             </div>
-                            @if (!string.IsNullOrWhiteSpace(UserAnswer))
-                            {
-                                <div class="small text-muted mb-1">Ваш ответ: <strong>@UserAnswer</strong></div>
-                            }
-                            <div class="fs-5 fw-semibold">@cur.De</div>
-                        </div>
+                        }
+                        else if (AnswerExact)
+                        {
+                            <div class="alert alert-warning mb-3">
+                                <div class="fw-semibold mb-1">
+                                    ⏱ Точно, но долго (@LastAnswerSecs.ToString("0.0") с &gt; лимит @limit.ToString("0.0") с)
+                                </div>
+                                <div class="fs-5 fw-semibold">@cur.De</div>
+                                <div class="small text-muted mt-1">
+                                    Карточка вернётся позже в этой сессии для ускорения (или можно зачесть сейчас).
+                                </div>
+                                <button class="btn btn-sm btn-outline-dark mt-2" @onclick="AcceptSlowAsDone">
+                                    Зачесть сейчас (балл: @ComputeScore(curStats.Errors, curStats.Slows) / 5)
+                                </button>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-danger mb-3">
+                                <div class="fw-semibold mb-1">✕ Ошибка — вернётся позже в этой сессии</div>
+                                @if (!string.IsNullOrWhiteSpace(UserAnswer))
+                                {
+                                    <div class="small text-muted mb-1">Ваш ответ: <strong>@UserAnswer</strong></div>
+                                }
+                                <div class="fs-5 fw-semibold">@cur.De</div>
+                            </div>
+                        }
 
                         <!-- Ручное перемещение карточки прямо на экране проверки -->
                         <div class="border rounded p-3 bg-light mb-3">
@@ -288,7 +340,7 @@ else
                                 @if (curState.Box > 0)
                                 {
                                     <button class="btn btn-sm btn-outline-danger"
-                                            @onclick="() => MoveCurrentAndStay(curState.Box - 1)">
+                                            @onclick="() => MoveKata(cur.Id, curState.Box - 1)">
                                         ← В «@BoxNames[curState.Box - 1]»
                                     </button>
                                 }
@@ -304,7 +356,7 @@ else
 
                         <div tabindex="0" @ref="_nextRef" @onkeydown="OnNextKeyDown">
                             <button class="btn btn-primary w-100" @onclick="NextCard">
-                                @(CheckIndex + 1 < CheckQueue.Count ? "Оставить и дальше (Enter)" : "Завершить проверку (Enter)")
+                                @(CheckQueue.Count > 0 ? "Дальше (Enter)" : "Завершить проверку (Enter)")
                             </button>
                         </div>
                     }
@@ -327,36 +379,54 @@ else
 
     private static readonly string[] AgeLevels = ["4 года", "5 лет", "6 лет", "6+"];
 
+    private sealed class SessionCardStat
+    {
+        public int Errors { get; set; }
+        public int Slows { get; set; }
+    }
+
     private bool _loaded;
     private List<KataItem> AllKatas { get; set; } = new();
     private Dictionary<string, KataProgress> States { get; set; } = new();
+    private TelcTiming Timing { get; set; } = new();
 
     private int SelectedBox { get; set; } = 0;
     private string SearchQuery { get; set; } = string.Empty;
     private string AgeFilter { get; set; } = string.Empty;
     private string GroupFilter { get; set; } = string.Empty;
 
-    // Настройки и состояние проверки
+    // Проверка
     private bool IsChecking { get; set; }
     private bool CheckFinished { get; set; }
     private int CheckLimit { get; set; } = 20;
     private bool CheckShuffle { get; set; } = false;
-    private List<KataItem> CheckQueue { get; set; } = new();
-    private int CheckIndex { get; set; }
+    private Queue<KataItem> CheckQueue { get; set; } = new();
+    private KataItem? CurrentKata { get; set; }
+    private Dictionary<string, SessionCardStat> SessionStats { get; set; } = new();
+    private int SessionTotalCards { get; set; }
+    private int SessionDoneCount { get; set; }
+    private List<int> SessionScores { get; set; } = new();
+    private int SessionRecordedCount { get; set; }
+
     private string UserAnswer { get; set; } = string.Empty;
     private bool AnswerChecked { get; set; }
     private bool AnswerExact { get; set; }
-    private int CheckCorrectCount { get; set; }
-    private int CheckWrongCount { get; set; }
+    private bool LastAttemptCompleted { get; set; }
+    private int LastEarnedScore { get; set; }
+    private bool LastScoreRecorded { get; set; }
+    private DateTime CardShownAtUtc { get; set; }
+    private double LastAnswerSecs { get; set; }
+    private System.Threading.Timer? _uiTimer;
+
     private int _inputSeq;
     private ElementReference _inputRef;
     private ElementReference _nextRef;
     private bool _focusInput;
     private bool _focusNext;
 
-    private KataItem? CurrentKata => IsChecking && !CheckFinished && CheckIndex >= 0 && CheckIndex < CheckQueue.Count
-        ? CheckQueue[CheckIndex]
-        : null;
+    private string SessionAvgScoreText => SessionScores.Count == 0
+        ? "—"
+        : $"{SessionScores.Average():0.0} / 5";
 
     protected override async Task OnInitializedAsync()
     {
@@ -364,7 +434,7 @@ else
         await Flashcards.InitAsync();
         AllKatas = await Flashcards.GetKatasAsync();
         States = Flashcards.GetKataStates();
-        // Если уже есть каты в «Тренирую», открываем сразу его
+        Timing = Flashcards.GetTelcTiming();
         if (BoxCount(1) > 0) SelectedBox = 1;
         _loaded = true;
     }
@@ -386,12 +456,62 @@ else
     private void OnCloudDataChanged()
     {
         States = Flashcards.GetKataStates();
+        Timing = Flashcards.GetTelcTiming();
         InvokeAsync(StateHasChanged);
     }
 
     public void Dispose()
     {
         Flashcards.DataChanged -= OnCloudDataChanged;
+        StopUiTimer();
+    }
+
+    private void StartUiTimer()
+    {
+        StopUiTimer();
+        _uiTimer = new System.Threading.Timer(_ => InvokeAsync(StateHasChanged), null, 250, 250);
+    }
+
+    private void StopUiTimer()
+    {
+        try { _uiTimer?.Dispose(); } catch { }
+        _uiTimer = null;
+    }
+
+    /// <summary>Учебные сутки со сбросом в 12:00 дня по локальному времени.</summary>
+    private static string CurrentStudyDay() => DateTime.Now.AddHours(-12).ToString("yyyy-MM-dd");
+
+    private double FastLimitSecs(KataItem k) =>
+        Math.Max(1.5, Timing.ConfBase + Timing.PerRu * k.Ru.Length + Timing.PerDe * k.De.Length);
+
+    private double ElapsedSecs() => AnswerChecked
+        ? LastAnswerSecs
+        : Math.Max(0, (DateTime.UtcNow - CardShownAtUtc).TotalSeconds);
+
+    private SessionCardStat GetSessionStat(string kataId)
+    {
+        if (!SessionStats.TryGetValue(kataId, out var s))
+        {
+            s = new SessionCardStat();
+            SessionStats[kataId] = s;
+        }
+        return s;
+    }
+
+    /// <summary>
+    /// 5 = точно с 1-го раза и быстро
+    /// 4 = точно со 2-го раза (1-й просто не успел)
+    /// 3 = точно с 3-го+ раза (без ошибок)
+    /// 2 = была ровно 1 ошибка перед правильным ответом
+    /// 1 = было 2+ ошибки перед правильным ответом
+    /// </summary>
+    private static int ComputeScore(int errors, int slows)
+    {
+        if (errors >= 2) return 1;
+        if (errors == 1) return 2;
+        if (slows >= 2) return 3;
+        if (slows == 1) return 4;
+        return 5;
     }
 
     private KataProgress GetState(string kataId) =>
@@ -425,12 +545,8 @@ else
                     k.Tags.Any(t => t.Contains(tagQ, StringComparison.OrdinalIgnoreCase)));
             }
 
-            // Начиная с 3-го ящика (индекс >= 2: Подучил, Хорошо знаю, Автоматизм, Архив) —
-            // сортировка по дате последней проверки (сначала те, что никогда не проверялись или проверялись давно).
             if (SelectedBox >= 2)
-            {
                 q = q.OrderBy(k => GetState(k.Id).LastCheckedUtc ?? DateTime.MinValue);
-            }
 
             return q.ToList();
         }
@@ -439,7 +555,6 @@ else
     private void SelectBox(int box)
     {
         SelectedBox = box;
-        // В «Тренирую» по умолчанию удобно вперемешку; в ящиках >= 2 — строго по дате последней проверки
         CheckShuffle = box == 1;
     }
 
@@ -472,20 +587,35 @@ else
         if (CheckLimit > 0 && list.Count > CheckLimit)
             list = list.Take(CheckLimit).ToList();
 
-        CheckQueue = list;
-        CheckIndex = 0;
-        CheckCorrectCount = 0;
-        CheckWrongCount = 0;
+        CheckQueue = new Queue<KataItem>(list);
+        SessionStats.Clear();
+        SessionTotalCards = list.Count;
+        SessionDoneCount = 0;
+        SessionScores.Clear();
+        SessionRecordedCount = 0;
         CheckFinished = false;
         IsChecking = true;
-        PrepareCurrentCard();
+        Timing = Flashcards.GetTelcTiming();
+        StartUiTimer();
+        DequeueNextCard();
     }
 
-    private void PrepareCurrentCard()
+    private void DequeueNextCard()
     {
+        if (CheckQueue.Count == 0)
+        {
+            CurrentKata = null;
+            CheckFinished = true;
+            StopUiTimer();
+            return;
+        }
+        CurrentKata = CheckQueue.Dequeue();
         UserAnswer = string.Empty;
         AnswerChecked = false;
         AnswerExact = false;
+        LastAttemptCompleted = false;
+        CardShownAtUtc = DateTime.UtcNow;
+        LastAnswerSecs = 0;
         _inputSeq++;
         _focusInput = true;
     }
@@ -493,26 +623,68 @@ else
     private void CheckAnswer()
     {
         if (CurrentKata == null || AnswerChecked) return;
+        LastAnswerSecs = Math.Max(0, (DateTime.UtcNow - CardShownAtUtc).TotalSeconds);
         AnswerExact = Normalize(UserAnswer) == Normalize(CurrentKata.De);
-        if (AnswerExact) CheckCorrectCount++;
-        else CheckWrongCount++;
+        var limit = FastLimitSecs(CurrentKata);
+        var stat = GetSessionStat(CurrentKata.Id);
 
-        Flashcards.MarkKataChecked(CurrentKata.Id);
-        States = Flashcards.GetKataStates();
+        if (!AnswerExact)
+        {
+            stat.Errors++;
+            LastAttemptCompleted = false;
+            Flashcards.MarkKataChecked(CurrentKata.Id);
+            States = Flashcards.GetKataStates();
+            CheckQueue.Enqueue(CurrentKata);
+        }
+        else if (LastAnswerSecs > limit)
+        {
+            stat.Slows++;
+            LastAttemptCompleted = false;
+            Flashcards.MarkKataChecked(CurrentKata.Id);
+            States = Flashcards.GetKataStates();
+            CheckQueue.Enqueue(CurrentKata);
+        }
+        else
+        {
+            CompleteCurrentCard(stat);
+        }
+
         AnswerChecked = true;
         _focusNext = true;
+    }
+
+    private void AcceptSlowAsDone()
+    {
+        if (CurrentKata == null || LastAttemptCompleted || !AnswerExact) return;
+        // Убираем эту карточку из конца очереди (мы её туда положили на шаге CheckAnswer)
+        var items = CheckQueue.ToList();
+        var lastIdx = items.FindLastIndex(x => x.Id == CurrentKata.Id);
+        if (lastIdx >= 0) items.RemoveAt(lastIdx);
+        CheckQueue = new Queue<KataItem>(items);
+
+        var stat = GetSessionStat(CurrentKata.Id);
+        CompleteCurrentCard(stat);
+    }
+
+    private void CompleteCurrentCard(SessionCardStat stat)
+    {
+        if (CurrentKata == null) return;
+        var score = ComputeScore(stat.Errors, stat.Slows);
+        var recorded = Flashcards.RecordKataScore(CurrentKata.Id, score, CurrentStudyDay());
+        States = Flashcards.GetKataStates();
+
+        LastEarnedScore = score;
+        LastScoreRecorded = recorded;
+        LastAttemptCompleted = true;
+        SessionDoneCount++;
+        SessionScores.Add(score);
+        if (recorded) SessionRecordedCount++;
     }
 
     private void RevealWithoutTyping()
     {
         UserAnswer = string.Empty;
         CheckAnswer();
-    }
-
-    private void MoveCurrentAndStay(int targetBox)
-    {
-        if (CurrentKata == null) return;
-        MoveKata(CurrentKata.Id, targetBox);
     }
 
     private void MoveCurrentAndNext(int targetBox)
@@ -522,23 +694,14 @@ else
         NextCard();
     }
 
-    private void NextCard()
-    {
-        if (CheckIndex + 1 < CheckQueue.Count)
-        {
-            CheckIndex++;
-            PrepareCurrentCard();
-        }
-        else
-        {
-            CheckFinished = true;
-        }
-    }
+    private void NextCard() => DequeueNextCard();
 
     private void ExitCheck()
     {
+        StopUiTimer();
         IsChecking = false;
         CheckFinished = false;
+        CurrentKata = null;
         States = Flashcards.GetKataStates();
     }
 
@@ -588,4 +751,12 @@ else
         "6+" => "bg-dark text-white",
         _ => "bg-light text-secondary border"
     };
+
+    private static string RatingBadgeClass(double rating)
+    {
+        if (rating <= 0) return "bg-light text-secondary border";
+        if (rating < 2.5) return "bg-danger-subtle text-danger border border-danger-subtle";
+        if (rating < 4.0) return "bg-warning-subtle text-warning-emphasis border border-warning-subtle";
+        return "bg-success-subtle text-success border border-success-subtle";
+    }
 }

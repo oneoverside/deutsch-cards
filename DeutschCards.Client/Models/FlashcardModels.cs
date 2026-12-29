@@ -113,6 +113,7 @@ public class BaseWordEntry
     public string Ru { get; set; } = string.Empty;
     public string Chance { get; set; } = string.Empty;
     public int LearnedKatas { get; set; }
+    public double Rating { get; set; }
 }
 
 /// <summary>Ката-предложение (статическая база katas.json).</summary>
@@ -127,12 +128,18 @@ public class KataItem
     public List<string> Tags { get; set; } = new();
 }
 
-/// <summary>Прогресс пользователя по одной кате: номер ящика (0..5) и дата последней проверки.</summary>
+/// <summary>Прогресс пользователя по одной кате: ящик (0..5), дата проверки, последние до 5 оценок (1..5).</summary>
 public class KataProgress
 {
     /// <summary>0=Новые, 1=Тренирую, 2=Подучил, 3=Хорошо знаю, 4=Автоматизм, 5=Архив.</summary>
     public int Box { get; set; }
     public DateTime? LastCheckedUtc { get; set; }
+    /// <summary>Последние до 5 оценок (1..5), старые вытесняются новыми.</summary>
+    public List<int> Scores { get; set; } = new();
+    /// <summary>Учебные сутки последней учтённой оценки (yyyy-MM-dd, сброс в 12:00 дня).</summary>
+    public string LastScoredDay { get; set; } = string.Empty;
+
+    public double AverageScore => Scores.Count == 0 ? 0.0 : Scores.Average();
 }
 
 /// <summary>FSRS-состояние памяти по одному направлению карточки telc.</summary>

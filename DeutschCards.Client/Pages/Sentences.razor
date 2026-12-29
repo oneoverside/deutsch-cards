@@ -88,7 +88,8 @@ else
                                     }
                                     <th>Перевод</th>
                                     <th class="d-none d-md-table-cell">Шанс/год</th>
-                                    <th class="text-center" style="width: 120px;">Выучено кат</th>
+                                    <th class="text-center" style="width: 105px;">Рейтинг</th>
+                                    <th class="text-center" style="width: 115px;">Выучено кат</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -109,6 +110,11 @@ else
                                         }
                                         <td>@w.Ru</td>
                                         <td class="d-none d-md-table-cell text-muted small">@w.Chance</td>
+                                        <td class="text-center">
+                                            <span class="badge @RatingBadgeClass(w.Rating)">
+                                                @(w.Rating > 0 ? $"{w.Rating:0.0} / 5" : "0")
+                                            </span>
+                                        </td>
                                         <td class="text-center">
                                             <span class="badge @(w.LearnedKatas > 0 ? "bg-success" : "bg-light text-secondary border")">
                                                 @w.LearnedKatas
@@ -567,20 +573,29 @@ else
             _wordsLoading = BaseWords.Count == 0;
             if (_wordsLoading) StateHasChanged();
             var wordsTask = Flashcards.GetAllBaseWordsAsync();
-            var kataCountsTask = Flashcards.GetLearnedKataCountsByWordAsync();
-            await Task.WhenAll(wordsTask, kataCountsTask);
+            var statsTask = Flashcards.GetWordStatsFromKatasAsync();
+            await Task.WhenAll(wordsTask, statsTask);
             BaseWords = wordsTask.Result;
-            var kataCounts = kataCountsTask.Result;
+            var (kataCounts, wordRatings) = statsTask.Result;
             foreach (var list in BaseWords.Values)
             {
                 foreach (var w in list)
                 {
                     var key = w.Word.Split('/')[0].Trim();
                     w.LearnedKatas = kataCounts.TryGetValue(key, out var cnt) ? cnt : 0;
+                    w.Rating = wordRatings.TryGetValue(key, out var r) ? r : 0.0;
                 }
             }
             _wordsLoading = false;
         }
+    }
+
+    private static string RatingBadgeClass(double rating)
+    {
+        if (rating <= 0) return "bg-light text-secondary border";
+        if (rating < 2.5) return "bg-danger-subtle text-danger border border-danger-subtle";
+        if (rating < 4.0) return "bg-warning-subtle text-warning-emphasis border border-warning-subtle";
+        return "bg-success-subtle text-success border border-success-subtle";
     }
 
     private void SelectWordsCategory(string cat)

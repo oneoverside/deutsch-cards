@@ -271,7 +271,13 @@ public class ClientFlashcardService
             .ToList(),
         KataStates = _store.KataStates.ToDictionary(
             kv => kv.Key,
-            kv => new KataProgress { Box = kv.Value.Box, LastCheckedUtc = kv.Value.LastCheckedUtc })
+            kv => new KataProgress
+            {
+                Box = kv.Value.Box,
+                LastCheckedUtc = kv.Value.LastCheckedUtc,
+                Scores = [..kv.Value.Scores],
+                LastScoredDay = kv.Value.LastScoredDay
+            })
     };
 
     private async Task PersistAsync()
@@ -1223,7 +1229,13 @@ public class ClientFlashcardService
         {
             return _store.KataStates.ToDictionary(
                 kv => kv.Key,
-                kv => new KataProgress { Box = kv.Value.Box, LastCheckedUtc = kv.Value.LastCheckedUtc });
+                kv => new KataProgress
+                {
+                    Box = kv.Value.Box,
+                    LastCheckedUtc = kv.Value.LastCheckedUtc,
+                    Scores = [..kv.Value.Scores],
+                    LastScoredDay = kv.Value.LastScoredDay
+                });
         }
     }
 
@@ -1280,21 +1292,74 @@ public class ClientFlashcardService
         PersistFireAndForget();
     }
 
-    /// <summary>Количество выученных кат (ящики 4 «Автоматизм» и 5 «Архив») по каждому слову-тегу.</summary>
-    public async Task<Dictionary<string, int>> GetLearnedKataCountsByWordAsync()
+    /// <summary>
+    /// Записывает результат проверки каты: всегда обновляет LastCheckedUtc,
+    /// а оценку (1..5) добавляет в окно последних 5 результатов не чаще 1 раза в учебные сутки (сброс в 12:00).
+    /// Возвращает true, если оценка была учтена за эти сутки.
+    /// </summary>
+    public bool RecordKataScore(string kataId, int score, string studyDay)
+    {
+        var clamped = Math.Clamp(score, 1, 5);
+        var recorded = false;
+        lock (_lock)
+        {
+            if (!_store.KataStates.TryGetValue(kataId, out var st))
+            {
+                st = new KataProgress();
+                _store.KataStates[kataId] = st;
+            }
+            st.LastCheckedUtc = DateTime.UtcNow;
+            if (!string.Equals(st.LastScoredDay, studyDay, StringComparison.Ordinal))
+            {
+                st.Scores.Add(clamped);
+                while (st.Scores.Count > 5)
+                    st.Scores.RemoveAt(0);
+                st.LastScoredDay = studyDay;
+                recorded = true;
+            }
+        }
+        PersistFireAndForget();
+        return recorded;
+    }
+
+    /// <summary>
+    /// Возвращает по каждому слову-тегу:
+    /// - LearnedCounts: сколько кат с этим тегом в ящиках 4 («Автоматизм») и 5 («Архив»)
+    /// - Ratings: средний рейтинг (0..5) по всем оценённым катам с этим тегом
+    /// </summary>
+    public async Task<(Dictionary<string, int> LearnedCounts, Dictionary<string, double> Ratings)> GetWordStatsFromKatasAsync()
     {
         var katas = await GetKatasAsync();
         var states = GetKataStates();
-        var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var learned = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var ratingSums = new Dictionary<string, (double Sum, int Count)>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var k in katas)
         {
-            if (!states.TryGetValue(k.Id, out var st) || st.Box < 4) continue;
-            foreach (var tag in k.Tags)
+            if (!states.TryGetValue(k.Id, out var st)) continue;
+
+            if (st.Box >= 4)
             {
-                counts[tag] = counts.TryGetValue(tag, out var c) ? c + 1 : 1;
+                foreach (var tag in k.Tags)
+                    learned[tag] = learned.TryGetValue(tag, out var c) ? c + 1 : 1;
+            }
+
+            if (st.Scores.Count > 0)
+            {
+                var avg = st.AverageScore;
+                foreach (var tag in k.Tags)
+                {
+                    var cur = ratingSums.TryGetValue(tag, out var acc) ? acc : (0.0, 0);
+                    ratingSums[tag] = (cur.Item1 + avg, cur.Item2 + 1);
+                }
             }
         }
-        return counts;
+
+        var ratings = ratingSums.ToDictionary(
+            kv => kv.Key,
+            kv => Math.Round(kv.Value.Sum / kv.Value.Count, 1),
+            StringComparer.OrdinalIgnoreCase);
+
+        return (learned, ratings);
     }
 }
