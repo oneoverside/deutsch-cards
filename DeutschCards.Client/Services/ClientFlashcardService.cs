@@ -1294,12 +1294,12 @@ public class ClientFlashcardService
 
     /// <summary>
     /// Записывает результат проверки каты: всегда обновляет LastCheckedUtc,
-    /// а оценку (1..5) добавляет в окно последних 5 результатов не чаще 1 раза в учебные сутки (сброс в 12:00).
+    /// а оценку (0..5) добавляет в окно последних 5 результатов не чаще 1 раза в учебные сутки (сброс в 12:00).
     /// Возвращает true, если оценка была учтена за эти сутки.
     /// </summary>
     public bool RecordKataScore(string kataId, int score, string studyDay)
     {
-        var clamped = Math.Clamp(score, 1, 5);
+        var clamped = Math.Clamp(score, 0, 5);
         var recorded = false;
         lock (_lock)
         {

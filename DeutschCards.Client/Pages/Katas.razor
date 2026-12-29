@@ -112,7 +112,7 @@ else
                                         <td>@w.Ru</td>
                                         <td class="d-none d-md-table-cell text-muted small">@w.Chance</td>
                                         <td class="text-center">
-                                            <span class="badge @RatingBadgeClass(w.Rating)">
+                                            <span class="badge @RatingBadgeClass(w.Rating, w.Rating > 0)">
                                                 @(w.Rating > 0 ? $"{w.Rating:0.0} / 5" : "0")
                                             </span>
                                         </td>
@@ -269,7 +269,7 @@ else
                                     <div class="fw-semibold">@kata.Ru</div>
                                     <div class="text-muted">@kata.De</div>
                                     <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
-                                        <span class="badge @RatingBadgeClass(avg)" title="@scoresTitle">
+                                        <span class="badge @RatingBadgeClass(avg, st.Scores.Count > 0)" title="@scoresTitle">
                                             @(st.Scores.Count > 0 ? $"★ {avg:0.0} / 5" : "★ 0")
                                         </span>
                                         @if (!string.IsNullOrEmpty(kata.AgeLevel))
@@ -607,6 +607,7 @@ else
     private Queue<KataItem> CheckQueue { get; set; } = new();
     private KataItem? CurrentKata { get; set; }
     private Dictionary<string, SessionCardStat> SessionStats { get; set; } = new();
+    private HashSet<string> SessionCompletedIds { get; set; } = new();
     private int SessionTotalCards { get; set; }
     private int SessionDoneCount { get; set; }
     private List<int> SessionScores { get; set; } = new();
@@ -793,6 +794,7 @@ else
 
         CheckQueue = new Queue<KataItem>(list);
         SessionStats.Clear();
+        SessionCompletedIds.Clear();
         SessionTotalCards = list.Count;
         SessionDoneCount = 0;
         SessionScores.Clear();
@@ -866,6 +868,7 @@ else
         LastEarnedScore = score;
         LastScoreRecorded = recorded;
         LastAttemptCompleted = true;
+        SessionCompletedIds.Add(CurrentKata.Id);
         SessionDoneCount++;
         SessionScores.Add(score);
         if (recorded) SessionRecordedCount++;
@@ -888,6 +891,19 @@ else
 
     private void ExitCheck()
     {
+        if (!CheckFinished)
+        {
+            var studyDay = CurrentStudyDay();
+            foreach (var (kataId, stat) in SessionStats)
+            {
+                if (SessionCompletedIds.Contains(kataId)) continue;
+                if (stat.Errors == 0 && stat.Slows == 0) continue;
+                // При выходе без успеха: была хоть 1 ошибка -> 0, только не успевал -> 1
+                var quitScore = stat.Errors > 0 ? 0 : 1;
+                Flashcards.RecordKataScore(kataId, quitScore, studyDay);
+            }
+        }
+
         StopUiTimer();
         IsChecking = false;
         CheckFinished = false;
@@ -991,9 +1007,9 @@ else
         _ => "bg-light text-secondary border"
     };
 
-    private static string RatingBadgeClass(double rating)
+    private static string RatingBadgeClass(double rating, bool hasScores = true)
     {
-        if (rating <= 0) return "bg-light text-secondary border";
+        if (!hasScores || (rating <= 0 && !hasScores)) return "bg-light text-secondary border";
         if (rating < 2.5) return "bg-danger-subtle text-danger border border-danger-subtle";
         if (rating < 4.0) return "bg-warning-subtle text-warning-emphasis border border-warning-subtle";
         return "bg-success-subtle text-success border border-success-subtle";
