@@ -579,7 +579,11 @@ else
     private bool _loaded;
     private List<KataItem> AllKatas { get; set; } = new();
     private Dictionary<string, KataProgress> States { get; set; } = new();
-    private TelcTiming Timing { get; set; } = new();
+
+    // Лимит быстрого ответа (5 баллов): 0.5 с на вспомнить + 0.04 с/симв. чтение RU + 0.12 с/симв. печать DE (~6 с на среднюю фразу)
+    private double KataBaseSecs { get; set; } = 0.5;
+    private double KataPerRuSecs { get; set; } = 0.04;
+    private double KataPerDeSecs { get; set; } = 0.12;
 
     private int SelectedBox { get; set; } = 0;
     private string SearchQuery { get; set; } = string.Empty;
@@ -625,7 +629,6 @@ else
         await Flashcards.InitAsync();
         AllKatas = await Flashcards.GetKatasAsync();
         States = Flashcards.GetKataStates();
-        Timing = Flashcards.GetTelcTiming();
         if (BoxCount(1) > 0) SelectedBox = 1;
         _loaded = true;
     }
@@ -647,7 +650,6 @@ else
     private void OnCloudDataChanged()
     {
         States = Flashcards.GetKataStates();
-        Timing = Flashcards.GetTelcTiming();
         InvokeAsync(StateHasChanged);
     }
 
@@ -673,7 +675,7 @@ else
     private static string CurrentStudyDay() => DateTime.Now.AddHours(-12).ToString("yyyy-MM-dd");
 
     private double FastLimitSecs(KataItem k) =>
-        Math.Max(1.5, Timing.ConfBase + Timing.PerRu * k.Ru.Length + Timing.PerDe * k.De.Length);
+        Math.Max(1.5, KataBaseSecs + KataPerRuSecs * k.Ru.Length + KataPerDeSecs * k.De.Length);
 
     private double ElapsedSecs() => AnswerChecked
         ? LastAnswerSecs
@@ -786,7 +788,6 @@ else
         SessionRecordedCount = 0;
         CheckFinished = false;
         IsChecking = true;
-        Timing = Flashcards.GetTelcTiming();
         StartUiTimer();
         DequeueNextCard();
     }
