@@ -18,7 +18,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Я вообще-то программист.",
+    "ru": "Я вообще-то программист. (eigentlich — по сути/на самом деле)",
     "de": "Ich bin eigentlich Programmierer.",
     "tags": [
       "sein",
@@ -78,7 +78,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Ты вообще-то сегодня в офисе?",
+    "ru": "Ты сегодня в офисе? (eigentlich — кстати/интерес)",
     "de": "Bist du eigentlich heute im Büro?",
     "tags": [
       "sein",
@@ -181,14 +181,13 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "В чём вообще-то причина? (denn)",
-    "de": "Was ist denn eigentlich der Grund?",
+    "ru": "В чём же причина? (denn — смягчение вопроса)",
+    "de": "Was ist denn der Grund?",
     "tags": [
       "sein",
       "Grund",
       "was",
-      "denn",
-      "eigentlich"
+      "denn"
     ]
   },
   {
@@ -304,7 +303,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Вы вообще-то ещё в офисе? (ihr)",
+    "ru": "Вы ещё в офисе? (ihr, eigentlich — кстати)",
     "de": "Seid ihr eigentlich noch im Büro?",
     "tags": [
       "sein",
@@ -352,7 +351,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Вчера я вообще-то был болен.",
+    "ru": "Вчера я на самом деле был болен. (eigentlich — на самом деле)",
     "de": "Gestern war ich eigentlich krank.",
     "tags": [
       "sein",
@@ -366,7 +365,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Ты вчера вообще-то был на работе?",
+    "ru": "Ты вчера был на работе? (eigentlich — кстати)",
     "de": "Warst du gestern eigentlich auf der Arbeit?",
     "tags": [
       "sein",
@@ -595,7 +594,7 @@
     "group": "sein",
     "branch": "Konjunktiv II",
     "ageLevel": "5 лет",
-    "ru": "Завтра я бы вообще-то был дома.",
+    "ru": "Завтра я бы вообще-то был дома. (eigentlich — по плану)",
     "de": "Morgen wäre ich eigentlich zu Hause.",
     "tags": [
       "sein",
@@ -669,7 +668,7 @@
     "group": "sein",
     "branch": "Konjunktiv II",
     "ageLevel": "5 лет",
-    "ru": "Это завтра вообще-то было бы проблемой?",
+    "ru": "Это завтра было бы проблемой? (eigentlich — смягчение вопроса)",
     "de": "Wäre das morgen eigentlich ein Problem?",
     "tags": [
       "sein",
@@ -978,7 +977,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "4 года",
-    "ru": "Это вообще-то может быть причиной.",
+    "ru": "По сути, это может быть причиной. (eigentlich — по сути)",
     "de": "Das kann eigentlich der Grund sein.",
     "tags": [
       "können",
@@ -992,7 +991,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "4 года",
-    "ru": "Мой телефон вообще-то не может быть сломан.",
+    "ru": "Мой телефон по идее не может быть сломан. (eigentlich — по идее)",
     "de": "Mein Handy kann eigentlich nicht kaputt sein.",
     "tags": [
       "können",
@@ -1327,12 +1326,11 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Мне это вообще-то жутко всё равно.",
-    "de": "Mir ist das eigentlich total egal.",
+    "ru": "Мне это вообще всё равно. (total)",
+    "de": "Mir ist das total egal.",
     "tags": [
       "sein",
       "egal",
-      "eigentlich",
       "total"
     ]
   },
@@ -2700,7 +2698,7 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "5 лет",
-    "ru": "Я вообще-то за. (dafür)",
+    "ru": "В принципе я за. (eigentlich dafür)",
     "de": "Ich bin eigentlich dafür.",
     "tags": [
       "sein",
@@ -2730,7 +2728,7 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "5 лет",
-    "ru": "Мы вообще-то против. (dagegen)",
+    "ru": "В принципе мы против. (eigentlich dagegen)",
     "de": "Wir sind eigentlich dagegen.",
     "tags": [
       "sein",
