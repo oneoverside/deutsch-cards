@@ -27,7 +27,7 @@ public class ClientFlashcardService
 
     // Версия статичных данных: менять при обновлении JSON в wwwroot/data,
     // иначе браузер отдаст закэшированный старый файл.
-    private const string DataVersion = "v10";
+    private const string DataVersion = "v11";
 
     // Общее облако (Supabase, бесплатный тариф).
     // Publishable-ключ публичный по дизайну — его можно вшивать в клиентский код.
@@ -276,7 +276,11 @@ public class ClientFlashcardService
                 Box = kv.Value.Box,
                 LastCheckedUtc = kv.Value.LastCheckedUtc,
                 Scores = [..kv.Value.Scores],
-                LastScoredDay = kv.Value.LastScoredDay
+                LastScoredDay = kv.Value.LastScoredDay,
+                CustomRu = kv.Value.CustomRu,
+                CustomDe = kv.Value.CustomDe,
+                CustomAgeLevel = kv.Value.CustomAgeLevel,
+                CustomBranch = kv.Value.CustomBranch
             })
     };
 
@@ -1234,9 +1238,34 @@ public class ClientFlashcardService
                     Box = kv.Value.Box,
                     LastCheckedUtc = kv.Value.LastCheckedUtc,
                     Scores = [..kv.Value.Scores],
-                    LastScoredDay = kv.Value.LastScoredDay
+                    LastScoredDay = kv.Value.LastScoredDay,
+                    CustomRu = kv.Value.CustomRu,
+                    CustomDe = kv.Value.CustomDe,
+                    CustomAgeLevel = kv.Value.CustomAgeLevel,
+                    CustomBranch = kv.Value.CustomBranch
                 });
         }
+    }
+
+    public void UpdateKataOverride(string kataId, string ru, string de, string ageLevel, string branch)
+    {
+        var cleanRu = ru.Trim();
+        var cleanDe = de.Trim();
+        if (string.IsNullOrWhiteSpace(cleanRu) || string.IsNullOrWhiteSpace(cleanDe)) return;
+
+        lock (_lock)
+        {
+            if (!_store.KataStates.TryGetValue(kataId, out var st))
+            {
+                st = new KataProgress();
+                _store.KataStates[kataId] = st;
+            }
+            st.CustomRu = cleanRu;
+            st.CustomDe = cleanDe;
+            st.CustomAgeLevel = ageLevel.Trim();
+            st.CustomBranch = branch.Trim();
+        }
+        PersistFireAndForget();
     }
 
     public void SetKataBox(string kataId, int box)

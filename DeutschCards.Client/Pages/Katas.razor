@@ -259,26 +259,59 @@ else
                     @foreach (var kata in FilteredBoxKatas)
                     {
                         var st = GetState(kata.Id);
+                        var ruText = DisplayRu(kata);
+                        var deText = DisplayDe(kata);
+                        var ageText = DisplayAge(kata);
+                        var branchText = DisplayBranch(kata);
                         var avg = st.AverageScore;
                         var scoresTitle = st.Scores.Count > 0
                             ? $"Последние оценки ({st.Scores.Count}/5): {string.Join(", ", st.Scores)}"
                             : "Ещё не оценивалась";
                         <div class="list-group-item px-3 py-2">
+                            @if (EditingKataId == kata.Id)
+                            {
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-md-5">
+                                        <label class="form-label small fw-semibold mb-1">Русский</label>
+                                        <input type="text" class="form-control form-control-sm" @bind="EditRu" @bind:event="oninput" />
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label small fw-semibold mb-1">Немецкий</label>
+                                        <input type="text" class="form-control form-control-sm" @bind="EditDe" @bind:event="oninput" />
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold mb-1">Возраст</label>
+                                        <select class="form-select form-select-sm" @bind="EditAgeLevel">
+                                            <option value="">Без уровня</option>
+                                            @foreach (var lvl in AgeLevels)
+                                            {
+                                                <option value="@lvl">@lvl</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-12 d-flex gap-2 mt-1">
+                                        <button class="btn btn-sm btn-primary" @onclick="() => SaveEditKata(kata.Id)">Сохранить</button>
+                                        <button class="btn btn-sm btn-outline-secondary" @onclick="CancelEditKata">Отмена</button>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
                             <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
                                 <div class="min-w-0 flex-grow-1">
-                                    <div class="fw-semibold">@kata.Ru</div>
-                                    <div class="text-muted">@kata.De</div>
+                                    <div class="fw-semibold">@ruText</div>
+                                    <div class="text-muted">@deText</div>
                                     <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
                                         <span class="badge @RatingBadgeClass(avg, st.Scores.Count > 0)" title="@scoresTitle">
                                             @(st.Scores.Count > 0 ? $"★ {avg:0.0} / 5" : "★ 0")
                                         </span>
-                                        @if (!string.IsNullOrEmpty(kata.AgeLevel))
+                                        @if (!string.IsNullOrEmpty(ageText))
                                         {
-                                            <span class="badge @AgeBadgeClass(kata.AgeLevel)">@kata.AgeLevel</span>
+                                            <span class="badge @AgeBadgeClass(ageText)">@ageText</span>
                                         }
-                                        @if (!string.IsNullOrEmpty(kata.Branch))
+                                        @if (!string.IsNullOrEmpty(branchText))
                                         {
-                                            <span class="badge bg-light text-secondary border">@kata.Branch</span>
+                                            <span class="badge bg-light text-secondary border">@branchText</span>
                                         }
                                         <span class="text-muted small ms-1">
                                             Проверка: @FormatLastChecked(st.LastCheckedUtc)
@@ -292,8 +325,13 @@ else
                                     }
                                 </div>
 
-                                <!-- Ручное перемещение между ящиками -->
+                                <!-- Ручное перемещение между ящиками + редактирование -->
                                 <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                    <button class="btn btn-sm btn-outline-secondary"
+                                            title="Редактировать кату"
+                                            @onclick="() => StartEditKata(kata)">
+                                        ✎
+                                    </button>
                                     <button class="btn btn-sm btn-outline-secondary"
                                             disabled="@(st.Box <= 0)"
                                             title="В предыдущий ящик"
@@ -316,6 +354,7 @@ else
                                     </button>
                                 </div>
                             </div>
+                            }
                         </div>
                     }
                 </div>
@@ -377,18 +416,18 @@ else
                             }
                         </span>
                         <div class="d-flex gap-1">
-                            @if (!string.IsNullOrEmpty(cur.AgeLevel))
+                            @if (!string.IsNullOrEmpty(DisplayAge(cur)))
                             {
-                                <span class="badge @AgeBadgeClass(cur.AgeLevel)">@cur.AgeLevel</span>
+                                <span class="badge @AgeBadgeClass(DisplayAge(cur))">@DisplayAge(cur)</span>
                             }
-                            @if (!string.IsNullOrEmpty(cur.Branch))
+                            @if (!string.IsNullOrEmpty(DisplayBranch(cur)))
                             {
-                                <span class="badge bg-light text-secondary border">@cur.Branch</span>
+                                <span class="badge bg-light text-secondary border">@DisplayBranch(cur)</span>
                             }
                         </div>
                     </div>
 
-                    <div class="fs-4 fw-semibold mb-3">@cur.Ru</div>
+                    <div class="fs-4 fw-semibold mb-3">@DisplayRu(cur)</div>
 
                     @if (!AnswerChecked)
                     {
@@ -414,7 +453,7 @@ else
                                     <span class="fw-semibold">✓ Точно и быстро (@LastAnswerSecs.ToString("0.0") с ≤ @limit.ToString("0.0") с)</span>
                                     <span class="badge @RatingBadgeClass(LastEarnedScore) fs-6">Оценка: @LastEarnedScore / 5</span>
                                 </div>
-                                <div class="fs-5 fw-semibold">@cur.De</div>
+                                <div class="fs-5 fw-semibold">@DisplayDe(cur)</div>
                                 <div class="small mt-1 text-success">
                                     Записано в рейтинг (среднее: @curState.AverageScore.ToString("0.0") / 5 по @curState.Scores.Count из 5)
                                 </div>
@@ -426,7 +465,7 @@ else
                                 <div class="fw-semibold mb-1">
                                     ⏱ Точно, но долго (@LastAnswerSecs.ToString("0.0") с &gt; лимит @limit.ToString("0.0") с)
                                 </div>
-                                <div class="fs-5 fw-semibold">@cur.De</div>
+                                <div class="fs-5 fw-semibold">@DisplayDe(cur)</div>
                                 <div class="small text-muted mt-1">
                                     Карточка вернётся позже в этой сессии для ускорения.
                                 </div>
@@ -593,6 +632,37 @@ else
     private string AgeFilter { get; set; } = string.Empty;
     private string GroupFilter { get; set; } = string.Empty;
 
+    // Инлайн-редактирование каты в списке
+    private string? EditingKataId { get; set; }
+    private string EditRu { get; set; } = string.Empty;
+    private string EditDe { get; set; } = string.Empty;
+    private string EditAgeLevel { get; set; } = string.Empty;
+    private string EditBranch { get; set; } = string.Empty;
+
+    private string DisplayRu(KataItem k) => !string.IsNullOrWhiteSpace(GetState(k.Id).CustomRu) ? GetState(k.Id).CustomRu! : k.Ru;
+    private string DisplayDe(KataItem k) => !string.IsNullOrWhiteSpace(GetState(k.Id).CustomDe) ? GetState(k.Id).CustomDe! : k.De;
+    private string DisplayAge(KataItem k) => GetState(k.Id).CustomAgeLevel != null ? GetState(k.Id).CustomAgeLevel! : k.AgeLevel;
+    private string DisplayBranch(KataItem k) => GetState(k.Id).CustomBranch != null ? GetState(k.Id).CustomBranch! : k.Branch;
+
+    private void StartEditKata(KataItem k)
+    {
+        EditingKataId = k.Id;
+        EditRu = DisplayRu(k);
+        EditDe = DisplayDe(k);
+        EditAgeLevel = DisplayAge(k);
+        EditBranch = DisplayBranch(k);
+    }
+
+    private void SaveEditKata(string kataId)
+    {
+        if (string.IsNullOrWhiteSpace(EditRu) || string.IsNullOrWhiteSpace(EditDe)) return;
+        Flashcards.UpdateKataOverride(kataId, EditRu, EditDe, EditAgeLevel, EditBranch);
+        States = Flashcards.GetKataStates();
+        EditingKataId = null;
+    }
+
+    private void CancelEditKata() => EditingKataId = null;
+
     // Проверка
     private bool IsChecking { get; set; }
     private bool CheckFinished { get; set; }
@@ -676,7 +746,7 @@ else
     }
 
     private double FastLimitSecs(KataItem k) =>
-        Math.Max(1.5, KataBaseSecs + KataPerRuSecs * k.Ru.Length + KataPerDeSecs * k.De.Length);
+        Math.Max(1.5, KataBaseSecs + KataPerRuSecs * DisplayRu(k).Length + KataPerDeSecs * DisplayDe(k).Length);
 
     private double ElapsedSecs() => AnswerChecked
         ? LastAnswerSecs
@@ -725,7 +795,7 @@ else
         {
             IEnumerable<KataItem> q = AllKatas.Where(k => GetState(k.Id).Box == SelectedBox);
             if (!string.IsNullOrWhiteSpace(AgeFilter))
-                q = q.Where(k => string.Equals(k.AgeLevel, AgeFilter, StringComparison.OrdinalIgnoreCase));
+                q = q.Where(k => string.Equals(DisplayAge(k), AgeFilter, StringComparison.OrdinalIgnoreCase));
             if (!string.IsNullOrWhiteSpace(GroupFilter))
                 q = q.Where(k => string.Equals(k.Group, GroupFilter, StringComparison.OrdinalIgnoreCase));
             if (!string.IsNullOrWhiteSpace(SearchQuery))
@@ -733,9 +803,9 @@ else
                 var s = SearchQuery.Trim();
                 var tagQ = s.TrimStart('#');
                 q = q.Where(k =>
-                    k.Ru.Contains(s, StringComparison.OrdinalIgnoreCase) ||
-                    k.De.Contains(s, StringComparison.OrdinalIgnoreCase) ||
-                    k.Branch.Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                    DisplayRu(k).Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                    DisplayDe(k).Contains(s, StringComparison.OrdinalIgnoreCase) ||
+                    DisplayBranch(k).Contains(s, StringComparison.OrdinalIgnoreCase) ||
                     k.Tags.Any(t => t.Contains(tagQ, StringComparison.OrdinalIgnoreCase)));
             }
 
@@ -817,7 +887,7 @@ else
     {
         if (CurrentKata == null || AnswerChecked) return;
         LastAnswerSecs = Math.Max(0, (DateTime.UtcNow - CardShownAtUtc).TotalSeconds);
-        (CorrectParts, UserParts, AnswerExact) = DiffSentences(CurrentKata.De, UserAnswer);
+        (CorrectParts, UserParts, AnswerExact) = DiffSentences(DisplayDe(CurrentKata), UserAnswer);
         var limit = FastLimitSecs(CurrentKata);
         var stat = GetSessionStat(CurrentKata.Id);
 

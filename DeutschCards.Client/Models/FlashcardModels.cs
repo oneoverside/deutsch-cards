@@ -138,6 +138,11 @@ public class KataProgress
     public List<int> Scores { get; set; } = new();
     /// <summary>Учебные сутки последней учтённой оценки (yyyy-MM-dd, сброс в 12:00 дня).</summary>
     public string LastScoredDay { get; set; } = string.Empty;
+    /// <summary>Пользовательские правки текста/метаданных каты (если пусто — берётся оригинал из katas.json).</summary>
+    public string? CustomRu { get; set; }
+    public string? CustomDe { get; set; }
+    public string? CustomAgeLevel { get; set; }
+    public string? CustomBranch { get; set; }
 
     public double AverageScore => Scores.Count == 0 ? 0.0 : Scores.Average();
 }

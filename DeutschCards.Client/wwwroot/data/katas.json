@@ -31,7 +31,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Я уже закончил с работой.",
+    "ru": "Я с работой уже закончил.",
     "de": "Ich bin mit der Arbeit schon fertig.",
     "tags": [
       "sein",
@@ -107,7 +107,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Ты уже закончил с работой?",
+    "ru": "Ты с работой уже закончил?",
     "de": "Bist du mit der Arbeit schon fertig?",
     "tags": [
       "sein",
@@ -274,7 +274,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Мы сегодня уже закончили с работой.",
+    "ru": "Мы сегодня с работой уже закончили.",
     "de": "Wir sind heute mit der Arbeit schon fertig.",
     "tags": [
       "sein",
@@ -335,7 +335,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Вчера дома я был жутко усталым.",
+    "ru": "Вчера я дома был жутко усталым.",
     "de": "Gestern war ich zu Hause total müde.",
     "tags": [
       "sein",
@@ -829,7 +829,7 @@
     "group": "sein",
     "branch": "Konjunktiv II Past",
     "ageLevel": "6 лет",
-    "ru": "Мы бы вчера уже закончили с работой. (прош.)",
+    "ru": "Мы бы вчера с работой уже закончили. (прош.)",
     "de": "Wir wären gestern mit der Arbeit schon fertig gewesen.",
     "tags": [
       "sein",
@@ -1283,7 +1283,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Тебе сейчас холодно в офисе?",
+    "ru": "Тебе сейчас в офисе холодно?",
     "de": "Ist dir jetzt im Büro kalt?",
     "tags": [
       "sein",
@@ -2147,7 +2147,7 @@
     "group": "sein",
     "branch": "es ist + zu + Inf",
     "ageLevel": "6 лет",
-    "ru": "Важно сегодня закончить с работой.",
+    "ru": "Важно сегодня с работой закончить.",
     "de": "Es ist wichtig, heute mit der Arbeit fertig zu sein.",
     "tags": [
       "sein",
@@ -2183,7 +2183,7 @@
     "group": "sein",
     "branch": "es ist + zu + Inf",
     "ageLevel": "6 лет",
-    "ru": "Неловко быть не вовремя на термине.",
+    "ru": "Неловко на термине быть не вовремя.",
     "de": "Es ist peinlich, beim Termin nicht pünktlich zu sein.",
     "tags": [
       "sein",
