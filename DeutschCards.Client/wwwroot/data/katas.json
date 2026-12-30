@@ -4,7 +4,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Я сегодня довольно (ziemlich) устал.",
+    "ru": "Я сегодня довольно устал.",
     "de": "Ich bin heute ziemlich müde.",
     "tags": [
       "sein",
@@ -18,7 +18,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Я вообще-то (eigentlich) программист.",
+    "ru": "Я вообще-то программист.",
     "de": "Ich bin eigentlich Programmierer.",
     "tags": [
       "sein",
@@ -31,7 +31,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Я с работой уже готов (fertig).",
+    "ru": "Я уже закончил с работой.",
     "de": "Ich bin mit der Arbeit schon fertig.",
     "tags": [
       "sein",
@@ -78,7 +78,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Ты вообще-то (eigentlich) сегодня в офисе?",
+    "ru": "Ты вообще-то сегодня в офисе?",
     "de": "Bist du eigentlich heute im Büro?",
     "tags": [
       "sein",
@@ -93,7 +93,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Где ты (denn) сейчас?",
+    "ru": "Где ты сейчас? (denn)",
     "de": "Wo bist du denn jetzt?",
     "tags": [
       "sein",
@@ -107,7 +107,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Ты с работой уже готов (fertig)?",
+    "ru": "Ты уже закончил с работой?",
     "de": "Bist du mit der Arbeit schon fertig?",
     "tags": [
       "sein",
@@ -137,7 +137,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Где (denn) мой ключ?",
+    "ru": "Где мой ключ? (denn)",
     "de": "Wo ist denn mein Schlüssel?",
     "tags": [
       "sein",
@@ -151,7 +151,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Деньги, к сожалению, уже пропали (weg).",
+    "ru": "Деньги, к сожалению, уже пропали.",
     "de": "Das Geld ist leider schon weg.",
     "tags": [
       "sein",
@@ -166,7 +166,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Когда (denn) завтра твой термин?",
+    "ru": "Когда завтра твой термин? (denn)",
     "de": "Wann ist denn morgen dein Termin?",
     "tags": [
       "sein",
@@ -181,7 +181,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Что (denn) вообще-то (eigentlich) причина?",
+    "ru": "В чём вообще-то причина? (denn)",
     "de": "Was ist denn eigentlich der Grund?",
     "tags": [
       "sein",
@@ -196,7 +196,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Это (doch) совсем не (gar kein) проблема.",
+    "ru": "Это совсем не проблема. (doch)",
     "de": "Das ist doch gar kein Problem.",
     "tags": [
       "sein",
@@ -211,7 +211,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Это реально (echt) хорошая идея.",
+    "ru": "Это реально хорошая идея.",
     "de": "Das ist echt eine gute Idee.",
     "tags": [
       "sein",
@@ -225,7 +225,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Это, пожалуй (wohl), важный вопрос.",
+    "ru": "Это, пожалуй, важный вопрос. (wohl)",
     "de": "Das ist wohl eine wichtige Frage.",
     "tags": [
       "sein",
@@ -239,7 +239,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Квартира в городе совсем (ganz) новая и большая.",
+    "ru": "Квартира в городе совсем новая и большая.",
     "de": "Die Wohnung in der Stadt ist ganz neu und groß.",
     "tags": [
       "sein",
@@ -257,7 +257,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Поезд уже здесь (da), но я ещё не готов (fertig).",
+    "ru": "Поезд уже здесь, но я ещё не готов.",
     "de": "Der Zug ist schon da, aber ich bin noch nicht fertig.",
     "tags": [
       "sein",
@@ -275,7 +275,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Мы сегодня с работой уже готовы (fertig).",
+    "ru": "Мы сегодня уже закончили с работой.",
     "de": "Wir sind heute mit der Arbeit schon fertig.",
     "tags": [
       "sein",
@@ -291,7 +291,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Мы же (doch) программисты!",
+    "ru": "Мы же программисты! (doch)",
     "de": "Wir sind doch Programmierer!",
     "tags": [
       "sein",
@@ -304,7 +304,7 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Вы (ihr) вообще-то (eigentlich) ещё в офисе?",
+    "ru": "Вы вообще-то ещё в офисе? (ihr)",
     "de": "Seid ihr eigentlich noch im Büro?",
     "tags": [
       "sein",
@@ -336,7 +336,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Вчера я дома был жутко (total) усталым.",
+    "ru": "Вчера дома я был жутко усталым.",
     "de": "Gestern war ich zu Hause total müde.",
     "tags": [
       "sein",
@@ -352,7 +352,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Вчера я вообще-то (eigentlich) был болен.",
+    "ru": "Вчера я вообще-то был болен.",
     "de": "Gestern war ich eigentlich krank.",
     "tags": [
       "sein",
@@ -366,7 +366,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Ты вчера вообще-то (eigentlich) был на работе?",
+    "ru": "Ты вчера вообще-то был на работе?",
     "de": "Warst du gestern eigentlich auf der Arbeit?",
     "tags": [
       "sein",
@@ -381,7 +381,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Где ты (denn) был вчера?",
+    "ru": "Где ты был вчера? (denn)",
     "de": "Wo warst du denn gestern?",
     "tags": [
       "sein",
@@ -395,7 +395,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Вчера погода в городе была довольно (ziemlich) холодная.",
+    "ru": "Вчера погода в городе была довольно холодная.",
     "de": "Gestern war das Wetter in der Stadt ziemlich kalt.",
     "tags": [
       "sein",
@@ -443,7 +443,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Термин вчера был довольно (ziemlich) важным.",
+    "ru": "Термин вчера был довольно важным.",
     "de": "Der Termin gestern war ziemlich wichtig.",
     "tags": [
       "sein",
@@ -458,7 +458,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Это была (halt) моя ошибка.",
+    "ru": "Это была просто моя ошибка. (halt)",
     "de": "Das war halt mein Fehler.",
     "tags": [
       "sein",
@@ -503,7 +503,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Офис был совсем (ganz) маленьким, но хорошим.",
+    "ru": "Офис был совсем маленьким, но хорошим.",
     "de": "Das Büro war ganz klein, aber gut.",
     "tags": [
       "sein",
@@ -519,7 +519,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Время вчера в городе было реально (echt) хорошим.",
+    "ru": "Время вчера в городе было реально хорошим.",
     "de": "Die Zeit gestern in der Stadt war echt gut.",
     "tags": [
       "sein",
@@ -536,7 +536,7 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Где вы (ihr, denn) были вчера?",
+    "ru": "Где вы были вчера? (ihr, denn)",
     "de": "Wo wart ihr denn gestern?",
     "tags": [
       "sein",
@@ -550,7 +550,7 @@
     "group": "sein",
     "branch": "Perfekt",
     "ageLevel": "5 лет",
-    "ru": "Я сегодня уже был (Perfekt) в офисе.",
+    "ru": "Я сегодня уже был в офисе. (Perfekt)",
     "de": "Ich bin heute schon im Büro gewesen.",
     "tags": [
       "sein",
@@ -565,7 +565,7 @@
     "group": "sein",
     "branch": "Perfekt",
     "ageLevel": "5 лет",
-    "ru": "Ты уже был (Perfekt) в новой квартире?",
+    "ru": "Ты уже был в новой квартире? (Perfekt)",
     "de": "Bist du schon in der neuen Wohnung gewesen?",
     "tags": [
       "sein",
@@ -580,7 +580,7 @@
     "group": "sein",
     "branch": "Perfekt",
     "ageLevel": "5 лет",
-    "ru": "Мы вчера уже были (Perfekt) в городе.",
+    "ru": "Мы вчера уже были в городе. (Perfekt)",
     "de": "Wir sind gestern schon in der Stadt gewesen.",
     "tags": [
       "sein",
@@ -595,7 +595,7 @@
     "group": "sein",
     "branch": "Konjunktiv II",
     "ageLevel": "5 лет",
-    "ru": "Завтра я бы вообще-то (eigentlich) был дома.",
+    "ru": "Завтра я бы вообще-то был дома.",
     "de": "Morgen wäre ich eigentlich zu Hause.",
     "tags": [
       "sein",
@@ -627,7 +627,7 @@
     "group": "sein",
     "branch": "Konjunktiv II",
     "ageLevel": "5 лет",
-    "ru": "Это была бы реально (echt) хорошая идея!",
+    "ru": "Это была бы реально хорошая идея!",
     "de": "Das wäre echt eine gute Idee!",
     "tags": [
       "sein",
@@ -641,7 +641,7 @@
     "group": "sein",
     "branch": "Konjunktiv II",
     "ageLevel": "5 лет",
-    "ru": "Это было бы довольно (ziemlich) хорошим решением.",
+    "ru": "Это было бы довольно хорошим решением.",
     "de": "Das wäre eine ziemlich gute Lösung.",
     "tags": [
       "sein",
@@ -669,7 +669,7 @@
     "group": "sein",
     "branch": "Konjunktiv II",
     "ageLevel": "5 лет",
-    "ru": "Это завтра вообще-то (eigentlich) было бы проблемой?",
+    "ru": "Это завтра вообще-то было бы проблемой?",
     "de": "Wäre das morgen eigentlich ein Problem?",
     "tags": [
       "sein",
@@ -683,7 +683,7 @@
     "group": "sein",
     "branch": "Konjunktiv II",
     "ageLevel": "5 лет",
-    "ru": "Новая квартира в городе была бы реально (echt) хорошей.",
+    "ru": "Новая квартира в городе была бы реально хорошей.",
     "de": "Eine neue Wohnung in der Stadt wäre echt gut.",
     "tags": [
       "sein",
@@ -700,7 +700,7 @@
     "group": "sein",
     "branch": "Konjunktiv II",
     "ageLevel": "5 лет",
-    "ru": "Маленькая квартира была бы не так (nicht so) хороша.",
+    "ru": "Маленькая квартира была бы не так хороша.",
     "de": "Eine kleine Wohnung wäre nicht so gut.",
     "tags": [
       "sein",
@@ -716,7 +716,7 @@
     "group": "sein",
     "branch": "Konjunktiv II",
     "ageLevel": "5 лет",
-    "ru": "Мы бы завтра уже были здесь (da).",
+    "ru": "Мы бы завтра уже были здесь.",
     "de": "Wir wären morgen schon da.",
     "tags": [
       "sein",
@@ -730,7 +730,7 @@
     "group": "sein",
     "branch": "Konjunktiv II",
     "ageLevel": "5 лет",
-    "ru": "Без ключа это было бы проблемой.",
+    "ru": "Без этого ключа это было бы проблемой.",
     "de": "Ohne den Schlüssel wäre das ein Problem.",
     "tags": [
       "sein",
@@ -744,7 +744,7 @@
     "group": "sein",
     "branch": "Konjunktiv II Past",
     "ageLevel": "6 лет",
-    "ru": "Это было бы лучшим решением (wäre … gewesen).",
+    "ru": "Это было бы лучшим решением. (прош.)",
     "de": "Das wäre eine bessere Lösung gewesen.",
     "tags": [
       "sein",
@@ -757,7 +757,7 @@
     "group": "sein",
     "branch": "Konjunktiv II Past",
     "ageLevel": "6 лет",
-    "ru": "Вчера я бы охотно (gerne) был при этом (dabei, wäre … gewesen).",
+    "ru": "Вчера я бы охотно поучаствовал. (dabei, прош.)",
     "de": "Ich wäre gestern gerne dabei gewesen.",
     "tags": [
       "sein",
@@ -771,7 +771,7 @@
     "group": "sein",
     "branch": "Konjunktiv II Past",
     "ageLevel": "6 лет",
-    "ru": "Термин вчера был бы важным (wäre … gewesen).",
+    "ru": "Термин вчера был бы важным. (прош.)",
     "de": "Der Termin gestern wäre wichtig gewesen.",
     "tags": [
       "sein",
@@ -785,7 +785,7 @@
     "group": "sein",
     "branch": "Konjunktiv II Past",
     "ageLevel": "6 лет",
-    "ru": "Это была бы реально (echt) большая ошибка (wäre … gewesen).",
+    "ru": "Это была бы реально большая ошибка. (прош.)",
     "de": "Das wäre echt ein großer Fehler gewesen.",
     "tags": [
       "sein",
@@ -799,7 +799,7 @@
     "group": "sein",
     "branch": "Konjunktiv II Past",
     "ageLevel": "6 лет",
-    "ru": "Без коллеги в офисе это было бы проблемой (wäre … gewesen).",
+    "ru": "Без коллеги в офисе это было бы проблемой. (прош.)",
     "de": "Ohne den Kollegen im Büro wäre das ein Problem gewesen.",
     "tags": [
       "sein",
@@ -815,7 +815,7 @@
     "group": "sein",
     "branch": "Konjunktiv II Past",
     "ageLevel": "6 лет",
-    "ru": "Твоя новая идея вчера была бы лучше (wäre … gewesen).",
+    "ru": "Твоя новая идея вчера была бы лучше. (прош.)",
     "de": "Deine neue Idee wäre gestern besser gewesen.",
     "tags": [
       "sein",
@@ -830,7 +830,7 @@
     "group": "sein",
     "branch": "Konjunktiv II Past",
     "ageLevel": "6 лет",
-    "ru": "Мы бы вчера с работой уже были готовы (fertig, wären … gewesen).",
+    "ru": "Мы бы вчера уже закончили с работой. (прош.)",
     "de": "Wir wären gestern mit der Arbeit schon fertig gewesen.",
     "tags": [
       "sein",
@@ -846,7 +846,7 @@
     "group": "sein",
     "branch": "Konjunktiv II Past",
     "ageLevel": "6 лет",
-    "ru": "Хорошая погода вчера была бы лучше (wäre … gewesen).",
+    "ru": "Хорошая погода вчера была бы лучше. (прош.)",
     "de": "Gutes Wetter gestern wäre besser gewesen.",
     "tags": [
       "sein",
@@ -860,7 +860,7 @@
     "group": "sein",
     "branch": "Konjunktiv II Past",
     "ageLevel": "6 лет",
-    "ru": "Без поезда ты бы вчера был вовремя (wärst … gewesen).",
+    "ru": "Без поезда ты бы вчера был вовремя. (прош.)",
     "de": "Ohne den Zug wärst du gestern pünktlich gewesen.",
     "tags": [
       "sein",
@@ -875,7 +875,7 @@
     "group": "sein",
     "branch": "Konjunktiv II Past",
     "ageLevel": "6 лет",
-    "ru": "Это было бы реально (echt) неловко (wäre … gewesen).",
+    "ru": "Это было бы реально неловко. (прош.)",
     "de": "Das wäre echt peinlich gewesen.",
     "tags": [
       "sein",
@@ -918,7 +918,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "4 года",
-    "ru": "Ты должен быть завтра вовремя на термине (beim).",
+    "ru": "Ты должен быть завтра вовремя на термине.",
     "de": "Du musst morgen pünktlich beim Termin sein.",
     "tags": [
       "müssen",
@@ -949,7 +949,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "4 года",
-    "ru": "Это же (doch) не может быть ошибкой!",
+    "ru": "Это не может быть ошибкой! (doch)",
     "de": "Das kann doch kein Fehler sein!",
     "tags": [
       "können",
@@ -964,7 +964,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "4 года",
-    "ru": "Это могло бы (könnte) быть хорошим решением.",
+    "ru": "Это могло бы быть хорошим решением. (könnte)",
     "de": "Das könnte eine gute Lösung sein.",
     "tags": [
       "können",
@@ -978,7 +978,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "4 года",
-    "ru": "Это вообще-то (eigentlich) может быть причиной.",
+    "ru": "Это вообще-то может быть причиной.",
     "de": "Das kann eigentlich der Grund sein.",
     "tags": [
       "können",
@@ -992,7 +992,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "4 года",
-    "ru": "Мой телефон вообще-то (eigentlich) не может быть сломан.",
+    "ru": "Мой телефон вообще-то не может быть сломан.",
     "de": "Mein Handy kann eigentlich nicht kaputt sein.",
     "tags": [
       "können",
@@ -1053,7 +1053,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "6+",
-    "ru": "Новый коллега, говорят (soll), довольно (ziemlich) хороший.",
+    "ru": "Новый коллега, говорят, довольно хороший. (soll)",
     "de": "Der neue Kollege soll ziemlich gut sein.",
     "tags": [
       "sollen",
@@ -1069,7 +1069,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "6+",
-    "ru": "Еда там (dort), говорят (soll), совсем (ganz) плохая.",
+    "ru": "Еда там, говорят, совсем плохая. (soll)",
     "de": "Das Essen dort soll ganz schlecht sein.",
     "tags": [
       "sollen",
@@ -1085,7 +1085,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "6+",
-    "ru": "Новая квартира, говорят (soll), совсем (ganz) большая.",
+    "ru": "Новая квартира, говорят, совсем большая. (soll)",
     "de": "Die neue Wohnung soll ganz groß sein.",
     "tags": [
       "sollen",
@@ -1101,7 +1101,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "4 года",
-    "ru": "Тебе нельзя (darfst nicht) быть больным на работе!",
+    "ru": "Тебе нельзя быть больным на работе!",
     "de": "Du darfst nicht krank auf der Arbeit sein!",
     "tags": [
       "dürfen",
@@ -1117,7 +1117,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "6+",
-    "ru": "Поезд, пожалуй (wird wohl), уже здесь (da).",
+    "ru": "Поезд, пожалуй, уже здесь. (wird wohl)",
     "de": "Der Zug wird wohl schon da sein.",
     "tags": [
       "werden",
@@ -1133,7 +1133,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "6+",
-    "ru": "Мой коллега, пожалуй (wird wohl), уже дома.",
+    "ru": "Мой коллега, пожалуй, уже дома. (wird wohl)",
     "de": "Mein Kollege wird wohl schon zu Hause sein.",
     "tags": [
       "werden",
@@ -1150,7 +1150,7 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "6+",
-    "ru": "Ты сегодня, пожалуй (wirst wohl), довольно (ziemlich) устал.",
+    "ru": "Ты сегодня, пожалуй, довольно устал. (wirst wohl)",
     "de": "Du wirst heute wohl ziemlich müde sein.",
     "tags": [
       "werden",
@@ -1166,7 +1166,7 @@
     "group": "sein",
     "branch": "Imperativ",
     "ageLevel": "4 года",
-    "ru": "Будь (du) завтра же (doch) вовремя!",
+    "ru": "Будь завтра вовремя! (doch)",
     "de": "Sei morgen doch pünktlich!",
     "tags": [
       "sein",
@@ -1180,7 +1180,7 @@
     "group": "sein",
     "branch": "Imperativ",
     "ageLevel": "4 года",
-    "ru": "Не будь (du) злым (sauer) на меня!",
+    "ru": "Не злись на меня!",
     "de": "Sei nicht sauer auf mich!",
     "tags": [
       "sein",
@@ -1194,7 +1194,7 @@
     "group": "sein",
     "branch": "Imperativ",
     "ageLevel": "4 года",
-    "ru": "Будь (du) сегодня вовремя, термин реально (echt) важен!",
+    "ru": "Будь сегодня вовремя, термин реально важен!",
     "de": "Sei heute pünktlich, der Termin ist echt wichtig!",
     "tags": [
       "sein",
@@ -1210,7 +1210,7 @@
     "group": "sein",
     "branch": "Imperativ",
     "ageLevel": "4 года",
-    "ru": "Будьте (ihr) завтра же (doch) вовремя в офисе!",
+    "ru": "Будьте завтра вовремя в офисе! (ihr, doch)",
     "de": "Seid morgen doch pünktlich im Büro!",
     "tags": [
       "sein",
@@ -1226,7 +1226,7 @@
     "group": "sein",
     "branch": "Imperativ",
     "ageLevel": "4 года",
-    "ru": "Не будьте (ihr) сегодня злыми (sauer)!",
+    "ru": "Не злитесь сегодня! (ihr)",
     "de": "Seid heute nicht sauer!",
     "tags": [
       "sein",
@@ -1240,7 +1240,7 @@
     "group": "sein",
     "branch": "Imperativ",
     "ageLevel": "6 лет",
-    "ru": "Будьте (Sie) завтра вовремя на термине (beim)!",
+    "ru": "Будьте завтра вовремя на термине! (Sie)",
     "de": "Seien Sie morgen pünktlich beim Termin!",
     "tags": [
       "sein",
@@ -1255,7 +1255,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Мне сегодня жутко (total) холодно.",
+    "ru": "Мне сегодня жутко холодно.",
     "de": "Mir ist heute total kalt.",
     "tags": [
       "sein",
@@ -1269,7 +1269,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Мне как-то (irgendwie) холодно в квартире.",
+    "ru": "Мне как-то холодно в квартире.",
     "de": "Mir ist irgendwie kalt in der Wohnung.",
     "tags": [
       "sein",
@@ -1284,7 +1284,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Тебе сейчас в офисе холодно?",
+    "ru": "Тебе сейчас холодно в офисе?",
     "de": "Ist dir jetzt im Büro kalt?",
     "tags": [
       "sein",
@@ -1299,7 +1299,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Мне сегодня как-то (irgendwie) плохо (schlecht).",
+    "ru": "Мне сегодня как-то плохо.",
     "de": "Mir ist heute irgendwie schlecht.",
     "tags": [
       "sein",
@@ -1313,7 +1313,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Ему сегодня, к сожалению, плохо (schlecht).",
+    "ru": "Ему сегодня, к сожалению, плохо.",
     "de": "Ihm ist heute leider schlecht.",
     "tags": [
       "sein",
@@ -1327,7 +1327,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Мне это вообще-то (eigentlich) жутко (total) всё равно.",
+    "ru": "Мне это вообще-то жутко всё равно.",
     "de": "Mir ist das eigentlich total egal.",
     "tags": [
       "sein",
@@ -1341,7 +1341,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Тебе это реально (echt) всё равно?",
+    "ru": "Тебе это реально всё равно?",
     "de": "Ist dir das echt egal?",
     "tags": [
       "sein",
@@ -1354,7 +1354,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Деньги ему жутко (total) безразличны (egal).",
+    "ru": "Деньги ему жутко безразличны.",
     "de": "Das Geld ist ihm total egal.",
     "tags": [
       "sein",
@@ -1368,7 +1368,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Погода ему сегодня совсем (ganz) безразлична (egal).",
+    "ru": "Погода ему сегодня совсем безразлична.",
     "de": "Das Wetter ist ihm heute ganz egal.",
     "tags": [
       "sein",
@@ -1383,7 +1383,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Этот вопрос нам совсем не (gar nicht) безразличен (egal).",
+    "ru": "Этот вопрос нам совсем не безразличен.",
     "de": "Die Frage ist uns gar nicht egal.",
     "tags": [
       "sein",
@@ -1398,7 +1398,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Этот термин ему реально (echt) важен.",
+    "ru": "Этот термин ему реально важен.",
     "de": "Der Termin ist ihm echt wichtig.",
     "tags": [
       "sein",
@@ -1412,7 +1412,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Новая работа ей жутко (total) важна.",
+    "ru": "Новая работа ей жутко важна.",
     "de": "Die neue Arbeit ist ihr total wichtig.",
     "tags": [
       "sein",
@@ -1427,7 +1427,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "6 лет",
-    "ru": "Эта ошибка мне реально (echt) неловка (peinlich).",
+    "ru": "Эта ошибка мне реально неловка.",
     "de": "Der Fehler ist mir echt peinlich.",
     "tags": [
       "sein",
@@ -1441,7 +1441,7 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "6 лет",
-    "ru": "В офисе ему вчера было жутко (total) неловко (peinlich).",
+    "ru": "В офисе ему вчера было жутко неловко.",
     "de": "Im Büro war es ihm gestern total peinlich.",
     "tags": [
       "sein",
@@ -1523,7 +1523,7 @@
     "group": "sein",
     "branch": "weil / dass / wenn",
     "ageLevel": "4 года",
-    "ru": "Он злится (sauer), потому что поезд не вовремя.",
+    "ru": "Он злится, потому что поезд не вовремя.",
     "de": "Er ist sauer, weil der Zug nicht pünktlich ist.",
     "tags": [
       "sein",
@@ -1539,7 +1539,7 @@
     "group": "sein",
     "branch": "weil / dass / wenn",
     "ageLevel": "4 года",
-    "ru": "Хорошо (Es ist gut), что ты сегодня вовремя.",
+    "ru": "Хорошо, что ты сегодня вовремя.",
     "de": "Es ist gut, dass du heute pünktlich bist.",
     "tags": [
       "sein",
@@ -1554,7 +1554,7 @@
     "group": "sein",
     "branch": "weil / dass / wenn",
     "ageLevel": "4 года",
-    "ru": "Жутко (total) досадно (blöd), что погода сегодня такая холодная.",
+    "ru": "Жутко досадно, что погода сегодня такая холодная.",
     "de": "Es ist total blöd, dass das Wetter heute so kalt ist.",
     "tags": [
       "sein",
@@ -1572,7 +1572,7 @@
     "group": "sein",
     "branch": "weil / dass / wenn",
     "ageLevel": "4 года",
-    "ru": "Реально (echt) досадно (blöd), что мой телефон сломан.",
+    "ru": "Реально досадно, что мой телефон сломан.",
     "de": "Es ist echt blöd, dass mein Handy kaputt ist.",
     "tags": [
       "sein",
@@ -1588,7 +1588,7 @@
     "group": "sein",
     "branch": "weil / dass / wenn",
     "ageLevel": "4 года",
-    "ru": "Хорошо (Es ist gut), что мой коллега уже в офисе.",
+    "ru": "Хорошо, что мой коллега уже в офисе.",
     "de": "Es ist gut, dass mein Kollege schon im Büro ist.",
     "tags": [
       "sein",
@@ -1605,7 +1605,7 @@
     "group": "sein",
     "branch": "weil / dass / wenn",
     "ageLevel": "4 года",
-    "ru": "Досадно (blöd), что еда уже холодная.",
+    "ru": "Досадно, что еда уже холодная.",
     "de": "Es ist blöd, dass das Essen schon kalt ist.",
     "tags": [
       "sein",
@@ -1621,7 +1621,7 @@
     "group": "sein",
     "branch": "weil / dass / wenn",
     "ageLevel": "4 года",
-    "ru": "Это было бы реально (echt) хорошо, если бы поезд был вовремя.",
+    "ru": "Это было бы реально хорошо, если бы поезд был вовремя.",
     "de": "Das wäre echt gut, wenn der Zug pünktlich wäre.",
     "tags": [
       "sein",
@@ -1686,7 +1686,7 @@
     "group": "sein",
     "branch": "weil / dass / wenn",
     "ageLevel": "4 года",
-    "ru": "Жутко (total) досадно (blöd), что деньги уже пропали (weg).",
+    "ru": "Жутко досадно, что деньги уже пропали.",
     "de": "Es ist total blöd, dass das Geld schon weg ist.",
     "tags": [
       "sein",
@@ -1718,7 +1718,7 @@
     "group": "sein",
     "branch": "Косвенный вопрос",
     "ageLevel": "4 года",
-    "ru": "Понятия не имею (Keine Ahnung), когда термин.",
+    "ru": "Понятия не имею, когда термин.",
     "de": "Keine Ahnung, wann der Termin ist.",
     "tags": [
       "sein",
@@ -1733,7 +1733,7 @@
     "group": "sein",
     "branch": "Косвенный вопрос",
     "ageLevel": "4 года",
-    "ru": "Я не знаю, что является причиной (was der Grund ist).",
+    "ru": "Я не знаю, в чём причина.",
     "de": "Ich weiß nicht, was der Grund ist.",
     "tags": [
       "wissen",
@@ -1748,7 +1748,7 @@
     "group": "sein",
     "branch": "Косвенный вопрос",
     "ageLevel": "4 года",
-    "ru": "Понятия не имею (Keine Ahnung), где сейчас мой коллега.",
+    "ru": "Понятия не имею, где сейчас мой коллега.",
     "de": "Keine Ahnung, wo mein Kollege jetzt ist.",
     "tags": [
       "sein",
@@ -1780,7 +1780,7 @@
     "group": "sein",
     "branch": "Косвенный вопрос",
     "ageLevel": "4 года",
-    "ru": "Понятия не имею (Keine Ahnung), что является проблемой (was das Problem ist).",
+    "ru": "Понятия не имею, в чём проблема.",
     "de": "Keine Ahnung, was das Problem ist.",
     "tags": [
       "sein",
@@ -1795,7 +1795,7 @@
     "group": "sein",
     "branch": "Косвенный вопрос",
     "ageLevel": "4 года",
-    "ru": "Я не знаю, когда поезд здесь (da).",
+    "ru": "Я не знаю, когда поезд здесь.",
     "de": "Ich weiß nicht, wann der Zug da ist.",
     "tags": [
       "wissen",
@@ -1811,7 +1811,7 @@
     "group": "sein",
     "branch": "Косвенный вопрос",
     "ageLevel": "4 года",
-    "ru": "Понятия не имею (Keine Ahnung), где деньги.",
+    "ru": "Понятия не имею, где деньги.",
     "de": "Keine Ahnung, wo das Geld ist.",
     "tags": [
       "sein",
@@ -1826,7 +1826,7 @@
     "group": "sein",
     "branch": "Косвенный вопрос",
     "ageLevel": "4 года",
-    "ru": "Я не знаю, что является лучшей идеей (was die bessere Idee ist).",
+    "ru": "Я не знаю, какая идея лучше.",
     "de": "Ich weiß nicht, was die bessere Idee ist.",
     "tags": [
       "wissen",
@@ -1842,7 +1842,7 @@
     "group": "sein",
     "branch": "Косвенный вопрос",
     "ageLevel": "4 года",
-    "ru": "Понятия не имею (Keine Ahnung), где новая квартира.",
+    "ru": "Понятия не имею, где новая квартира.",
     "de": "Keine Ahnung, wo die neue Wohnung ist.",
     "tags": [
       "sein",
@@ -1874,7 +1874,7 @@
     "group": "sein",
     "branch": "Косвенный вопрос",
     "ageLevel": "4 года",
-    "ru": "Понятия не имею (Keine Ahnung), когда еда готова (fertig).",
+    "ru": "Понятия не имею, когда еда готова.",
     "de": "Keine Ahnung, wann das Essen fertig ist.",
     "tags": [
       "sein",
@@ -1923,7 +1923,7 @@
     "group": "sein",
     "branch": "Придаточное ob",
     "ageLevel": "5 лет",
-    "ru": "Понятия не имею (Keine Ahnung), хорошая ли это идея.",
+    "ru": "Понятия не имею, хорошая ли это идея.",
     "de": "Keine Ahnung, ob das eine gute Idee ist.",
     "tags": [
       "sein",
@@ -1972,7 +1972,7 @@
     "group": "sein",
     "branch": "Придаточное ob",
     "ageLevel": "5 лет",
-    "ru": "Понятия не имею (Keine Ahnung), закрыт ли уже офис.",
+    "ru": "Понятия не имею, закрыт ли уже офис.",
     "de": "Keine Ahnung, ob das Büro schon geschlossen ist.",
     "tags": [
       "schließen",
@@ -2022,7 +2022,7 @@
     "group": "sein",
     "branch": "Придаточное ob",
     "ageLevel": "5 лет",
-    "ru": "Понятия не имею (Keine Ahnung), отменён ли термин.",
+    "ru": "Понятия не имею, отменён ли термин.",
     "de": "Keine Ahnung, ob der Termin abgesagt ist.",
     "tags": [
       "absagen",
@@ -2055,7 +2055,7 @@
     "group": "sein",
     "branch": "es ist + zu + Inf",
     "ageLevel": "5 лет",
-    "ru": "Важно (Es ist wichtig) быть вовремя.",
+    "ru": "Важно быть вовремя.",
     "de": "Es ist wichtig, pünktlich zu sein.",
     "tags": [
       "sein",
@@ -2069,7 +2069,7 @@
     "group": "sein",
     "branch": "es ist + zu + Inf",
     "ageLevel": "6 лет",
-    "ru": "Нелегко (Es ist nicht leicht) объяснить эту проблему.",
+    "ru": "Нелегко объяснить эту проблему.",
     "de": "Es ist nicht leicht, das Problem zu erklären.",
     "tags": [
       "sein",
@@ -2085,7 +2085,7 @@
     "group": "sein",
     "branch": "es ist + zu + Inf",
     "ageLevel": "6 лет",
-    "ru": "Нелегко (Es ist nicht leicht) найти хорошее решение.",
+    "ru": "Нелегко найти хорошее решение.",
     "de": "Es ist nicht leicht, eine gute Lösung zu finden.",
     "tags": [
       "sein",
@@ -2102,7 +2102,7 @@
     "group": "sein",
     "branch": "es ist + zu + Inf",
     "ageLevel": "6 лет",
-    "ru": "Важно (Es ist wichtig) решить эту проблему сегодня.",
+    "ru": "Важно решить эту проблему сегодня.",
     "de": "Es ist wichtig, das Problem heute zu lösen.",
     "tags": [
       "sein",
@@ -2118,7 +2118,7 @@
     "group": "sein",
     "branch": "es ist + zu + Inf",
     "ageLevel": "6 лет",
-    "ru": "Легко (Es ist leicht) найти эту ошибку.",
+    "ru": "Легко найти эту ошибку.",
     "de": "Es ist leicht, den Fehler zu finden.",
     "tags": [
       "sein",
@@ -2133,7 +2133,7 @@
     "group": "sein",
     "branch": "es ist + zu + Inf",
     "ageLevel": "6 лет",
-    "ru": "Нелегко (Es ist nicht leicht) объяснить причину.",
+    "ru": "Нелегко объяснить причину.",
     "de": "Es ist nicht leicht, den Grund zu erklären.",
     "tags": [
       "sein",
@@ -2149,7 +2149,7 @@
     "group": "sein",
     "branch": "es ist + zu + Inf",
     "ageLevel": "6 лет",
-    "ru": "Важно (Es ist wichtig) сегодня с работой быть готовым (fertig).",
+    "ru": "Важно сегодня закончить с работой.",
     "de": "Es ist wichtig, heute mit der Arbeit fertig zu sein.",
     "tags": [
       "sein",
@@ -2166,7 +2166,7 @@
     "group": "sein",
     "branch": "es ist + zu + Inf",
     "ageLevel": "6 лет",
-    "ru": "Нелегко (Es ist nicht leicht) найти маленькую квартиру в городе.",
+    "ru": "Нелегко найти маленькую квартиру в городе.",
     "de": "Es ist nicht leicht, eine kleine Wohnung in der Stadt zu finden.",
     "tags": [
       "sein",
@@ -2185,7 +2185,7 @@
     "group": "sein",
     "branch": "es ist + zu + Inf",
     "ageLevel": "6 лет",
-    "ru": "Неловко (Es ist peinlich) на термине (beim) не быть вовремя.",
+    "ru": "Неловко быть не вовремя на термине.",
     "de": "Es ist peinlich, beim Termin nicht pünktlich zu sein.",
     "tags": [
       "sein",
@@ -2202,7 +2202,7 @@
     "group": "sein",
     "branch": "es ist + zu + Inf",
     "ageLevel": "6 лет",
-    "ru": "Нелегко (Es ist nicht leicht) объяснить этот вопрос.",
+    "ru": "Нелегко объяснить этот вопрос.",
     "de": "Es ist nicht leicht, die Frage zu erklären.",
     "tags": [
       "sein",
@@ -2326,7 +2326,7 @@
     "group": "sein",
     "branch": "Zustandspassiv",
     "ageLevel": "5 лет",
-    "ru": "Хорошо (Es ist gut), что проблема решена.",
+    "ru": "Хорошо, что проблема решена.",
     "de": "Es ist gut, dass das Problem gelöst ist.",
     "tags": [
       "sein",
@@ -2341,7 +2341,7 @@
     "group": "sein",
     "branch": "Zustandspassiv",
     "ageLevel": "5 лет",
-    "ru": "Жутко (total) досадно (blöd), что термин отменён.",
+    "ru": "Жутко досадно, что термин отменён.",
     "de": "Es ist total blöd, dass der Termin abgesagt ist.",
     "tags": [
       "sein",
@@ -2357,7 +2357,7 @@
     "group": "sein",
     "branch": "Модальный пассив",
     "ageLevel": "6+",
-    "ru": "Тут (Da) ничего не сделать (zu machen).",
+    "ru": "Тут ничего не поделаешь. (zu machen)",
     "de": "Da ist nichts zu machen.",
     "tags": [
       "sein",
@@ -2372,7 +2372,7 @@
     "group": "sein",
     "branch": "Модальный пассив",
     "ageLevel": "6+",
-    "ru": "Эту ошибку легко найти (ist leicht zu finden).",
+    "ru": "Эту ошибку легко найти. (ist … zu finden)",
     "de": "Der Fehler ist leicht zu finden.",
     "tags": [
       "sein",
@@ -2387,7 +2387,7 @@
     "group": "sein",
     "branch": "Модальный пассив",
     "ageLevel": "6+",
-    "ru": "Эту проблему нелегко решить (ist nicht leicht zu lösen).",
+    "ru": "Эту проблему нелегко решить. (ist … zu lösen)",
     "de": "Das Problem ist nicht leicht zu lösen.",
     "tags": [
       "sein",
@@ -2403,7 +2403,7 @@
     "group": "sein",
     "branch": "Модальный пассив",
     "ageLevel": "6+",
-    "ru": "Причину легко объяснить (ist leicht zu erklären).",
+    "ru": "Причину легко объяснить. (ist … zu erklären)",
     "de": "Der Grund ist leicht zu erklären.",
     "tags": [
       "sein",
@@ -2418,7 +2418,7 @@
     "group": "sein",
     "branch": "Модальный пассив",
     "ageLevel": "6+",
-    "ru": "Этот вопрос нелегко объяснить (ist nicht leicht zu erklären).",
+    "ru": "Этот вопрос нелегко объяснить. (ist … zu erklären)",
     "de": "Die Frage ist nicht leicht zu erklären.",
     "tags": [
       "sein",
@@ -2434,7 +2434,7 @@
     "group": "sein",
     "branch": "Модальный пассив",
     "ageLevel": "6+",
-    "ru": "Новую квартиру в городе нелегко найти (ist nicht leicht zu finden).",
+    "ru": "Новую квартиру в городе нелегко найти. (ist … zu finden)",
     "de": "Eine neue Wohnung in der Stadt ist nicht leicht zu finden.",
     "tags": [
       "sein",
@@ -2453,7 +2453,7 @@
     "group": "sein",
     "branch": "Модальный пассив",
     "ageLevel": "6+",
-    "ru": "Вчера там (da) ничего было не сделать (zu machen).",
+    "ru": "Вчера там ничего нельзя было сделать. (zu machen)",
     "de": "Gestern war da nichts zu machen.",
     "tags": [
       "sein",
@@ -2469,7 +2469,7 @@
     "group": "sein",
     "branch": "Модальный пассив",
     "ageLevel": "6+",
-    "ru": "Эту проблему сегодня легко решить (ist heute leicht zu lösen).",
+    "ru": "Эту проблему сегодня легко решить. (ist … zu lösen)",
     "de": "Das Problem ist heute leicht zu lösen.",
     "tags": [
       "sein",
@@ -2633,7 +2633,7 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "4 года",
-    "ru": "Ты уверен (dir sicher)?",
+    "ru": "Ты уверен? (dir sicher)",
     "de": "Bist du dir sicher?",
     "tags": [
       "sein",
@@ -2645,7 +2645,7 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "4 года",
-    "ru": "Я себе в этом (mir da) совсем не (gar nicht) уверен.",
+    "ru": "Я в этом совсем не уверен. (mir da)",
     "de": "Ich bin mir da gar nicht sicher.",
     "tags": [
       "sein",
@@ -2660,7 +2660,7 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "4 года",
-    "ru": "Я завтра в деле (dabei)!",
+    "ru": "Я завтра в деле! (dabei)",
     "de": "Ich bin morgen dabei!",
     "tags": [
       "sein",
@@ -2673,7 +2673,7 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "4 года",
-    "ru": "Ты завтра в деле (dabei)?",
+    "ru": "Ты завтра в деле? (dabei)",
     "de": "Bist du morgen dabei?",
     "tags": [
       "sein",
@@ -2686,7 +2686,7 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "5 лет",
-    "ru": "Я сегодня полностью (total) за (dafür).",
+    "ru": "Я сегодня полностью за. (total dafür)",
     "de": "Ich bin heute total dafür.",
     "tags": [
       "sein",
@@ -2700,7 +2700,7 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "5 лет",
-    "ru": "Я вообще-то (eigentlich) за (dafür).",
+    "ru": "Я вообще-то за. (dafür)",
     "de": "Ich bin eigentlich dafür.",
     "tags": [
       "sein",
@@ -2713,7 +2713,7 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "5 лет",
-    "ru": "Мой коллега, к сожалению, против (dagegen) и злится (sauer) на меня.",
+    "ru": "Мой коллега, к сожалению, против и злится на меня.",
     "de": "Mein Kollege ist leider dagegen und sauer auf mich.",
     "tags": [
       "sein",
@@ -2730,7 +2730,7 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "5 лет",
-    "ru": "Мы вообще-то (eigentlich) против (dagegen).",
+    "ru": "Мы вообще-то против. (dagegen)",
     "de": "Wir sind eigentlich dagegen.",
     "tags": [
       "sein",
@@ -2743,7 +2743,7 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "5 лет",
-    "ru": "Ему сегодня как-то (irgendwie) неловко (peinlich).",
+    "ru": "Ему сегодня как-то неловко.",
     "de": "Es ist ihm heute irgendwie peinlich.",
     "tags": [
       "sein",
@@ -2757,7 +2757,7 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "4 года",
-    "ru": "Ты всё ещё (immer noch) злишься (sauer) на меня?",
+    "ru": "Ты всё ещё злишься на меня?",
     "de": "Bist du immer noch sauer auf mich?",
     "tags": [
       "sein",
