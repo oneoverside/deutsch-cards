@@ -61,6 +61,28 @@ else
                 </button>
             </div>
 
+            @if (WordsCategory == "function")
+            {
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                    <button class="btn btn-sm @(string.IsNullOrEmpty(FunctionSubcat) ? "btn-secondary" : "btn-outline-secondary")"
+                            @onclick='() => SelectFunctionSubcat("")'>
+                        Все (@WordCategoryCount("function"))
+                    </button>
+                    @foreach (var sc in FunctionSubcategories)
+                    {
+                        var sub = sc;
+                        var isParticle = sub == "Частицы и филлеры";
+                        var isActive = FunctionSubcat == sub;
+                        var cls = isParticle
+                            ? (isActive ? "btn-warning text-dark fw-semibold" : "btn-outline-warning text-dark")
+                            : (isActive ? "btn-secondary" : "btn-outline-secondary");
+                        <button class="btn btn-sm @cls" @onclick="() => SelectFunctionSubcat(sub)">
+                            @sub (@FunctionSubcatCount(sub))
+                        </button>
+                    }
+                </div>
+            }
+
             <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                 <input type="text" class="form-control form-control-sm" style="max-width: 340px;"
                        placeholder="Поиск по слову, переводу или типу…"
@@ -107,7 +129,11 @@ else
                                         </td>
                                         @if (WordsCategory == "function")
                                         {
-                                            <td><span class="badge bg-light text-secondary border">@w.Type</span></td>
+                                            <td>
+                                                <span class="badge @(w.Type == "Частицы и филлеры" ? "bg-warning-subtle text-warning-emphasis border border-warning-subtle" : "bg-light text-secondary border")">
+                                                    @w.Type
+                                                </span>
+                                            </td>
                                         }
                                         <td>@w.Ru</td>
                                         <td class="d-none d-md-table-cell text-muted small">@w.Chance</td>
@@ -558,23 +584,45 @@ else
     private bool _wordsLoading;
     private string WordsCategory { get; set; } = "verbs";
     private string WordsSearch { get; set; } = string.Empty;
+    private string FunctionSubcat { get; set; } = string.Empty;
     private int WordsDisplayLimit { get; set; } = 100;
+
+    private static readonly string[] FunctionSubcategories =
+    {
+        "Предлоги",
+        "Союзы и связки",
+        "Местоимения и артикли",
+        "Вопросы и da-/wo- слова",
+        "Наречия и отрицания",
+        "Речевые формулы",
+        "Частицы и филлеры"
+    };
 
     private int TotalBaseWordsCount => BaseWords.Values.Sum(v => v.Count);
     private int WordCategoryCount(string cat) => BaseWords.TryGetValue(cat, out var list) ? list.Count : 0;
+    private int FunctionSubcatCount(string subcat) =>
+        BaseWords.TryGetValue("function", out var list)
+            ? list.Count(w => string.Equals(w.Type, subcat, StringComparison.OrdinalIgnoreCase))
+            : 0;
 
     private List<BaseWordEntry> FilteredBaseWords
     {
         get
         {
             if (!BaseWords.TryGetValue(WordsCategory, out var list)) return new();
-            if (string.IsNullOrWhiteSpace(WordsSearch)) return list;
-            var q = WordsSearch.Trim();
-            return list.Where(w =>
-                w.Word.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                w.Ru.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                w.Type.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                w.Article.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+            IEnumerable<BaseWordEntry> query = list;
+            if (WordsCategory == "function" && !string.IsNullOrEmpty(FunctionSubcat))
+                query = query.Where(w => string.Equals(w.Type, FunctionSubcat, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(WordsSearch))
+            {
+                var q = WordsSearch.Trim();
+                query = query.Where(w =>
+                    w.Word.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    w.Ru.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    w.Type.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    w.Article.Contains(q, StringComparison.OrdinalIgnoreCase));
+            }
+            return query.ToList();
         }
     }
 
@@ -606,6 +654,13 @@ else
     private void SelectWordsCategory(string cat)
     {
         WordsCategory = cat;
+        FunctionSubcat = string.Empty;
+        WordsDisplayLimit = 100;
+    }
+
+    private void SelectFunctionSubcat(string subcat)
+    {
+        FunctionSubcat = subcat;
         WordsDisplayLimit = 100;
     }
 

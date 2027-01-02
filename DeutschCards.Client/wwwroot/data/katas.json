@@ -18,12 +18,11 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Я вообще-то программист. (eigentlich — по сути/на самом деле)",
-    "de": "Ich bin eigentlich Programmierer.",
+    "ru": "Я программист.",
+    "de": "Ich bin Programmierer.",
     "tags": [
       "sein",
-      "Programmierer",
-      "eigentlich"
+      "Programmierer"
     ]
   },
   {
@@ -78,12 +77,11 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Ты сегодня в офисе? (eigentlich — кстати/интерес)",
-    "de": "Bist du eigentlich heute im Büro?",
+    "ru": "Ты сегодня в офисе?",
+    "de": "Bist du heute im Büro?",
     "tags": [
       "sein",
       "Büro",
-      "eigentlich",
       "heute",
       "in"
     ]
@@ -93,12 +91,11 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Где ты сейчас? (denn)",
-    "de": "Wo bist du denn jetzt?",
+    "ru": "Где ты сейчас?",
+    "de": "Wo bist du jetzt?",
     "tags": [
       "sein",
       "wo",
-      "denn",
       "jetzt"
     ]
   },
@@ -137,13 +134,12 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Где мой ключ? (denn)",
-    "de": "Wo ist denn mein Schlüssel?",
+    "ru": "Где мой ключ?",
+    "de": "Wo ist mein Schlüssel?",
     "tags": [
       "sein",
       "Schlüssel",
-      "wo",
-      "denn"
+      "wo"
     ]
   },
   {
@@ -166,13 +162,12 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Когда завтра твой термин? (denn)",
-    "de": "Wann ist denn morgen dein Termin?",
+    "ru": "Когда завтра твой термин?",
+    "de": "Wann ist morgen dein Termin?",
     "tags": [
       "sein",
       "Termin",
       "wann",
-      "denn",
       "morgen"
     ]
   },
@@ -181,13 +176,12 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "В чём же причина? (denn — смягчение вопроса)",
-    "de": "Was ist denn der Grund?",
+    "ru": "В чём причина?",
+    "de": "Was ist der Grund?",
     "tags": [
       "sein",
       "Grund",
-      "was",
-      "denn"
+      "was"
     ]
   },
   {
@@ -195,12 +189,11 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Это совсем не проблема. (doch)",
-    "de": "Das ist doch gar kein Problem.",
+    "ru": "Это совсем не проблема.",
+    "de": "Das ist gar kein Problem.",
     "tags": [
       "sein",
       "Problem",
-      "doch",
       "gar",
       "kein"
     ]
@@ -224,13 +217,12 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Это, пожалуй, важный вопрос. (wohl)",
-    "de": "Das ist wohl eine wichtige Frage.",
+    "ru": "Это важный вопрос.",
+    "de": "Das ist eine wichtige Frage.",
     "tags": [
       "sein",
       "Frage",
-      "wichtig",
-      "wohl"
+      "wichtig"
     ]
   },
   {
@@ -290,12 +282,11 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Мы же программисты! (doch)",
-    "de": "Wir sind doch Programmierer!",
+    "ru": "Мы программисты!",
+    "de": "Wir sind Programmierer!",
     "tags": [
       "sein",
-      "Programmierer",
-      "doch"
+      "Programmierer"
     ]
   },
   {
@@ -303,12 +294,11 @@
     "group": "sein",
     "branch": "Präsens",
     "ageLevel": "4 года",
-    "ru": "Вы ещё в офисе? (ihr, eigentlich — кстати)",
-    "de": "Seid ihr eigentlich noch im Büro?",
+    "ru": "Вы ещё в офисе? (ihr)",
+    "de": "Seid ihr noch im Büro?",
     "tags": [
       "sein",
       "Büro",
-      "eigentlich",
       "noch",
       "in"
     ]
@@ -351,13 +341,12 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Вчера я на самом деле был болен. (eigentlich — на самом деле)",
-    "de": "Gestern war ich eigentlich krank.",
+    "ru": "Вчера я был болен.",
+    "de": "Gestern war ich krank.",
     "tags": [
       "sein",
       "krank",
-      "gestern",
-      "eigentlich"
+      "gestern"
     ]
   },
   {
@@ -365,13 +354,12 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Ты вчера был на работе? (eigentlich — кстати)",
-    "de": "Warst du gestern eigentlich auf der Arbeit?",
+    "ru": "Ты вчера был на работе?",
+    "de": "Warst du gestern auf der Arbeit?",
     "tags": [
       "sein",
       "Arbeit",
       "gestern",
-      "eigentlich",
       "auf"
     ]
   },
@@ -380,12 +368,11 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Где ты был вчера? (denn)",
-    "de": "Wo warst du denn gestern?",
+    "ru": "Где ты был вчера?",
+    "de": "Wo warst du gestern?",
     "tags": [
       "sein",
       "wo",
-      "denn",
       "gestern"
     ]
   },
@@ -457,12 +444,11 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Это была просто моя ошибка. (halt)",
-    "de": "Das war halt mein Fehler.",
+    "ru": "Это была моя ошибка.",
+    "de": "Das war mein Fehler.",
     "tags": [
       "sein",
-      "Fehler",
-      "halt"
+      "Fehler"
     ]
   },
   {
@@ -535,12 +521,11 @@
     "group": "sein",
     "branch": "Präteritum",
     "ageLevel": "4 года",
-    "ru": "Где вы были вчера? (ihr, denn)",
-    "de": "Wo wart ihr denn gestern?",
+    "ru": "Где вы были вчера? (ihr)",
+    "de": "Wo wart ihr gestern?",
     "tags": [
       "sein",
       "wo",
-      "denn",
       "gestern"
     ]
   },
@@ -594,13 +579,12 @@
     "group": "sein",
     "branch": "Konjunktiv II",
     "ageLevel": "5 лет",
-    "ru": "Завтра я бы вообще-то был дома. (eigentlich — по плану)",
-    "de": "Morgen wäre ich eigentlich zu Hause.",
+    "ru": "Завтра я бы был дома.",
+    "de": "Morgen wäre ich zu Hause.",
     "tags": [
       "sein",
       "Haus",
       "morgen",
-      "eigentlich",
       "zu"
     ]
   },
@@ -668,13 +652,12 @@
     "group": "sein",
     "branch": "Konjunktiv II",
     "ageLevel": "5 лет",
-    "ru": "Это завтра было бы проблемой? (eigentlich — смягчение вопроса)",
-    "de": "Wäre das morgen eigentlich ein Problem?",
+    "ru": "Это завтра было бы проблемой?",
+    "de": "Wäre das morgen ein Problem?",
     "tags": [
       "sein",
       "Problem",
-      "morgen",
-      "eigentlich"
+      "morgen"
     ]
   },
   {
@@ -948,13 +931,12 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "4 года",
-    "ru": "Это не может быть ошибкой! (doch)",
-    "de": "Das kann doch kein Fehler sein!",
+    "ru": "Это не может быть ошибкой!",
+    "de": "Das kann kein Fehler sein!",
     "tags": [
       "können",
       "sein",
       "Fehler",
-      "doch",
       "kein"
     ]
   },
@@ -977,13 +959,12 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "4 года",
-    "ru": "По сути, это может быть причиной. (eigentlich — по сути)",
-    "de": "Das kann eigentlich der Grund sein.",
+    "ru": "Это может быть причиной.",
+    "de": "Das kann der Grund sein.",
     "tags": [
       "können",
       "sein",
-      "Grund",
-      "eigentlich"
+      "Grund"
     ]
   },
   {
@@ -991,14 +972,13 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "4 года",
-    "ru": "Мой телефон по идее не может быть сломан. (eigentlich — по идее)",
-    "de": "Mein Handy kann eigentlich nicht kaputt sein.",
+    "ru": "Мой телефон не может быть сломан.",
+    "de": "Mein Handy kann nicht kaputt sein.",
     "tags": [
       "können",
       "sein",
       "Handy",
       "kaputt",
-      "eigentlich",
       "nicht"
     ]
   },
@@ -1116,13 +1096,12 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "6+",
-    "ru": "Поезд, пожалуй, уже здесь. (wird wohl)",
-    "de": "Der Zug wird wohl schon da sein.",
+    "ru": "Поезд, наверное, уже здесь. (wird)",
+    "de": "Der Zug wird schon da sein.",
     "tags": [
       "werden",
       "sein",
       "Zug",
-      "wohl",
       "schon",
       "da"
     ]
@@ -1132,14 +1111,13 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "6+",
-    "ru": "Мой коллега, пожалуй, уже дома. (wird wohl)",
-    "de": "Mein Kollege wird wohl schon zu Hause sein.",
+    "ru": "Мой коллега, наверное, уже дома. (wird)",
+    "de": "Mein Kollege wird schon zu Hause sein.",
     "tags": [
       "werden",
       "sein",
       "Kollege",
       "Haus",
-      "wohl",
       "schon",
       "zu"
     ]
@@ -1149,14 +1127,13 @@
     "group": "sein",
     "branch": "Modals + sein",
     "ageLevel": "6+",
-    "ru": "Ты сегодня, пожалуй, довольно устал. (wirst wohl)",
-    "de": "Du wirst heute wohl ziemlich müde sein.",
+    "ru": "Ты сегодня, наверное, довольно устал. (wirst)",
+    "de": "Du wirst heute ziemlich müde sein.",
     "tags": [
       "werden",
       "sein",
       "müde",
       "heute",
-      "wohl",
       "ziemlich"
     ]
   },
@@ -1165,13 +1142,12 @@
     "group": "sein",
     "branch": "Imperativ",
     "ageLevel": "4 года",
-    "ru": "Будь завтра вовремя! (doch)",
-    "de": "Sei morgen doch pünktlich!",
+    "ru": "Будь завтра вовремя!",
+    "de": "Sei morgen pünktlich!",
     "tags": [
       "sein",
       "pünktlich",
-      "morgen",
-      "doch"
+      "morgen"
     ]
   },
   {
@@ -1209,14 +1185,13 @@
     "group": "sein",
     "branch": "Imperativ",
     "ageLevel": "4 года",
-    "ru": "Будьте завтра вовремя в офисе! (ihr, doch)",
-    "de": "Seid morgen doch pünktlich im Büro!",
+    "ru": "Будьте завтра вовремя в офисе! (ihr)",
+    "de": "Seid morgen pünktlich im Büro!",
     "tags": [
       "sein",
       "Büro",
       "pünktlich",
       "morgen",
-      "doch",
       "in"
     ]
   },
@@ -1268,13 +1243,12 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Мне как-то холодно в квартире.",
-    "de": "Mir ist irgendwie kalt in der Wohnung.",
+    "ru": "Мне холодно в квартире.",
+    "de": "Mir ist kalt in der Wohnung.",
     "tags": [
       "sein",
       "Wohnung",
       "kalt",
-      "irgendwie",
       "in"
     ]
   },
@@ -1298,13 +1272,12 @@
     "group": "sein",
     "branch": "Dativ + sein",
     "ageLevel": "4 года",
-    "ru": "Мне сегодня как-то плохо.",
-    "de": "Mir ist heute irgendwie schlecht.",
+    "ru": "Мне сегодня плохо.",
+    "de": "Mir ist heute schlecht.",
     "tags": [
       "sein",
       "schlecht",
-      "heute",
-      "irgendwie"
+      "heute"
     ]
   },
   {
@@ -2698,11 +2671,10 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "5 лет",
-    "ru": "В принципе я за. (eigentlich dafür)",
-    "de": "Ich bin eigentlich dafür.",
+    "ru": "Я за. (dafür)",
+    "de": "Ich bin dafür.",
     "tags": [
       "sein",
-      "eigentlich",
       "dafür"
     ]
   },
@@ -2728,11 +2700,10 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "5 лет",
-    "ru": "В принципе мы против. (eigentlich dagegen)",
-    "de": "Wir sind eigentlich dagegen.",
+    "ru": "Мы против. (dagegen)",
+    "de": "Wir sind dagegen.",
     "tags": [
       "sein",
-      "eigentlich",
       "dagegen"
     ]
   },
@@ -2741,13 +2712,12 @@
     "group": "sein",
     "branch": "Флаги + sein",
     "ageLevel": "5 лет",
-    "ru": "Ему сегодня как-то неловко.",
-    "de": "Es ist ihm heute irgendwie peinlich.",
+    "ru": "Ему сегодня неловко.",
+    "de": "Es ist ihm heute peinlich.",
     "tags": [
       "sein",
       "peinlich",
-      "heute",
-      "irgendwie"
+      "heute"
     ]
   },
   {
