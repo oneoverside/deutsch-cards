@@ -27,7 +27,7 @@ public class ClientFlashcardService
 
     // Версия статичных данных: менять при обновлении JSON в wwwroot/data,
     // иначе браузер отдаст закэшированный старый файл.
-    private const string DataVersion = "v12";
+    private const string DataVersion = "v13";
 
     // Общее облако (Supabase, бесплатный тариф).
     // Publishable-ключ публичный по дизайну — его можно вшивать в клиентский код.
