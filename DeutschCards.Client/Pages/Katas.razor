@@ -169,13 +169,9 @@ else
                             {
                                 <span>Бэклог новых кат — выберите порцию и перенесите в «Тренирую».</span>
                             }
-                            else if (SelectedBox == 1)
-                            {
-                                <span>Активные каты в работе.</span>
-                            }
                             else
                             {
-                                <span>Отсортировано по дате последней проверки (сначала самые давние).</span>
+                                <span>Отсортировано по времени последней проверки (сначала непроверенные и самые давние).</span>
                             }
                         </span>
                     </div>
@@ -812,7 +808,7 @@ else
                     k.Tags.Any(t => t.Contains(tagQ, StringComparison.OrdinalIgnoreCase)));
             }
 
-            if (SelectedBox >= 2)
+            if (SelectedBox >= 1)
                 q = q.OrderBy(k => GetState(k.Id).LastCheckedUtc ?? DateTime.MinValue);
 
             return q.ToList();
@@ -849,10 +845,12 @@ else
     {
         var list = FilteredBoxKatas.ToList();
         if (list.Count == 0) return;
-        if (CheckShuffle)
-            list = list.OrderBy(_ => Random.Shared.Next()).ToList();
+        // Сначала берём N самых давно не проверявшихся (сверху списка),
+        // и только потом перемешиваем выбранную порцию, если включено «Вперемешку».
         if (CheckLimit > 0 && list.Count > CheckLimit)
             list = list.Take(CheckLimit).ToList();
+        if (CheckShuffle)
+            list = list.OrderBy(_ => Random.Shared.Next()).ToList();
 
         CheckQueue = new Queue<KataItem>(list);
         SessionStats.Clear();
