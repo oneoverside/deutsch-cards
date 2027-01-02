@@ -276,6 +276,7 @@ public class ClientFlashcardService
                 Box = kv.Value.Box,
                 LastCheckedUtc = kv.Value.LastCheckedUtc,
                 Scores = [..kv.Value.Scores],
+                RepeatCount = kv.Value.RepeatCount,
                 LastScoredDay = kv.Value.LastScoredDay,
                 CustomRu = kv.Value.CustomRu,
                 CustomDe = kv.Value.CustomDe,
@@ -1238,6 +1239,7 @@ public class ClientFlashcardService
                     Box = kv.Value.Box,
                     LastCheckedUtc = kv.Value.LastCheckedUtc,
                     Scores = [..kv.Value.Scores],
+                    RepeatCount = kv.Value.RepeatCount,
                     LastScoredDay = kv.Value.LastScoredDay,
                     CustomRu = kv.Value.CustomRu,
                     CustomDe = kv.Value.CustomDe,
@@ -1336,6 +1338,7 @@ public class ClientFlashcardService
                 _store.KataStates[kataId] = st;
             }
             st.LastCheckedUtc = DateTime.UtcNow;
+            st.RepeatCount = Math.Max(st.RepeatCount, st.Scores.Count) + 1;
             st.Scores.Add(clamped);
             while (st.Scores.Count > 5)
                 st.Scores.RemoveAt(0);

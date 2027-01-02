@@ -305,6 +305,9 @@ else
                                         <span class="badge @RatingBadgeClass(avg, st.Scores.Count > 0)" title="@scoresTitle">
                                             @(st.Scores.Count > 0 ? $"★ {avg:0.0} / 5" : "★ 0")
                                         </span>
+                                        <span class="badge bg-light text-dark border" title="Всего повторений этой каты">
+                                            Повт: @Math.Max(st.RepeatCount, st.Scores.Count)
+                                        </span>
                                         @if (!string.IsNullOrEmpty(ageText))
                                         {
                                             <span class="badge @AgeBadgeClass(ageText)">@ageText</span>

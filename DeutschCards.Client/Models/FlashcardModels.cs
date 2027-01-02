@@ -134,8 +134,10 @@ public class KataProgress
     /// <summary>0=Новые, 1=Тренирую, 2=Подучил, 3=Хорошо знаю, 4=Автоматизм, 5=Архив.</summary>
     public int Box { get; set; }
     public DateTime? LastCheckedUtc { get; set; }
-    /// <summary>Последние до 5 оценок (1..5), старые вытесняются новыми.</summary>
+    /// <summary>Последние до 5 оценок (0..5), старые вытесняются новыми.</summary>
     public List<int> Scores { get; set; } = new();
+    /// <summary>Сколько всего раз ката была пройдена/оценена.</summary>
+    public int RepeatCount { get; set; }
     /// <summary>Учебные сутки последней учтённой оценки (yyyy-MM-dd, сброс в 12:00 дня).</summary>
     public string LastScoredDay { get; set; } = string.Empty;
     /// <summary>Пользовательские правки текста/метаданных каты (если пусто — берётся оригинал из katas.json).</summary>
